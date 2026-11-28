@@ -170,7 +170,8 @@ not. Debug the result with the trace tools below.
 | `list_registry_entities` | ALL registered entities, incl. disabled/unavailable (area, device, status).              |
 | `rename_entity`          | Set an entity's registry `name` and/or `new_entity_id` (config edit, no device control). |
 | `set_entity_enabled`     | Enable/disable entities in the registry (batch, per-entity results).                     |
-| `list_devices`           | Devices (id, name, manufacturer, model, area).                                           |
+| `rename_device`          | Set a device's `name_by_user` and/or `area_id` (config edit, no device control).         |
+| `list_devices`           | Devices (id, name, name_by_user, manufacturer, model, area).                             |
 | `list_areas`             | Areas (area_id, name, floor).                                                            |
 | `list_labels`            | Labels (label_id, name, color, icon).                                                    |
 
@@ -179,7 +180,11 @@ not. Debug the result with the trace tools below.
 `rename_entity` writes the registry via `config/entity_registry/update` (requires an admin token):
 `name` overrides the friendly name (null reverts to the integration's `original_name`) and
 `new_entity_id` renames the entity_id within the same domain.
-`set_entity_enabled` uses the same command (also admin-only) to set `disabled_by` to `null`
+`rename_device` writes the device registry via `config/device_registry/update` (admin-only):
+`name_by_user` overrides the device name (null reverts to the integration's name) and `area_id`
+moves the device to another area. Entities that take their name from the device (`has_entity_name`)
+follow the device name, so rename the device to fix their friendly names.
+`set_entity_enabled` uses `config/entity_registry/update` as well (also admin-only) to set `disabled_by` to `null`
 (enable) or `"user"` (disable) for a batch of entity_ids; one failure does not abort the rest, and
 each entity comes back with its own `ok`/`error` and resulting `disabled_by`. Enabling is not
 instant — HA loads the entity after its config entry reloads (`reload_delay`, usually 30 seconds) or

@@ -212,7 +212,54 @@ describe("registry tools", () => {
     const tools = collectTools(command);
     const res = await tools.get("list_devices")!({});
     expect(command).toHaveBeenCalledWith("config/device_registry/list");
-    expect(JSON.parse(res.content[0].text).devices[0].name).toBe("Living Room TV");
+    const device = JSON.parse(res.content[0].text).devices[0];
+    expect(device.name).toBe("Living Room TV");
+    expect(device.name_by_user).toBe("Living Room TV");
+  });
+
+  it("list_devices reports a null name_by_user when the device has no override", async () => {
+    const command = vi.fn().mockResolvedValue([{ id: "d1", name: "Generic" }]);
+    const tools = collectTools(command);
+    const res = await tools.get("list_devices")!({});
+    expect(JSON.parse(res.content[0].text).devices[0]).toMatchObject({
+      name: "Generic",
+      name_by_user: null,
+    });
+  });
+
+  it("rename_device sends name_by_user and area_id to config/device_registry/update", async () => {
+    const command = vi.fn().mockResolvedValue({ id: "d1", name_by_user: "Licht Keller WC" });
+    const tools = collectTools(command);
+    const res = await tools.get("rename_device")!({
+      device_id: "d1",
+      name_by_user: "Licht Keller WC",
+      area_id: "keller",
+    });
+    expect(command).toHaveBeenCalledWith("config/device_registry/update", {
+      device_id: "d1",
+      name_by_user: "Licht Keller WC",
+      area_id: "keller",
+    });
+    expect(JSON.parse(res.content[0].text).name_by_user).toBe("Licht Keller WC");
+  });
+
+  it("rename_device forwards a null name_by_user to revert to the integration's name", async () => {
+    const command = vi.fn().mockResolvedValue({ id: "d1", name_by_user: null });
+    const tools = collectTools(command);
+    await tools.get("rename_device")!({ device_id: "d1", name_by_user: null });
+    expect(command).toHaveBeenCalledWith("config/device_registry/update", {
+      device_id: "d1",
+      name_by_user: null,
+    });
+  });
+
+  it("rename_device requires at least one of name_by_user or area_id", async () => {
+    const command = vi.fn();
+    const tools = collectTools(command);
+    const res = await tools.get("rename_device")!({ device_id: "d1" });
+    expect(command).not.toHaveBeenCalled();
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("at least one");
   });
 
   it("list_areas passes the registry result through", async () => {

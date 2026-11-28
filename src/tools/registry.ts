@@ -156,8 +156,41 @@ export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
   );
 
   server.tool(
+    "rename_device",
+    "Rename a device in the device registry via the WebSocket API (config/device_registry/update). Set 'name_by_user' to override the device name (pass null to revert to the integration's name) and/or 'area_id' to move it to another area (pass null to clear the area). At least one of name_by_user or area_id is required. Entities with has_entity_name derive their friendly names from the device name, so this is how to fix their display names. This edits registry config only — it does not control any device. Returns the updated device entry.",
+    {
+      device_id: z.string().describe("Device registry id, as returned by list_devices"),
+      name_by_user: z
+        .string()
+        .nullable()
+        .optional()
+        .describe("New user-facing device name; null reverts to the integration's name"),
+      area_id: z
+        .string()
+        .nullable()
+        .optional()
+        .describe("Area to assign, as returned by list_areas; null clears the area"),
+    },
+    async ({ device_id, name_by_user, area_id }) => {
+      try {
+        if (name_by_user === undefined && area_id === undefined) {
+          throw new Error(
+            "Provide at least one of 'name_by_user' or 'area_id' to update the device",
+          );
+        }
+        const payload: Record<string, unknown> = { device_id };
+        if (name_by_user !== undefined) payload.name_by_user = name_by_user;
+        if (area_id !== undefined) payload.area_id = area_id;
+        return ok(await ws.command("config/device_registry/update", payload));
+      } catch (e) {
+        return err(e);
+      }
+    },
+  );
+
+  server.tool(
     "list_devices",
-    "List devices from the device registry via the WebSocket API (id, name, manufacturer, model, area_id). Useful for grouping entities by physical device when writing automations.",
+    "List devices from the device registry via the WebSocket API (id, name, name_by_user, manufacturer, model, area_id). 'name' is the effective name (name_by_user if set, else the integration's name); 'name_by_user' is the user override or null. Useful for grouping entities by physical device when writing automations.",
     {},
     async () => {
       try {
@@ -165,6 +198,7 @@ export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
         const devices = list.map((d) => ({
           id: d.id,
           name: d.name_by_user ?? d.name ?? null,
+          name_by_user: d.name_by_user ?? null,
           manufacturer: d.manufacturer ?? null,
           model: d.model ?? null,
           area_id: d.area_id ?? null,
