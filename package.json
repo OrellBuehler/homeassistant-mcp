@@ -19,6 +19,10 @@
     "lint": "eslint src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "docs": "npm run build && node scripts/tool-docs.mjs",
+    "site": "node scripts/tool-docs.mjs site",
+    "api:check": "node scripts/ha-api.mjs check",
+    "api:uncovered": "node scripts/ha-api.mjs uncovered",
     "prepare": "npm run build && prek install"
   },
   "engines": {
@@ -45,7 +49,7 @@
     "type": "git",
     "url": "git+https://github.com/OrellBuehler/homeassistant-mcp.git"
   },
-  "homepage": "https://github.com/OrellBuehler/homeassistant-mcp#readme",
+  "homepage": "https://orellbuehler.github.io/homeassistant-mcp/",
   "bugs": {
     "url": "https://github.com/OrellBuehler/homeassistant-mcp/issues"
   },

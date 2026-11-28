@@ -268,12 +268,17 @@ describe("registry tools", () => {
   });
 
   it("list_devices reports a null name_by_user when the device has no override", async () => {
-    const command = vi.fn().mockResolvedValue([{ id: "d1", name: "Generic" }]);
+    const command = vi.fn().mockResolvedValue([
+      { id: "d1", name: "Generic" },
+      { id: "d2", name: "Lamp", config_entries: ["e1"] },
+    ]);
     const tools = collectTools(command);
     const res = await tools.get("list_devices")!({});
+    expect(JSON.parse(res.content[0].text).devices[1].config_entries).toEqual(["e1"]);
     expect(JSON.parse(res.content[0].text).devices[0]).toMatchObject({
       name: "Generic",
       name_by_user: null,
+      config_entries: [],
     });
   });
 

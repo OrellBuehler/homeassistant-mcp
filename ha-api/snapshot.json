@@ -1,0 +1,5695 @@
+{
+ "version": "2026.11.3",
+ "ws": [
+  {
+   "type": "ai_task/preferences/get",
+   "component": "ai_task",
+   "params": [],
+   "hash": "d4e5efb3bf"
+  },
+  {
+   "type": "ai_task/preferences/set",
+   "component": "ai_task",
+   "params": [
+    "allow_automatic_evaluation?",
+    "evaluate_entity_id?",
+    "gen_data_entity_id?",
+    "gen_image_entity_id?"
+   ],
+   "hash": "789ec51b27"
+  },
+  {
+   "type": "analytics",
+   "component": "analytics",
+   "params": [],
+   "hash": "0f16afe11a"
+  },
+  {
+   "type": "analytics/preferences",
+   "component": "analytics",
+   "params": [
+    "preferences"
+   ],
+   "hash": "729d4d5c72"
+  },
+  {
+   "type": "application_credentials/config",
+   "component": "application_credentials",
+   "params": [],
+   "hash": "f5272a4e37"
+  },
+  {
+   "type": "application_credentials/config_entry",
+   "component": "application_credentials",
+   "params": [
+    "config_entry_id"
+   ],
+   "hash": "216dc50c33"
+  },
+  {
+   "type": "application_credentials/create",
+   "component": "application_credentials",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "application_credentials/delete",
+   "component": "application_credentials",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "application_credentials/list",
+   "component": "application_credentials",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "application_credentials/update",
+   "component": "application_credentials",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "assist_pipeline/device/capture",
+   "component": "assist_pipeline",
+   "params": [
+    "device_id",
+    "timeout"
+   ],
+   "hash": "ed52627b67"
+  },
+  {
+   "type": "assist_pipeline/device/list",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "faa901cc54"
+  },
+  {
+   "type": "assist_pipeline/language/list",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "87d5ceffa1"
+  },
+  {
+   "type": "assist_pipeline/pipeline/create",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "assist_pipeline/pipeline/delete",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "assist_pipeline/pipeline/list",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "assist_pipeline/pipeline/update",
+   "component": "assist_pipeline",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "assist_pipeline/pipeline_debug/get",
+   "component": "assist_pipeline",
+   "params": [
+    "pipeline_id",
+    "pipeline_run_id"
+   ],
+   "hash": "094eadbd67"
+  },
+  {
+   "type": "assist_pipeline/pipeline_debug/list",
+   "component": "assist_pipeline",
+   "params": [
+    "pipeline_id"
+   ],
+   "hash": "d3150d243e"
+  },
+  {
+   "type": "assist_pipeline/run",
+   "component": "assist_pipeline",
+   "params": [
+    "conversation_id?",
+    "device_id?",
+    "end_stage",
+    "input?",
+    "pipeline?",
+    "start_stage",
+    "timeout?"
+   ],
+   "hash": "02c78e05b8"
+  },
+  {
+   "type": "assist_satellite/get_configuration",
+   "component": "assist_satellite",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "93fda17a28"
+  },
+  {
+   "type": "assist_satellite/intercept_wake_word",
+   "component": "assist_satellite",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "0b6bff78db"
+  },
+  {
+   "type": "assist_satellite/set_wake_words",
+   "component": "assist_satellite",
+   "params": [
+    "entity_id",
+    "wake_word_ids"
+   ],
+   "hash": "48011fb770"
+  },
+  {
+   "type": "assist_satellite/test_connection",
+   "component": "assist_satellite",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "769e70d1ad"
+  },
+  {
+   "type": "auth",
+   "component": "websocket_api",
+   "params": [
+    "access_token?",
+    "api_password?"
+   ],
+   "hash": "d750ad8871"
+  },
+  {
+   "type": "auth/current_user",
+   "component": "auth",
+   "params": [],
+   "hash": "886c1bbd15"
+  },
+  {
+   "type": "auth/delete_all_refresh_tokens",
+   "component": "auth",
+   "params": [
+    "delete_current_token?",
+    "token_type?"
+   ],
+   "hash": "8988feb624"
+  },
+  {
+   "type": "auth/delete_refresh_token",
+   "component": "auth",
+   "params": [
+    "refresh_token_id"
+   ],
+   "hash": "98e444c454"
+  },
+  {
+   "type": "auth/depose_mfa",
+   "component": "auth",
+   "params": [
+    "mfa_module_id"
+   ],
+   "hash": "199b31bd1a"
+  },
+  {
+   "type": "auth/long_lived_access_token",
+   "component": "auth",
+   "params": [
+    "client_icon?",
+    "client_name",
+    "lifespan"
+   ],
+   "hash": "239ffb3d3e"
+  },
+  {
+   "type": "auth/refresh_token_set_expiry",
+   "component": "auth",
+   "params": [
+    "enable_expiry",
+    "refresh_token_id"
+   ],
+   "hash": "533fbab30a"
+  },
+  {
+   "type": "auth/refresh_tokens",
+   "component": "auth",
+   "params": [],
+   "hash": "ef30a2734a"
+  },
+  {
+   "type": "auth/setup_mfa",
+   "component": "auth",
+   "params": [
+    "flow_id?",
+    "mfa_module_id?",
+    "user_input?"
+   ],
+   "hash": "eda3c011f8"
+  },
+  {
+   "type": "auth/sign_path",
+   "component": "auth",
+   "params": [
+    "expires?",
+    "path"
+   ],
+   "hash": "09b9feadfd"
+  },
+  {
+   "type": "automation/config",
+   "component": "automation",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "defd0d18e0"
+  },
+  {
+   "type": "backup/agents/info",
+   "component": "backup",
+   "params": [],
+   "hash": "5f239f3092"
+  },
+  {
+   "type": "backup/can_decrypt_on_download",
+   "component": "backup",
+   "params": [
+    "agent_id",
+    "backup_id",
+    "password"
+   ],
+   "hash": "ccc75cd369"
+  },
+  {
+   "type": "backup/config/info",
+   "component": "backup",
+   "params": [],
+   "hash": "89d948c4ea"
+  },
+  {
+   "type": "backup/config/update",
+   "component": "backup",
+   "params": [
+    "agents?",
+    "automatic_backups_configured?",
+    "create_backup?",
+    "retention?",
+    "schedule?"
+   ],
+   "hash": "51692f82db"
+  },
+  {
+   "type": "backup/delete",
+   "component": "backup",
+   "params": [
+    "backup_id"
+   ],
+   "hash": "5516bca80c"
+  },
+  {
+   "type": "backup/details",
+   "component": "backup",
+   "params": [
+    "backup_id"
+   ],
+   "hash": "6828550b3b"
+  },
+  {
+   "type": "backup/end",
+   "component": "backup",
+   "params": [],
+   "hash": "387894b337"
+  },
+  {
+   "type": "backup/generate",
+   "component": "backup",
+   "params": [
+    "agent_ids",
+    "include_addons?",
+    "include_all_addons?",
+    "include_database?",
+    "include_folders?",
+    "include_homeassistant?",
+    "name?",
+    "password?"
+   ],
+   "hash": "b42b6e84b4"
+  },
+  {
+   "type": "backup/generate_with_automatic_settings",
+   "component": "backup",
+   "params": [],
+   "hash": "d55d12128b"
+  },
+  {
+   "type": "backup/info",
+   "component": "backup",
+   "params": [],
+   "hash": "cb21068991"
+  },
+  {
+   "type": "backup/restore",
+   "component": "backup",
+   "params": [
+    "agent_id",
+    "backup_id",
+    "password?",
+    "restore_addons?",
+    "restore_database?",
+    "restore_folders?",
+    "restore_homeassistant?"
+   ],
+   "hash": "4478b8a674"
+  },
+  {
+   "type": "backup/start",
+   "component": "backup",
+   "params": [],
+   "hash": "3500af8e30"
+  },
+  {
+   "type": "backup/subscribe_events",
+   "component": "backup",
+   "params": [],
+   "hash": "bc0645b1d6"
+  },
+  {
+   "type": "battery",
+   "component": "energy",
+   "params": [
+    "capacity?",
+    "name?",
+    "power_config?",
+    "stat_energy_from",
+    "stat_energy_to",
+    "stat_rate?",
+    "stat_soc?"
+   ],
+   "hash": "c380fdda21"
+  },
+  {
+   "type": "blueprint/delete",
+   "component": "blueprint",
+   "params": [
+    "domain",
+    "path"
+   ],
+   "hash": "811b05a0ad"
+  },
+  {
+   "type": "blueprint/import",
+   "component": "blueprint",
+   "params": [
+    "url"
+   ],
+   "hash": "f9d0e22291"
+  },
+  {
+   "type": "blueprint/list",
+   "component": "blueprint",
+   "params": [
+    "domain"
+   ],
+   "hash": "98077d70eb"
+  },
+  {
+   "type": "blueprint/save",
+   "component": "blueprint",
+   "params": [
+    "allow_override?",
+    "domain",
+    "path",
+    "source_url?",
+    "yaml"
+   ],
+   "hash": "536d9405e4"
+  },
+  {
+   "type": "blueprint/substitute",
+   "component": "blueprint",
+   "params": [
+    "domain",
+    "input",
+    "path"
+   ],
+   "hash": "514318beec"
+  },
+  {
+   "type": "bluetooth/subscribe_advertisements",
+   "component": "bluetooth",
+   "params": [],
+   "hash": "4912904ace"
+  },
+  {
+   "type": "bluetooth/subscribe_connection_allocations",
+   "component": "bluetooth",
+   "params": [
+    "config_entry_id?"
+   ],
+   "hash": "b4ff52f650"
+  },
+  {
+   "type": "bluetooth/subscribe_scanner_details",
+   "component": "bluetooth",
+   "params": [
+    "config_entry_id?"
+   ],
+   "hash": "e559de0eda"
+  },
+  {
+   "type": "bluetooth/subscribe_scanner_state",
+   "component": "bluetooth",
+   "params": [
+    "config_entry_id?"
+   ],
+   "hash": "b1b6981ccc"
+  },
+  {
+   "type": "brands/access_token",
+   "component": "brands",
+   "params": [],
+   "hash": "7f4bf025e6"
+  },
+  {
+   "type": "calendar/event/create",
+   "component": "calendar",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "44a76df47d"
+  },
+  {
+   "type": "calendar/event/delete",
+   "component": "calendar",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "3eb939ed52"
+  },
+  {
+   "type": "calendar/event/subscribe",
+   "component": "calendar",
+   "params": [
+    "end",
+    "entity_id",
+    "start"
+   ],
+   "hash": "f4a725333d"
+  },
+  {
+   "type": "calendar/event/update",
+   "component": "calendar",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "18309a303b"
+  },
+  {
+   "type": "call_service",
+   "component": "websocket_api",
+   "params": [
+    "domain",
+    "return_response?",
+    "service",
+    "service_data?",
+    "target?"
+   ],
+   "hash": "bd7ca0bb38"
+  },
+  {
+   "type": "camera/capabilities",
+   "component": "camera",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "027a568b4a"
+  },
+  {
+   "type": "camera/get_prefs",
+   "component": "camera",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "3931566427"
+  },
+  {
+   "type": "camera/stream",
+   "component": "camera",
+   "params": [
+    "entity_id",
+    "format?"
+   ],
+   "hash": "9dd3126e3f"
+  },
+  {
+   "type": "camera/update_prefs",
+   "component": "camera",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "abd8e26da4"
+  },
+  {
+   "type": "camera/webrtc/candidate",
+   "component": "camera",
+   "params": [
+    "candidate",
+    "entity_id",
+    "session_id"
+   ],
+   "hash": "9811f5b802"
+  },
+  {
+   "type": "camera/webrtc/get_client_config",
+   "component": "camera",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "f50a78ceca"
+  },
+  {
+   "type": "camera/webrtc/offer",
+   "component": "camera",
+   "params": [
+    "entity_id",
+    "offer"
+   ],
+   "hash": "08da55f075"
+  },
+  {
+   "type": "choice",
+   "component": "ai_task",
+   "params": [
+    "criteria",
+    "instructions"
+   ],
+   "hash": "e9546e55c8"
+  },
+  {
+   "type": "cloud/alexa/entities",
+   "component": "cloud",
+   "params": [],
+   "hash": "0f00f8d1f0"
+  },
+  {
+   "type": "cloud/alexa/entities/get",
+   "component": "cloud",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "c9549e9033"
+  },
+  {
+   "type": "cloud/alexa/sync",
+   "component": "cloud",
+   "params": [],
+   "hash": "96d0615c7f"
+  },
+  {
+   "type": "cloud/attempt_auto_login_now",
+   "component": "cloud",
+   "params": [],
+   "hash": "2c8312c809"
+  },
+  {
+   "type": "cloud/cancel_auto_login",
+   "component": "cloud",
+   "params": [],
+   "hash": "862481591b"
+  },
+  {
+   "type": "cloud/cloudhook/create",
+   "component": "cloud",
+   "params": [
+    "webhook_id"
+   ],
+   "hash": "2690856839"
+  },
+  {
+   "type": "cloud/cloudhook/delete",
+   "component": "cloud",
+   "params": [
+    "webhook_id"
+   ],
+   "hash": "bf7c8b3921"
+  },
+  {
+   "type": "cloud/google_assistant/entities",
+   "component": "cloud",
+   "params": [],
+   "hash": "9df466e534"
+  },
+  {
+   "type": "cloud/google_assistant/entities/get",
+   "component": "cloud",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "6b3e11a7a8"
+  },
+  {
+   "type": "cloud/google_assistant/entities/update",
+   "component": "cloud",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "bea1da8bd7"
+  },
+  {
+   "type": "cloud/onboarding/complete",
+   "component": "cloud",
+   "params": [
+    "items"
+   ],
+   "hash": "20c373b172"
+  },
+  {
+   "type": "cloud/onboarding/postpone",
+   "component": "cloud",
+   "params": [],
+   "hash": "b5f0af1642"
+  },
+  {
+   "type": "cloud/remote/connect",
+   "component": "cloud",
+   "params": [],
+   "hash": "4742523c85"
+  },
+  {
+   "type": "cloud/remote/disconnect",
+   "component": "cloud",
+   "params": [],
+   "hash": "8356745f1b"
+  },
+  {
+   "type": "cloud/remove_data",
+   "component": "cloud",
+   "params": [],
+   "hash": "c9f228a814"
+  },
+  {
+   "type": "cloud/resend_auto_login_confirm",
+   "component": "cloud",
+   "params": [],
+   "hash": "dc0652d060"
+  },
+  {
+   "type": "cloud/status",
+   "component": "cloud",
+   "params": [],
+   "hash": "4967a8c9ec"
+  },
+  {
+   "type": "cloud/subscribe_events",
+   "component": "cloud",
+   "params": [],
+   "hash": "23fe664b9a"
+  },
+  {
+   "type": "cloud/subscription",
+   "component": "cloud",
+   "params": [],
+   "hash": "0ba54078aa"
+  },
+  {
+   "type": "cloud/tts/info",
+   "component": "cloud",
+   "params": [],
+   "hash": "f525694b4b"
+  },
+  {
+   "type": "cloud/update_prefs",
+   "component": "cloud",
+   "params": [],
+   "hash": "bb4fd680dd"
+  },
+  {
+   "type": "cloud/webrtc/ice_servers",
+   "component": "cloud",
+   "params": [],
+   "hash": "ebce57bba6"
+  },
+  {
+   "type": "condition_platforms/subscribe",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "d7b76a9399"
+  },
+  {
+   "type": "config/area_registry/create",
+   "component": "config",
+   "params": [
+    "aliases?",
+    "floor_id?",
+    "humidity_entity_id?",
+    "icon?",
+    "labels?",
+    "name",
+    "picture?",
+    "temperature_entity_id?"
+   ],
+   "hash": "2a785311e1"
+  },
+  {
+   "type": "config/area_registry/delete",
+   "component": "config",
+   "params": [
+    "area_id"
+   ],
+   "hash": "a6c5dd94b4"
+  },
+  {
+   "type": "config/area_registry/list",
+   "component": "config",
+   "params": [],
+   "hash": "4ceb3cf565"
+  },
+  {
+   "type": "config/area_registry/reorder",
+   "component": "config",
+   "params": [
+    "area_ids"
+   ],
+   "hash": "34e2b34a71"
+  },
+  {
+   "type": "config/area_registry/update",
+   "component": "config",
+   "params": [
+    "aliases?",
+    "area_id",
+    "floor_id?",
+    "humidity_entity_id?",
+    "icon?",
+    "labels?",
+    "name?",
+    "picture?",
+    "temperature_entity_id?"
+   ],
+   "hash": "ab673d6678"
+  },
+  {
+   "type": "config/auth/create",
+   "component": "config",
+   "params": [
+    "group_ids?",
+    "local_only?",
+    "name"
+   ],
+   "hash": "cf75a81ee0"
+  },
+  {
+   "type": "config/auth/delete",
+   "component": "config",
+   "params": [
+    "user_id"
+   ],
+   "hash": "0021802c10"
+  },
+  {
+   "type": "config/auth/list",
+   "component": "config",
+   "params": [],
+   "hash": "d064f037a1"
+  },
+  {
+   "type": "config/auth/update",
+   "component": "config",
+   "params": [
+    "group_ids?",
+    "is_active?",
+    "local_only?",
+    "name?",
+    "user_id"
+   ],
+   "hash": "15eb79e450"
+  },
+  {
+   "type": "config/auth_provider/homeassistant/admin_change_password",
+   "component": "config",
+   "params": [
+    "password",
+    "user_id"
+   ],
+   "hash": "a050885224"
+  },
+  {
+   "type": "config/auth_provider/homeassistant/admin_change_username",
+   "component": "config",
+   "params": [
+    "user_id",
+    "username"
+   ],
+   "hash": "dc1e497369"
+  },
+  {
+   "type": "config/auth_provider/homeassistant/change_password",
+   "component": "config",
+   "params": [
+    "current_password",
+    "new_password"
+   ],
+   "hash": "e7ebb0369a"
+  },
+  {
+   "type": "config/auth_provider/homeassistant/create",
+   "component": "config",
+   "params": [
+    "password",
+    "user_id",
+    "username"
+   ],
+   "hash": "b8774e5079"
+  },
+  {
+   "type": "config/auth_provider/homeassistant/delete",
+   "component": "config",
+   "params": [
+    "username"
+   ],
+   "hash": "a96073e599"
+  },
+  {
+   "type": "config/category_registry/create",
+   "component": "config",
+   "params": [
+    "icon?",
+    "name",
+    "scope"
+   ],
+   "hash": "e571602de0"
+  },
+  {
+   "type": "config/category_registry/delete",
+   "component": "config",
+   "params": [
+    "category_id",
+    "scope"
+   ],
+   "hash": "5c559cd357"
+  },
+  {
+   "type": "config/category_registry/list",
+   "component": "config",
+   "params": [
+    "scope"
+   ],
+   "hash": "03906d3ae2"
+  },
+  {
+   "type": "config/category_registry/update",
+   "component": "config",
+   "params": [
+    "category_id",
+    "icon?",
+    "name?",
+    "scope"
+   ],
+   "hash": "477d33b5a1"
+  },
+  {
+   "type": "config/core/detect",
+   "component": "config",
+   "params": [],
+   "hash": "540c22bb6d"
+  },
+  {
+   "type": "config/core/update",
+   "component": "config",
+   "params": [
+    "country?",
+    "currency?",
+    "elevation?",
+    "external_url?",
+    "internal_url?",
+    "language?",
+    "latitude?",
+    "location_name?",
+    "longitude?",
+    "radius?",
+    "time_zone?",
+    "unit_system?",
+    "update_units?"
+   ],
+   "hash": "767112b4f5"
+  },
+  {
+   "type": "config/device_registry/list",
+   "component": "config",
+   "params": [],
+   "hash": "8a00fb6404"
+  },
+  {
+   "type": "config/device_registry/list_composite_splits",
+   "component": "config",
+   "params": [],
+   "hash": "dbfe1eadc7"
+  },
+  {
+   "type": "config/device_registry/list_linked_devices",
+   "component": "config",
+   "params": [
+    "device_id"
+   ],
+   "hash": "027f2beefa"
+  },
+  {
+   "type": "config/device_registry/remove",
+   "component": "config",
+   "params": [
+    "device_id"
+   ],
+   "hash": "a370b1d0c8"
+  },
+  {
+   "type": "config/device_registry/remove_config_entry",
+   "component": "config",
+   "params": [
+    "config_entry_id",
+    "device_id"
+   ],
+   "hash": "4e4e58a4c9"
+  },
+  {
+   "type": "config/device_registry/update",
+   "component": "config",
+   "params": [
+    "area_id?",
+    "device_id",
+    "disabled_by?",
+    "labels?",
+    "name_by_user?"
+   ],
+   "hash": "10c15e0c1b"
+  },
+  {
+   "type": "config/entity_registry/get",
+   "component": "config",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "6fa1c021c3"
+  },
+  {
+   "type": "config/entity_registry/get_automatic_entity_ids",
+   "component": "config",
+   "params": [
+    "entity_ids"
+   ],
+   "hash": "186862f1da"
+  },
+  {
+   "type": "config/entity_registry/get_entries",
+   "component": "config",
+   "params": [
+    "entity_ids"
+   ],
+   "hash": "d30460df69"
+  },
+  {
+   "type": "config/entity_registry/list",
+   "component": "config",
+   "params": [],
+   "hash": "6401e78b03"
+  },
+  {
+   "type": "config/entity_registry/list_for_display",
+   "component": "config",
+   "params": [],
+   "hash": "678836da1b"
+  },
+  {
+   "type": "config/entity_registry/remove",
+   "component": "config",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "5f81112b1f"
+  },
+  {
+   "type": "config/entity_registry/settings/get",
+   "component": "config",
+   "params": [],
+   "hash": "cabd54ad9d"
+  },
+  {
+   "type": "config/entity_registry/settings/update",
+   "component": "config",
+   "params": [
+    "entity_id_parts?"
+   ],
+   "hash": "51bb8311bb"
+  },
+  {
+   "type": "config/entity_registry/update",
+   "component": "config",
+   "params": [
+    "aliases?",
+    "area_id?",
+    "categories?",
+    "device_class?",
+    "disabled_by?",
+    "entity_id",
+    "hidden_by?",
+    "icon?",
+    "labels?",
+    "name?",
+    "new_entity_id?",
+    "options?",
+    "options_domain?"
+   ],
+   "hash": "91a20efb60"
+  },
+  {
+   "type": "config/floor_registry/create",
+   "component": "config",
+   "params": [
+    "aliases?",
+    "icon?",
+    "level?",
+    "name"
+   ],
+   "hash": "7e3ceee919"
+  },
+  {
+   "type": "config/floor_registry/delete",
+   "component": "config",
+   "params": [
+    "floor_id"
+   ],
+   "hash": "62f0e01e22"
+  },
+  {
+   "type": "config/floor_registry/list",
+   "component": "config",
+   "params": [],
+   "hash": "e4bbc6483f"
+  },
+  {
+   "type": "config/floor_registry/reorder",
+   "component": "config",
+   "params": [
+    "floor_ids"
+   ],
+   "hash": "4f2acda34c"
+  },
+  {
+   "type": "config/floor_registry/update",
+   "component": "config",
+   "params": [
+    "aliases?",
+    "floor_id",
+    "icon?",
+    "level?",
+    "name?"
+   ],
+   "hash": "4026dac3a1"
+  },
+  {
+   "type": "config/label_registry/create",
+   "component": "config",
+   "params": [
+    "color?",
+    "description?",
+    "icon?",
+    "name"
+   ],
+   "hash": "01ff138fba"
+  },
+  {
+   "type": "config/label_registry/delete",
+   "component": "config",
+   "params": [
+    "label_id"
+   ],
+   "hash": "2c07f4157c"
+  },
+  {
+   "type": "config/label_registry/list",
+   "component": "config",
+   "params": [],
+   "hash": "fac281e182"
+  },
+  {
+   "type": "config/label_registry/update",
+   "component": "config",
+   "params": [
+    "color?",
+    "description?",
+    "icon?",
+    "label_id",
+    "name?"
+   ],
+   "hash": "61c2d6f9c2"
+  },
+  {
+   "type": "config_entries/disable",
+   "component": "config",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "699228b868"
+  },
+  {
+   "type": "config_entries/flow/progress",
+   "component": "config",
+   "params": [],
+   "hash": "82ca1ab98c"
+  },
+  {
+   "type": "config_entries/flow/subscribe",
+   "component": "config",
+   "params": [],
+   "hash": "3cd9487fa5"
+  },
+  {
+   "type": "config_entries/get",
+   "component": "config",
+   "params": [
+    "domain?",
+    "type_filter?"
+   ],
+   "hash": "9cd45a02d0"
+  },
+  {
+   "type": "config_entries/get_single",
+   "component": "config",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "e527244afd"
+  },
+  {
+   "type": "config_entries/ignore_flow",
+   "component": "config",
+   "params": [
+    "flow_id",
+    "title"
+   ],
+   "hash": "f830b5bf62"
+  },
+  {
+   "type": "config_entries/subentries/delete",
+   "component": "config",
+   "params": [
+    "entry_id",
+    "subentry_id"
+   ],
+   "hash": "7c2b302cb5"
+  },
+  {
+   "type": "config_entries/subentries/list",
+   "component": "config",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "ae4b29975c"
+  },
+  {
+   "type": "config_entries/subentries/update",
+   "component": "config",
+   "params": [
+    "entry_id",
+    "subentry_id",
+    "title?"
+   ],
+   "hash": "0acf6cbd27"
+  },
+  {
+   "type": "config_entries/subscribe",
+   "component": "config",
+   "params": [
+    "type_filter?"
+   ],
+   "hash": "30f5c9dd4d"
+  },
+  {
+   "type": "config_entries/update",
+   "component": "config",
+   "params": [
+    "entry_id",
+    "pref_disable_new_entities?",
+    "pref_disable_polling?",
+    "title?"
+   ],
+   "hash": "b3c0e578a7"
+  },
+  {
+   "type": "conversation/agent/homeassistant/debug",
+   "component": "conversation",
+   "params": [
+    "device_id?",
+    "language?",
+    "sentences"
+   ],
+   "hash": "e1a8ef9b1e"
+  },
+  {
+   "type": "conversation/agent/homeassistant/language_scores",
+   "component": "conversation",
+   "params": [
+    "country?",
+    "language?"
+   ],
+   "hash": "ebb80a0b67"
+  },
+  {
+   "type": "conversation/agent/list",
+   "component": "conversation",
+   "params": [
+    "country?",
+    "language?"
+   ],
+   "hash": "468d84b86c"
+  },
+  {
+   "type": "conversation/chat_log/subscribe",
+   "component": "conversation",
+   "params": [
+    "conversation_id"
+   ],
+   "hash": "b29e3abfdd"
+  },
+  {
+   "type": "conversation/chat_log/subscribe_index",
+   "component": "conversation",
+   "params": [],
+   "hash": "132e0386c4"
+  },
+  {
+   "type": "conversation/prepare",
+   "component": "conversation",
+   "params": [
+    "agent_id?",
+    "language?"
+   ],
+   "hash": "445d8833e4"
+  },
+  {
+   "type": "conversation/process",
+   "component": "conversation",
+   "params": [
+    "agent_id?",
+    "conversation_id?",
+    "device_id?",
+    "language?",
+    "satellite_id?",
+    "text"
+   ],
+   "hash": "44b1122cdd"
+  },
+  {
+   "type": "conversation/sentences/list",
+   "component": "conversation",
+   "params": [],
+   "hash": "fea6b4295b"
+  },
+  {
+   "type": "counter/create",
+   "component": "counter",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "counter/delete",
+   "component": "counter",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "counter/list",
+   "component": "counter",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "counter/update",
+   "component": "counter",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "debug_console/check_input",
+   "component": "debug_console",
+   "params": [
+    "code"
+   ],
+   "hash": "4473abf666"
+  },
+  {
+   "type": "debug_console/clear",
+   "component": "debug_console",
+   "params": [
+    "session_id"
+   ],
+   "hash": "92e44868f1"
+  },
+  {
+   "type": "debug_console/complete",
+   "component": "debug_console",
+   "params": [
+    "code",
+    "session_id"
+   ],
+   "hash": "3683e3b154"
+  },
+  {
+   "type": "debug_console/execute",
+   "component": "debug_console",
+   "params": [
+    "code",
+    "session_id"
+   ],
+   "hash": "35dc337910"
+  },
+  {
+   "type": "debug_console/get_attribute",
+   "component": "debug_console",
+   "params": [
+    "attribute",
+    "object_id",
+    "session_id"
+   ],
+   "hash": "7654b55763"
+  },
+  {
+   "type": "debug_console/info",
+   "component": "debug_console",
+   "params": [],
+   "hash": "89fb35f159"
+  },
+  {
+   "type": "debug_console/inspect",
+   "component": "debug_console",
+   "params": [
+    "object_id",
+    "session_id"
+   ],
+   "hash": "12558bdbfb"
+  },
+  {
+   "type": "debug_console/signature",
+   "component": "debug_console",
+   "params": [
+    "code",
+    "session_id"
+   ],
+   "hash": "f2628f927c"
+  },
+  {
+   "type": "debug_console/stop",
+   "component": "debug_console",
+   "params": [
+    "session_id"
+   ],
+   "hash": "0d8cf1b4bb"
+  },
+  {
+   "type": "debug_console/warning/accept",
+   "component": "debug_console",
+   "params": [],
+   "hash": "eb77834f48"
+  },
+  {
+   "type": "device_automation/action/capabilities",
+   "component": "device_automation",
+   "params": [
+    "action"
+   ],
+   "hash": "ce6750d033"
+  },
+  {
+   "type": "device_automation/action/list",
+   "component": "device_automation",
+   "params": [
+    "device_id"
+   ],
+   "hash": "2b67d9b988"
+  },
+  {
+   "type": "device_automation/condition/capabilities",
+   "component": "device_automation",
+   "params": [
+    "condition"
+   ],
+   "hash": "7b5038c6ca"
+  },
+  {
+   "type": "device_automation/condition/list",
+   "component": "device_automation",
+   "params": [
+    "device_id"
+   ],
+   "hash": "133ee10f5e"
+  },
+  {
+   "type": "device_automation/trigger/capabilities",
+   "component": "device_automation",
+   "params": [
+    "trigger"
+   ],
+   "hash": "f8766a43d6"
+  },
+  {
+   "type": "device_automation/trigger/list",
+   "component": "device_automation",
+   "params": [
+    "device_id"
+   ],
+   "hash": "f758bece5f"
+  },
+  {
+   "type": "dhcp/subscribe_discovery",
+   "component": "dhcp",
+   "params": [],
+   "hash": "42adaaa0e2"
+  },
+  {
+   "type": "diagnostics/get",
+   "component": "diagnostics",
+   "params": [
+    "domain"
+   ],
+   "hash": "04c3539ef9"
+  },
+  {
+   "type": "diagnostics/list",
+   "component": "diagnostics",
+   "params": [],
+   "hash": "814cd0871c"
+  },
+  {
+   "type": "dismiss_system_state",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "7611fe512b"
+  },
+  {
+   "type": "dynalite/get-config",
+   "component": "dynalite",
+   "params": [],
+   "hash": "acf1856237"
+  },
+  {
+   "type": "dynalite/save-config",
+   "component": "dynalite",
+   "params": [
+    "config",
+    "entry_id"
+   ],
+   "hash": "aa646a0864"
+  },
+  {
+   "type": "energy/fossil_energy_consumption",
+   "component": "energy",
+   "params": [
+    "co2_statistic_id",
+    "end_time",
+    "energy_statistic_ids",
+    "period",
+    "start_time"
+   ],
+   "hash": "4a8167278a"
+  },
+  {
+   "type": "energy/get_prefs",
+   "component": "energy",
+   "params": [],
+   "hash": "541cc5be75"
+  },
+  {
+   "type": "energy/info",
+   "component": "energy",
+   "params": [],
+   "hash": "4fc7d67c73"
+  },
+  {
+   "type": "energy/save_prefs",
+   "component": "energy",
+   "params": [
+    "device_consumption?",
+    "device_consumption_water?",
+    "energy_sources?"
+   ],
+   "hash": "bda0900235"
+  },
+  {
+   "type": "energy/solar_forecast",
+   "component": "energy",
+   "params": [],
+   "hash": "38c028ddca"
+  },
+  {
+   "type": "energy/validate",
+   "component": "energy",
+   "params": [],
+   "hash": "caf4b52575"
+  },
+  {
+   "type": "entity/source",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "b27ea43829"
+  },
+  {
+   "type": "esphome/get_device_capabilities",
+   "component": "esphome",
+   "params": [],
+   "hash": "72ee41c96c"
+  },
+  {
+   "type": "esphome/get_device_wizard",
+   "component": "esphome",
+   "params": [],
+   "hash": "13e91dcb43"
+  },
+  {
+   "type": "esphome/get_encryption_key",
+   "component": "esphome",
+   "params": [],
+   "hash": "eb25af5569"
+  },
+  {
+   "type": "execute_script",
+   "component": "websocket_api",
+   "params": [
+    "sequence",
+    "variables?"
+   ],
+   "hash": "f9aebde63a"
+  },
+  {
+   "type": "explain_target",
+   "component": "websocket_api",
+   "params": [
+    "expand_group?",
+    "primary_entities_only?",
+    "target"
+   ],
+   "hash": "0eb0fcd60f"
+  },
+  {
+   "type": "extract_from_target",
+   "component": "websocket_api",
+   "params": [
+    "expand_group?",
+    "primary_entities_only?",
+    "target"
+   ],
+   "hash": "0022033e6f"
+  },
+  {
+   "type": "fire_event",
+   "component": "websocket_api",
+   "params": [
+    "event_data?",
+    "event_type"
+   ],
+   "hash": "d58798023e"
+  },
+  {
+   "type": "frontend/get_icons",
+   "component": "frontend",
+   "params": [
+    "category",
+    "integration?"
+   ],
+   "hash": "5568bbc7ca"
+  },
+  {
+   "type": "frontend/get_system_data",
+   "component": "frontend",
+   "params": [
+    "key"
+   ],
+   "hash": "b1d6cc8904"
+  },
+  {
+   "type": "frontend/get_themes",
+   "component": "frontend",
+   "params": [],
+   "hash": "86fe4fe827"
+  },
+  {
+   "type": "frontend/get_translations",
+   "component": "frontend",
+   "params": [
+    "category",
+    "config_flow?",
+    "integration?",
+    "language"
+   ],
+   "hash": "49b6063afd"
+  },
+  {
+   "type": "frontend/get_user_data",
+   "component": "frontend",
+   "params": [
+    "key?"
+   ],
+   "hash": "f576cfeed6"
+  },
+  {
+   "type": "frontend/get_version",
+   "component": "frontend",
+   "params": [],
+   "hash": "0845b187d1"
+  },
+  {
+   "type": "frontend/set_system_data",
+   "component": "frontend",
+   "params": [
+    "key",
+    "value"
+   ],
+   "hash": "33602272ed"
+  },
+  {
+   "type": "frontend/set_user_data",
+   "component": "frontend",
+   "params": [
+    "key",
+    "value"
+   ],
+   "hash": "4af4051f1d"
+  },
+  {
+   "type": "frontend/subscribe_extra_js",
+   "component": "frontend",
+   "params": [],
+   "hash": "13a78a8160"
+  },
+  {
+   "type": "frontend/subscribe_system_data",
+   "component": "frontend",
+   "params": [
+    "key"
+   ],
+   "hash": "1348f31f61"
+  },
+  {
+   "type": "frontend/subscribe_user_data",
+   "component": "frontend",
+   "params": [
+    "key?"
+   ],
+   "hash": "a9fa55e279"
+  },
+  {
+   "type": "frontend/update_panel",
+   "component": "frontend",
+   "params": [
+    "icon?",
+    "require_admin?",
+    "show_in_sidebar?",
+    "title?",
+    "url_path"
+   ],
+   "hash": "0cbbe7b73e"
+  },
+  {
+   "type": "gas",
+   "component": "energy",
+   "params": [
+    "entity_energy_price?",
+    "name?",
+    "number_energy_price?",
+    "stat_cost?",
+    "stat_energy_from",
+    "stat_rate?"
+   ],
+   "hash": "83f7a83514"
+  },
+  {
+   "type": "generic_camera/start_preview",
+   "component": "generic",
+   "params": [
+    "flow_id",
+    "flow_type?",
+    "user_input?"
+   ],
+   "hash": "49ddaa170e"
+  },
+  {
+   "type": "get_conditions_for_target",
+   "component": "websocket_api",
+   "params": [
+    "expand_group?",
+    "target"
+   ],
+   "hash": "ef0e7b0b2d"
+  },
+  {
+   "type": "get_config",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "d88b5a16fc"
+  },
+  {
+   "type": "get_panels",
+   "component": "frontend",
+   "params": [],
+   "hash": "b6d7fa159c"
+  },
+  {
+   "type": "get_services",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "df3e90ca58"
+  },
+  {
+   "type": "get_services_for_target",
+   "component": "websocket_api",
+   "params": [
+    "expand_group?",
+    "target"
+   ],
+   "hash": "8e4f501bfb"
+  },
+  {
+   "type": "get_states",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "93d50fe370"
+  },
+  {
+   "type": "get_triggers_for_target",
+   "component": "websocket_api",
+   "params": [
+    "expand_group?",
+    "target"
+   ],
+   "hash": "2524fe8f3f"
+  },
+  {
+   "type": "grid",
+   "component": "energy",
+   "params": [
+    "cost_adjustment_day",
+    "entity_energy_price?",
+    "entity_energy_price_export?",
+    "name?",
+    "number_energy_price?",
+    "number_energy_price_export?",
+    "power_config?",
+    "stat_compensation?",
+    "stat_cost?",
+    "stat_energy_from?",
+    "stat_energy_to?",
+    "stat_rate?"
+   ],
+   "hash": "a749d16a5b"
+  },
+  {
+   "type": "group/start_preview",
+   "component": "group",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "c829948428"
+  },
+  {
+   "type": "hardware/info",
+   "component": "hardware",
+   "params": [],
+   "hash": "e943d08ff6"
+  },
+  {
+   "type": "hardware/subscribe_system_status",
+   "component": "hardware",
+   "params": [],
+   "hash": "d72c6dff6a"
+  },
+  {
+   "type": "hassio/update/addon",
+   "component": "hassio",
+   "params": [
+    "addon",
+    "backup"
+   ],
+   "hash": "33f245c0c3"
+  },
+  {
+   "type": "hassio/update/config/info",
+   "component": "hassio",
+   "params": [],
+   "hash": "6c77f5fbf2"
+  },
+  {
+   "type": "hassio/update/config/update",
+   "component": "hassio",
+   "params": [
+    "add_on_backup_before_update?",
+    "add_on_backup_retain_copies?",
+    "core_backup_before_update?"
+   ],
+   "hash": "71b88de612"
+  },
+  {
+   "type": "hassio/update/core",
+   "component": "hassio",
+   "params": [
+    "backup"
+   ],
+   "hash": "9bdde578be"
+  },
+  {
+   "type": "history/history_during_period",
+   "component": "history",
+   "params": [
+    "end_time?",
+    "entity_ids",
+    "include_start_time_state?",
+    "minimal_response?",
+    "no_attributes?",
+    "significant_changes_only?",
+    "start_time"
+   ],
+   "hash": "b13b2bae70"
+  },
+  {
+   "type": "history/stream",
+   "component": "history",
+   "params": [
+    "end_time?",
+    "entity_ids",
+    "include_start_time_state?",
+    "minimal_response?",
+    "no_attributes?",
+    "significant_changes_only?",
+    "start_time"
+   ],
+   "hash": "80de50966f"
+  },
+  {
+   "type": "history_stats/start_preview",
+   "component": "history_stats",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "b042cf90ea"
+  },
+  {
+   "type": "home",
+   "component": "energy",
+   "params": [
+    "name?",
+    "stat_energy_to",
+    "stat_rate?"
+   ],
+   "hash": "5712484d63"
+  },
+  {
+   "type": "homeassistant/expose_entity",
+   "component": "homeassistant",
+   "params": [
+    "assistants",
+    "entity_ids",
+    "should_expose"
+   ],
+   "hash": "27ef80ec83"
+  },
+  {
+   "type": "homeassistant/expose_entity/list",
+   "component": "homeassistant",
+   "params": [],
+   "hash": "9d6def72cd"
+  },
+  {
+   "type": "homeassistant/expose_new_entities/get",
+   "component": "homeassistant",
+   "params": [
+    "assistant"
+   ],
+   "hash": "837fcc0f2e"
+  },
+  {
+   "type": "homeassistant/expose_new_entities/set",
+   "component": "homeassistant",
+   "params": [
+    "assistant",
+    "expose_new"
+   ],
+   "hash": "c4b4527a51"
+  },
+  {
+   "type": "http/config",
+   "component": "http",
+   "params": [],
+   "hash": "a7c100e8db"
+  },
+  {
+   "type": "http/config/configure",
+   "component": "http",
+   "params": [],
+   "hash": "91a8d93a40"
+  },
+  {
+   "type": "http/config/promote",
+   "component": "http",
+   "params": [],
+   "hash": "8b9c475889"
+  },
+  {
+   "type": "image/create",
+   "component": "image_upload",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "image/delete",
+   "component": "image_upload",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "image/list",
+   "component": "image_upload",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "image/update",
+   "component": "image_upload",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_boolean/create",
+   "component": "input_boolean",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_boolean/delete",
+   "component": "input_boolean",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_boolean/list",
+   "component": "input_boolean",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_boolean/update",
+   "component": "input_boolean",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_button/create",
+   "component": "input_button",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_button/delete",
+   "component": "input_button",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_button/list",
+   "component": "input_button",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_button/update",
+   "component": "input_button",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_datetime/create",
+   "component": "input_datetime",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_datetime/delete",
+   "component": "input_datetime",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_datetime/list",
+   "component": "input_datetime",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_datetime/update",
+   "component": "input_datetime",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_number/create",
+   "component": "input_number",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_number/delete",
+   "component": "input_number",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_number/list",
+   "component": "input_number",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_number/update",
+   "component": "input_number",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_select/create",
+   "component": "input_select",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_select/delete",
+   "component": "input_select",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_select/list",
+   "component": "input_select",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_select/update",
+   "component": "input_select",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_text/create",
+   "component": "input_text",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_text/delete",
+   "component": "input_text",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_text/list",
+   "component": "input_text",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "input_text/update",
+   "component": "input_text",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "insteon/aldb/add_default_links",
+   "component": "insteon",
+   "params": [],
+   "hash": "e8bf0b80d1"
+  },
+  {
+   "type": "insteon/aldb/change",
+   "component": "insteon",
+   "params": [],
+   "hash": "c4edc18079"
+  },
+  {
+   "type": "insteon/aldb/create",
+   "component": "insteon",
+   "params": [],
+   "hash": "9092681983"
+  },
+  {
+   "type": "insteon/aldb/get",
+   "component": "insteon",
+   "params": [],
+   "hash": "fdf1de3b09"
+  },
+  {
+   "type": "insteon/aldb/load",
+   "component": "insteon",
+   "params": [],
+   "hash": "04ebba1f9f"
+  },
+  {
+   "type": "insteon/aldb/notify",
+   "component": "insteon",
+   "params": [],
+   "hash": "10eec0d501"
+  },
+  {
+   "type": "insteon/aldb/notify_all",
+   "component": "insteon",
+   "params": [],
+   "hash": "dce3672969"
+  },
+  {
+   "type": "insteon/aldb/reset",
+   "component": "insteon",
+   "params": [],
+   "hash": "1e18b396b9"
+  },
+  {
+   "type": "insteon/aldb/write",
+   "component": "insteon",
+   "params": [],
+   "hash": "fb2187ebd3"
+  },
+  {
+   "type": "insteon/config/device_override/add",
+   "component": "insteon",
+   "params": [],
+   "hash": "8903d7dff5"
+  },
+  {
+   "type": "insteon/config/device_override/remove",
+   "component": "insteon",
+   "params": [],
+   "hash": "902271efd3"
+  },
+  {
+   "type": "insteon/config/get",
+   "component": "insteon",
+   "params": [],
+   "hash": "2dd861fd2e"
+  },
+  {
+   "type": "insteon/config/get_broken_links",
+   "component": "insteon",
+   "params": [],
+   "hash": "b860a21887"
+  },
+  {
+   "type": "insteon/config/get_modem_schema",
+   "component": "insteon",
+   "params": [],
+   "hash": "d383c244c2"
+  },
+  {
+   "type": "insteon/config/get_unknown_devices",
+   "component": "insteon",
+   "params": [],
+   "hash": "520dab5dcd"
+  },
+  {
+   "type": "insteon/config/update_modem_config",
+   "component": "insteon",
+   "params": [
+    "config"
+   ],
+   "hash": "ac0df493d3"
+  },
+  {
+   "type": "insteon/device/add",
+   "component": "insteon",
+   "params": [],
+   "hash": "fe2fa7f8b9"
+  },
+  {
+   "type": "insteon/device/add/cancel",
+   "component": "insteon",
+   "params": [],
+   "hash": "5b5dc338c8"
+  },
+  {
+   "type": "insteon/device/add_x10",
+   "component": "insteon",
+   "params": [],
+   "hash": "385129e9ed"
+  },
+  {
+   "type": "insteon/device/get",
+   "component": "insteon",
+   "params": [],
+   "hash": "f6f52defb9"
+  },
+  {
+   "type": "insteon/device/remove",
+   "component": "insteon",
+   "params": [],
+   "hash": "624e7cf26c"
+  },
+  {
+   "type": "insteon/properties/change",
+   "component": "insteon",
+   "params": [],
+   "hash": "2a1cceb4a9"
+  },
+  {
+   "type": "insteon/properties/get",
+   "component": "insteon",
+   "params": [],
+   "hash": "dcc23b6be3"
+  },
+  {
+   "type": "insteon/properties/load",
+   "component": "insteon",
+   "params": [],
+   "hash": "b55f1e1602"
+  },
+  {
+   "type": "insteon/properties/reset",
+   "component": "insteon",
+   "params": [],
+   "hash": "048a332ba9"
+  },
+  {
+   "type": "insteon/properties/write",
+   "component": "insteon",
+   "params": [],
+   "hash": "77764da26a"
+  },
+  {
+   "type": "insteon/scene/delete",
+   "component": "insteon",
+   "params": [
+    "scene_id"
+   ],
+   "hash": "8fb4dacd68"
+  },
+  {
+   "type": "insteon/scene/get",
+   "component": "insteon",
+   "params": [
+    "scene_id"
+   ],
+   "hash": "6bd6e50aa7"
+  },
+  {
+   "type": "insteon/scene/save",
+   "component": "insteon",
+   "params": [
+    "links",
+    "name",
+    "scene_id"
+   ],
+   "hash": "04bd79e601"
+  },
+  {
+   "type": "insteon/scenes/get",
+   "component": "insteon",
+   "params": [],
+   "hash": "1e7daf5a39"
+  },
+  {
+   "type": "integration/descriptions",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "a949abceb9"
+  },
+  {
+   "type": "integration/setup_info",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "f2385cf239"
+  },
+  {
+   "type": "integration/wait",
+   "component": "websocket_api",
+   "params": [
+    "domain"
+   ],
+   "hash": "489d0c0468"
+  },
+  {
+   "type": "knx/create_device",
+   "component": "knx",
+   "params": [
+    "area_id?",
+    "name"
+   ],
+   "hash": "387955d31b"
+  },
+  {
+   "type": "knx/create_entity",
+   "component": "knx",
+   "params": [],
+   "hash": "0fc1f2d334"
+  },
+  {
+   "type": "knx/delete_entity",
+   "component": "knx",
+   "params": [],
+   "hash": "627f098934"
+  },
+  {
+   "type": "knx/delete_expose",
+   "component": "knx",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "d5a57a88c4"
+  },
+  {
+   "type": "knx/get_base_data",
+   "component": "knx",
+   "params": [],
+   "hash": "45c7976525"
+  },
+  {
+   "type": "knx/get_entities_by_group",
+   "component": "knx",
+   "params": [],
+   "hash": "bfc2d6d3cb"
+  },
+  {
+   "type": "knx/get_entity_config",
+   "component": "knx",
+   "params": [],
+   "hash": "25da18df5e"
+  },
+  {
+   "type": "knx/get_expose_config",
+   "component": "knx",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "7aeeb8b28c"
+  },
+  {
+   "type": "knx/get_expose_groups",
+   "component": "knx",
+   "params": [],
+   "hash": "80d2bb5da7"
+  },
+  {
+   "type": "knx/get_knx_project",
+   "component": "knx",
+   "params": [],
+   "hash": "1d3db04a85"
+  },
+  {
+   "type": "knx/get_schema",
+   "component": "knx",
+   "params": [],
+   "hash": "4a7af32dec"
+  },
+  {
+   "type": "knx/get_time_server_config",
+   "component": "knx",
+   "params": [],
+   "hash": "7e84212f70"
+  },
+  {
+   "type": "knx/group_monitor_info",
+   "component": "knx",
+   "params": [],
+   "hash": "a35e72ca3f"
+  },
+  {
+   "type": "knx/group_telegrams",
+   "component": "knx",
+   "params": [],
+   "hash": "fe8ea7fa0b"
+  },
+  {
+   "type": "knx/project_file_process",
+   "component": "knx",
+   "params": [
+    "file_id",
+    "password"
+   ],
+   "hash": "14066f54ae"
+  },
+  {
+   "type": "knx/project_file_remove",
+   "component": "knx",
+   "params": [],
+   "hash": "e836771d28"
+  },
+  {
+   "type": "knx/query_telegrams",
+   "component": "knx",
+   "params": [
+    "delta_after_ms?",
+    "delta_before_ms?",
+    "destinations?",
+    "directions?",
+    "dpt_mains?",
+    "end_time?",
+    "limit?",
+    "offset?",
+    "order_descending?",
+    "sources?",
+    "start_time?",
+    "telegram_types?"
+   ],
+   "hash": "dbe0ba519e"
+  },
+  {
+   "type": "knx/subscribe_telegrams",
+   "component": "knx",
+   "params": [],
+   "hash": "48baf9fbc3"
+  },
+  {
+   "type": "knx/update_entity",
+   "component": "knx",
+   "params": [],
+   "hash": "dd8398a0cf"
+  },
+  {
+   "type": "knx/update_expose",
+   "component": "knx",
+   "params": [
+    "data",
+    "entity_id"
+   ],
+   "hash": "9fc897e978"
+  },
+  {
+   "type": "knx/update_time_server_config",
+   "component": "knx",
+   "params": [
+    "config"
+   ],
+   "hash": "7645e7a5e4"
+  },
+  {
+   "type": "knx/validate_entity",
+   "component": "knx",
+   "params": [],
+   "hash": "c1de607731"
+  },
+  {
+   "type": "knx/validate_expose",
+   "component": "knx",
+   "params": [
+    "data",
+    "entity_id"
+   ],
+   "hash": "db42700ba3"
+  },
+  {
+   "type": "labs/list",
+   "component": "labs",
+   "params": [],
+   "hash": "e3fa763098"
+  },
+  {
+   "type": "labs/subscribe",
+   "component": "labs",
+   "params": [
+    "domain",
+    "preview_feature"
+   ],
+   "hash": "204265186a"
+  },
+  {
+   "type": "labs/update",
+   "component": "labs",
+   "params": [
+    "create_backup?",
+    "domain",
+    "enabled",
+    "preview_feature"
+   ],
+   "hash": "d445bb4bc2"
+  },
+  {
+   "type": "lcn/devices",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "6dcb437687"
+  },
+  {
+   "type": "lcn/devices/add",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "2b5149cce7"
+  },
+  {
+   "type": "lcn/devices/delete",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "5768ef6659"
+  },
+  {
+   "type": "lcn/devices/scan",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "91fa9fc32e"
+  },
+  {
+   "type": "lcn/entities",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "abc0c9e8e4"
+  },
+  {
+   "type": "lcn/entities/add",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "1c15d73b37"
+  },
+  {
+   "type": "lcn/entities/delete",
+   "component": "lcn",
+   "params": [
+    "entry_id"
+   ],
+   "hash": "4fa55935aa"
+  },
+  {
+   "type": "llm/api/list",
+   "component": "llm",
+   "params": [],
+   "hash": "9c30db1638"
+  },
+  {
+   "type": "logbook/event_stream",
+   "component": "logbook",
+   "params": [
+    "device_ids?",
+    "end_time?",
+    "entity_ids?",
+    "start_time"
+   ],
+   "hash": "b4f3831132"
+  },
+  {
+   "type": "logbook/get_action_calls",
+   "component": "logbook",
+   "params": [
+    "end_time?",
+    "start_time"
+   ],
+   "hash": "648aa5df69"
+  },
+  {
+   "type": "logbook/get_events",
+   "component": "logbook",
+   "params": [
+    "context_id?",
+    "device_ids?",
+    "end_time?",
+    "entity_ids?",
+    "start_time"
+   ],
+   "hash": "e939608e3f"
+  },
+  {
+   "type": "logger/integration_log_level",
+   "component": "logger",
+   "params": [
+    "integration",
+    "level",
+    "persistence"
+   ],
+   "hash": "ae3b933bbd"
+  },
+  {
+   "type": "logger/log_info",
+   "component": "logger",
+   "params": [],
+   "hash": "e4ab10b84f"
+  },
+  {
+   "type": "logger/log_level",
+   "component": "logger",
+   "params": [
+    "level",
+    "module",
+    "persistence"
+   ],
+   "hash": "24bc0edc7b"
+  },
+  {
+   "type": "lorawan/devices/list",
+   "component": "lorawan",
+   "params": [],
+   "hash": "f2b0461bfc"
+  },
+  {
+   "type": "lorawan/devices/subscribe",
+   "component": "lorawan",
+   "params": [],
+   "hash": "85ff296581"
+  },
+  {
+   "type": "lovelace/config",
+   "component": "lovelace",
+   "params": [
+    "force?"
+   ],
+   "hash": "8124d0d6ab"
+  },
+  {
+   "type": "lovelace/config/delete",
+   "component": "lovelace",
+   "params": [],
+   "hash": "449ad61710"
+  },
+  {
+   "type": "lovelace/config/save",
+   "component": "lovelace",
+   "params": [
+    "config"
+   ],
+   "hash": "6c4446e62d"
+  },
+  {
+   "type": "lovelace/dashboards/create",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/dashboards/delete",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/dashboards/list",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/dashboards/update",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/info",
+   "component": "lovelace",
+   "params": [],
+   "hash": "980ce2cd17"
+  },
+  {
+   "type": "lovelace/resources",
+   "component": "lovelace",
+   "params": [],
+   "hash": ""
+  },
+  {
+   "type": "lovelace/resources/create",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/resources/delete",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "lovelace/resources/list",
+   "component": "lovelace",
+   "params": [],
+   "hash": ""
+  },
+  {
+   "type": "lovelace/resources/update",
+   "component": "lovelace",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "manifest/get",
+   "component": "websocket_api",
+   "params": [
+    "integration"
+   ],
+   "hash": "00cb1a45d3"
+  },
+  {
+   "type": "manifest/list",
+   "component": "websocket_api",
+   "params": [
+    "integrations?"
+   ],
+   "hash": "74ac95c555"
+  },
+  {
+   "type": "map_tiles/access_token",
+   "component": "map_tiles",
+   "params": [],
+   "hash": "cf11eb9147"
+  },
+  {
+   "type": "marketplace/critical/acknowledge",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "d22897a408"
+  },
+  {
+   "type": "marketplace/critical/list",
+   "component": "marketplace",
+   "params": [],
+   "hash": "d8d67494a1"
+  },
+  {
+   "type": "marketplace/github/connect",
+   "component": "marketplace",
+   "params": [],
+   "hash": "f1462f025e"
+  },
+  {
+   "type": "marketplace/info",
+   "component": "marketplace",
+   "params": [],
+   "hash": "8c2dec51d3"
+  },
+  {
+   "type": "marketplace/repositories/add",
+   "component": "marketplace",
+   "params": [
+    "category",
+    "repository"
+   ],
+   "hash": "1b7a4907b9"
+  },
+  {
+   "type": "marketplace/repositories/clear_new",
+   "component": "marketplace",
+   "params": [
+    "categories?",
+    "repository?"
+   ],
+   "hash": "2186458710"
+  },
+  {
+   "type": "marketplace/repositories/detect",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "e27861968d"
+  },
+  {
+   "type": "marketplace/repositories/list",
+   "component": "marketplace",
+   "params": [
+    "categories?"
+   ],
+   "hash": "890b3922bf"
+  },
+  {
+   "type": "marketplace/repositories/remove",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "5a2deac5a5"
+  },
+  {
+   "type": "marketplace/repositories/removed",
+   "component": "marketplace",
+   "params": [],
+   "hash": "a4328edf22"
+  },
+  {
+   "type": "marketplace/repository/beta",
+   "component": "marketplace",
+   "params": [
+    "repository",
+    "show_beta"
+   ],
+   "hash": "a1bda0992c"
+  },
+  {
+   "type": "marketplace/repository/ignore",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "25138fdc30"
+  },
+  {
+   "type": "marketplace/repository/info",
+   "component": "marketplace",
+   "params": [
+    "repository_id"
+   ],
+   "hash": "42ca891916"
+  },
+  {
+   "type": "marketplace/repository/install",
+   "component": "marketplace",
+   "params": [
+    "confirm_replace_built_in?",
+    "repository",
+    "version?"
+   ],
+   "hash": "a66704d479"
+  },
+  {
+   "type": "marketplace/repository/refresh",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "93dfacd6e1"
+  },
+  {
+   "type": "marketplace/repository/releases",
+   "component": "marketplace",
+   "params": [
+    "repository_id"
+   ],
+   "hash": "533b1d5f02"
+  },
+  {
+   "type": "marketplace/repository/uninstall",
+   "component": "marketplace",
+   "params": [
+    "repository"
+   ],
+   "hash": "9d53885f69"
+  },
+  {
+   "type": "marketplace/repository/version",
+   "component": "marketplace",
+   "params": [
+    "repository",
+    "version"
+   ],
+   "hash": "07a64e13ca"
+  },
+  {
+   "type": "marketplace/subscribe",
+   "component": "marketplace",
+   "params": [
+    "signal"
+   ],
+   "hash": "46ae10dc89"
+  },
+  {
+   "type": "marketplace/warning/accept",
+   "component": "marketplace",
+   "params": [],
+   "hash": "025947be52"
+  },
+  {
+   "type": "matter/commission",
+   "component": "matter",
+   "params": [
+    "code",
+    "network_only?"
+   ],
+   "hash": "03c0408be6"
+  },
+  {
+   "type": "matter/commission_on_network",
+   "component": "matter",
+   "params": [
+    "ip_addr?",
+    "pin"
+   ],
+   "hash": "f1b0b9f8e1"
+  },
+  {
+   "type": "matter/interview_node",
+   "component": "matter",
+   "params": [],
+   "hash": "c2c8928cda"
+  },
+  {
+   "type": "matter/network_topology",
+   "component": "matter",
+   "params": [
+    "refresh?"
+   ],
+   "hash": "97480f855d"
+  },
+  {
+   "type": "matter/node_diagnostics",
+   "component": "matter",
+   "params": [],
+   "hash": "b455814aee"
+  },
+  {
+   "type": "matter/open_commissioning_window",
+   "component": "matter",
+   "params": [],
+   "hash": "835dec6a6b"
+  },
+  {
+   "type": "matter/ping_node",
+   "component": "matter",
+   "params": [],
+   "hash": "9ca8aea27c"
+  },
+  {
+   "type": "matter/remove_matter_fabric",
+   "component": "matter",
+   "params": [
+    "fabric_index"
+   ],
+   "hash": "b1dd8565d2"
+  },
+  {
+   "type": "matter/set_thread",
+   "component": "matter",
+   "params": [
+    "thread_operation_dataset"
+   ],
+   "hash": "d81ec315f6"
+  },
+  {
+   "type": "matter/set_wifi_credentials",
+   "component": "matter",
+   "params": [
+    "network_name",
+    "password"
+   ],
+   "hash": "54b936f89a"
+  },
+  {
+   "type": "matter/subscribe_network_topology",
+   "component": "matter",
+   "params": [],
+   "hash": "0f0f36025b"
+  },
+  {
+   "type": "media_player/browse_media",
+   "component": "media_player",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "43aee5d818"
+  },
+  {
+   "type": "media_player/search_media",
+   "component": "media_player",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "93a45e38c5"
+  },
+  {
+   "type": "media_source/browse_media",
+   "component": "media_source",
+   "params": [],
+   "hash": "98d7b38ab6"
+  },
+  {
+   "type": "media_source/local_source/remove",
+   "component": "media_source",
+   "params": [
+    "media_content_id"
+   ],
+   "hash": "00aa284cfb"
+  },
+  {
+   "type": "media_source/resolve_media",
+   "component": "media_source",
+   "params": [
+    "expires?"
+   ],
+   "hash": "b59d29a2c7"
+  },
+  {
+   "type": "media_source/search_media",
+   "component": "media_source",
+   "params": [],
+   "hash": "1f3bffa271"
+  },
+  {
+   "type": "mobile_app/push_notification_channel",
+   "component": "mobile_app",
+   "params": [
+    "support_confirm?",
+    "webhook_id"
+   ],
+   "hash": "fe3e48751f"
+  },
+  {
+   "type": "mobile_app/push_notification_confirm",
+   "component": "mobile_app",
+   "params": [
+    "confirm_id",
+    "webhook_id"
+   ],
+   "hash": "527fb051ae"
+  },
+  {
+   "type": "modbus/connections/list",
+   "component": "modbus",
+   "params": [],
+   "hash": "9167329750"
+  },
+  {
+   "type": "mold_indicator/start_preview",
+   "component": "mold_indicator",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "808016381e"
+  },
+  {
+   "type": "mqtt/device/debug_info",
+   "component": "mqtt",
+   "params": [
+    "device_id"
+   ],
+   "hash": "c554b4d196"
+  },
+  {
+   "type": "mqtt/subscribe",
+   "component": "mqtt",
+   "params": [
+    "qos?",
+    "topic"
+   ],
+   "hash": "abf647f812"
+  },
+  {
+   "type": "network",
+   "component": "network",
+   "params": [],
+   "hash": "70385057b2"
+  },
+  {
+   "type": "network/configure",
+   "component": "network",
+   "params": [
+    "config"
+   ],
+   "hash": "8d6a31b322"
+  },
+  {
+   "type": "network/url",
+   "component": "network",
+   "params": [],
+   "hash": "df63bf4c75"
+  },
+  {
+   "type": "notify/html5/appkey",
+   "component": "html5",
+   "params": [],
+   "hash": "54823176e9"
+  },
+  {
+   "type": "noul",
+   "component": "ai_task",
+   "params": [
+    "instructions"
+   ],
+   "hash": "8a3dfecb43"
+  },
+  {
+   "type": "number/device_class_convertible_units",
+   "component": "number",
+   "params": [
+    "device_class"
+   ],
+   "hash": "34bfdfc016"
+  },
+  {
+   "type": "otbr/create_network",
+   "component": "otbr",
+   "params": [
+    "extended_address"
+   ],
+   "hash": "f4a3c6a27b"
+  },
+  {
+   "type": "otbr/info",
+   "component": "otbr",
+   "params": [],
+   "hash": "25af81f73a"
+  },
+  {
+   "type": "otbr/set_channel",
+   "component": "otbr",
+   "params": [
+    "channel",
+    "extended_address"
+   ],
+   "hash": "f569b579a5"
+  },
+  {
+   "type": "otbr/set_network",
+   "component": "otbr",
+   "params": [
+    "dataset_id",
+    "extended_address"
+   ],
+   "hash": "469a7d0805"
+  },
+  {
+   "type": "persistent_notification/get",
+   "component": "persistent_notification",
+   "params": [],
+   "hash": "27e8ad3262"
+  },
+  {
+   "type": "persistent_notification/subscribe",
+   "component": "persistent_notification",
+   "params": [],
+   "hash": "56e8e294d6"
+  },
+  {
+   "type": "person/create",
+   "component": "person",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "person/delete",
+   "component": "person",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "person/list",
+   "component": "person",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "person/update",
+   "component": "person",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "person/update_own_profile",
+   "component": "person",
+   "params": [],
+   "hash": "4752aa21e9"
+  },
+  {
+   "type": "ping",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "c0a353b383"
+  },
+  {
+   "type": "radio_frequency/list",
+   "component": "radio_frequency",
+   "params": [],
+   "hash": "696926dcc7"
+  },
+  {
+   "type": "recorder/adjust_sum_statistics",
+   "component": "recorder",
+   "params": [
+    "adjustment",
+    "adjustment_unit_of_measurement",
+    "start_time",
+    "statistic_id"
+   ],
+   "hash": "5bb096fba8"
+  },
+  {
+   "type": "recorder/change_statistics_unit",
+   "component": "recorder",
+   "params": [
+    "new_unit_of_measurement",
+    "old_unit_of_measurement",
+    "statistic_id"
+   ],
+   "hash": "a1faef3c79"
+  },
+  {
+   "type": "recorder/clear_statistics",
+   "component": "recorder",
+   "params": [
+    "end_time?",
+    "start_time?",
+    "statistic_ids"
+   ],
+   "hash": "cd9f941055"
+  },
+  {
+   "type": "recorder/entity_options/get",
+   "component": "recorder",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "5e988d528e"
+  },
+  {
+   "type": "recorder/get_statistics_metadata",
+   "component": "recorder",
+   "params": [
+    "statistic_ids?"
+   ],
+   "hash": "996f0b7eb7"
+  },
+  {
+   "type": "recorder/import_statistics",
+   "component": "recorder",
+   "params": [
+    "metadata",
+    "stats"
+   ],
+   "hash": "e41ba25b08"
+  },
+  {
+   "type": "recorder/info",
+   "component": "recorder",
+   "params": [],
+   "hash": "41a5995a38"
+  },
+  {
+   "type": "recorder/list_statistic_ids",
+   "component": "recorder",
+   "params": [
+    "statistic_type?"
+   ],
+   "hash": "e2f128509a"
+  },
+  {
+   "type": "recorder/statistic_during_period",
+   "component": "recorder",
+   "params": [
+    "statistic_id",
+    "types?",
+    "units?"
+   ],
+   "hash": "34c75af0f9"
+  },
+  {
+   "type": "recorder/statistics_during_period",
+   "component": "recorder",
+   "params": [
+    "end_time?",
+    "period",
+    "start_time",
+    "statistic_ids",
+    "types?",
+    "units?"
+   ],
+   "hash": "94509f1dfd"
+  },
+  {
+   "type": "recorder/update_statistics_issues",
+   "component": "recorder",
+   "params": [],
+   "hash": "2bff6caf2e"
+  },
+  {
+   "type": "recorder/update_statistics_metadata",
+   "component": "recorder",
+   "params": [
+    "statistic_id",
+    "unit_class?",
+    "unit_of_measurement"
+   ],
+   "hash": "afaaf759d2"
+  },
+  {
+   "type": "recorder/validate_statistics",
+   "component": "recorder",
+   "params": [],
+   "hash": "07cbfbed9e"
+  },
+  {
+   "type": "render_template",
+   "component": "websocket_api",
+   "params": [
+    "entity_ids?",
+    "report_errors?",
+    "strict?",
+    "template",
+    "timeout?",
+    "variables?"
+   ],
+   "hash": "1a06e61040"
+  },
+  {
+   "type": "repairs/get_issue_data",
+   "component": "repairs",
+   "params": [
+    "domain",
+    "issue_id"
+   ],
+   "hash": "0c202a0d34"
+  },
+  {
+   "type": "repairs/ignore_issue",
+   "component": "repairs",
+   "params": [
+    "domain",
+    "ignore",
+    "issue_id"
+   ],
+   "hash": "66303443b7"
+  },
+  {
+   "type": "repairs/list_issues",
+   "component": "repairs",
+   "params": [],
+   "hash": "50d6798f5d"
+  },
+  {
+   "type": "schedule/create",
+   "component": "schedule",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "schedule/delete",
+   "component": "schedule",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "schedule/list",
+   "component": "schedule",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "schedule/update",
+   "component": "schedule",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "score",
+   "component": "ai_task",
+   "params": [
+    "criteria",
+    "instructions"
+   ],
+   "hash": "cf813a7070"
+  },
+  {
+   "type": "script/config",
+   "component": "script",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "ec59ee1db2"
+  },
+  {
+   "type": "search/related",
+   "component": "search",
+   "params": [
+    "include_disabled_entities?",
+    "item_id",
+    "item_type"
+   ],
+   "hash": "421fc6132d"
+  },
+  {
+   "type": "sendspin/get_pairing_token",
+   "component": "esphome",
+   "params": [],
+   "hash": "a8b06976d0"
+  },
+  {
+   "type": "sendspin/subscribe_clients",
+   "component": "esphome",
+   "params": [],
+   "hash": "ce6c786991"
+  },
+  {
+   "type": "sensor/device_class_convertible_units",
+   "component": "sensor",
+   "params": [
+    "device_class"
+   ],
+   "hash": "0eccff0c2c"
+  },
+  {
+   "type": "sensor/numeric_device_classes",
+   "component": "sensor",
+   "params": [],
+   "hash": "6d907ba820"
+  },
+  {
+   "type": "shopping_list/items",
+   "component": "shopping_list",
+   "params": [],
+   "hash": "c531b3febb"
+  },
+  {
+   "type": "shopping_list/items/add",
+   "component": "shopping_list",
+   "params": [
+    "name"
+   ],
+   "hash": "cc9265cadc"
+  },
+  {
+   "type": "shopping_list/items/clear",
+   "component": "shopping_list",
+   "params": [],
+   "hash": "b70446b823"
+  },
+  {
+   "type": "shopping_list/items/remove",
+   "component": "shopping_list",
+   "params": [
+    "item_id"
+   ],
+   "hash": "483caa3b1b"
+  },
+  {
+   "type": "shopping_list/items/reorder",
+   "component": "shopping_list",
+   "params": [
+    "item_ids"
+   ],
+   "hash": "549ba6c951"
+  },
+  {
+   "type": "shopping_list/items/update",
+   "component": "shopping_list",
+   "params": [
+    "complete?",
+    "item_id",
+    "name?"
+   ],
+   "hash": "7912900e56"
+  },
+  {
+   "type": "slugify",
+   "component": "websocket_api",
+   "params": [
+    "text"
+   ],
+   "hash": "5920b5375d"
+  },
+  {
+   "type": "solar",
+   "component": "energy",
+   "params": [
+    "config_entry_solar_forecast?",
+    "name?",
+    "stat_energy_from",
+    "stat_rate?"
+   ],
+   "hash": "77915757e3"
+  },
+  {
+   "type": "ssdp/subscribe_discovery",
+   "component": "ssdp",
+   "params": [],
+   "hash": "6a6364e3e5"
+  },
+  {
+   "type": "statistics/start_preview",
+   "component": "statistics",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "35b651b6de"
+  },
+  {
+   "type": "stt/engine/list",
+   "component": "stt",
+   "params": [
+    "country?",
+    "language?"
+   ],
+   "hash": "6b38fa2fc5"
+  },
+  {
+   "type": "subscribe_bootstrap_integrations",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "40ca6dfd22"
+  },
+  {
+   "type": "subscribe_condition",
+   "component": "websocket_api",
+   "params": [
+    "condition"
+   ],
+   "hash": "26484cda1f"
+  },
+  {
+   "type": "subscribe_entities",
+   "component": "websocket_api",
+   "params": [
+    "entity_ids?"
+   ],
+   "hash": "f611345aa9"
+  },
+  {
+   "type": "subscribe_events",
+   "component": "websocket_api",
+   "params": [
+    "event_type?"
+   ],
+   "hash": "f86c356e06"
+  },
+  {
+   "type": "subscribe_system_state",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "9ae5140e93"
+  },
+  {
+   "type": "subscribe_trigger",
+   "component": "websocket_api",
+   "params": [
+    "trigger",
+    "variables?"
+   ],
+   "hash": "fcb5e208ce"
+  },
+  {
+   "type": "supervisor/api",
+   "component": "hassio",
+   "params": [],
+   "hash": "6fd01ffa18"
+  },
+  {
+   "type": "supervisor/event",
+   "component": "hassio",
+   "params": [],
+   "hash": "820cd60914"
+  },
+  {
+   "type": "supervisor/ingress/info",
+   "component": "hassio",
+   "params": [],
+   "hash": "e961399e56"
+  },
+  {
+   "type": "supervisor/ingress/session",
+   "component": "hassio",
+   "params": [],
+   "hash": "3cca47a824"
+  },
+  {
+   "type": "supervisor/ingress/validate_session",
+   "component": "hassio",
+   "params": [],
+   "hash": "ddfe6a7292"
+  },
+  {
+   "type": "supervisor/subscribe",
+   "component": "hassio",
+   "params": [],
+   "hash": "0ab75c2987"
+  },
+  {
+   "type": "supported_features",
+   "component": "websocket_api",
+   "params": [
+    "features"
+   ],
+   "hash": "7bb75ff112"
+  },
+  {
+   "type": "system_health/info",
+   "component": "system_health",
+   "params": [],
+   "hash": "b140568615"
+  },
+  {
+   "type": "system_log/list",
+   "component": "system_log",
+   "params": [],
+   "hash": "025ffae56b"
+  },
+  {
+   "type": "system_log/subscribe_raw",
+   "component": "system_log",
+   "params": [
+    "integration?"
+   ],
+   "hash": "c062690ab8"
+  },
+  {
+   "type": "tag/create",
+   "component": "tag",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "tag/delete",
+   "component": "tag",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "tag/list",
+   "component": "tag",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "tag/update",
+   "component": "tag",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "template/start_preview",
+   "component": "template",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "68555a5190"
+  },
+  {
+   "type": "test_condition",
+   "component": "websocket_api",
+   "params": [
+    "condition",
+    "variables?"
+   ],
+   "hash": "637f744ebe"
+  },
+  {
+   "type": "thread/add_dataset_tlv",
+   "component": "thread",
+   "params": [
+    "source",
+    "tlv"
+   ],
+   "hash": "a0a112a38d"
+  },
+  {
+   "type": "thread/delete_dataset",
+   "component": "thread",
+   "params": [
+    "dataset_id"
+   ],
+   "hash": "63a220d26c"
+  },
+  {
+   "type": "thread/discover_routers",
+   "component": "thread",
+   "params": [],
+   "hash": "45b7464055"
+  },
+  {
+   "type": "thread/get_dataset_tlv",
+   "component": "thread",
+   "params": [
+    "dataset_id"
+   ],
+   "hash": "ebdfe4fec5"
+  },
+  {
+   "type": "thread/list_datasets",
+   "component": "thread",
+   "params": [],
+   "hash": "99c93b025b"
+  },
+  {
+   "type": "thread/set_preferred_border_agent",
+   "component": "thread",
+   "params": [
+    "border_agent_id",
+    "dataset_id",
+    "extended_address"
+   ],
+   "hash": "a8311485b2"
+  },
+  {
+   "type": "thread/set_preferred_dataset",
+   "component": "thread",
+   "params": [
+    "dataset_id"
+   ],
+   "hash": "ea5456076d"
+  },
+  {
+   "type": "threshold/start_preview",
+   "component": "threshold",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "aec66707ea"
+  },
+  {
+   "type": "time_date/start_preview",
+   "component": "time_date",
+   "params": [
+    "flow_id",
+    "flow_type",
+    "user_input"
+   ],
+   "hash": "312e83b38c"
+  },
+  {
+   "type": "timer/create",
+   "component": "timer",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "timer/delete",
+   "component": "timer",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "timer/list",
+   "component": "timer",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "timer/update",
+   "component": "timer",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "todo/item/list",
+   "component": "todo",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "13e4c82b40"
+  },
+  {
+   "type": "todo/item/move",
+   "component": "todo",
+   "params": [
+    "entity_id",
+    "previous_uid?",
+    "uid"
+   ],
+   "hash": "797e4a1b08"
+  },
+  {
+   "type": "todo/item/subscribe",
+   "component": "todo",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "8c95a202aa"
+  },
+  {
+   "type": "trace/contexts",
+   "component": "trace",
+   "params": [
+    "domain?",
+    "item_id?"
+   ],
+   "hash": "f1527dca87"
+  },
+  {
+   "type": "trace/debug/breakpoint/clear",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "node",
+    "run_id?"
+   ],
+   "hash": "8f3ffedb6d"
+  },
+  {
+   "type": "trace/debug/breakpoint/list",
+   "component": "trace",
+   "params": [],
+   "hash": "91239ee6de"
+  },
+  {
+   "type": "trace/debug/breakpoint/set",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "node",
+    "run_id?"
+   ],
+   "hash": "2a5dba5d46"
+  },
+  {
+   "type": "trace/debug/breakpoint/subscribe",
+   "component": "trace",
+   "params": [],
+   "hash": "a9beb1d4b8"
+  },
+  {
+   "type": "trace/debug/continue",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "run_id"
+   ],
+   "hash": "eee42efa50"
+  },
+  {
+   "type": "trace/debug/step",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "run_id"
+   ],
+   "hash": "851a9165bf"
+  },
+  {
+   "type": "trace/debug/stop",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "run_id"
+   ],
+   "hash": "efe1395bdf"
+  },
+  {
+   "type": "trace/get",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id",
+    "run_id"
+   ],
+   "hash": "511481a45f"
+  },
+  {
+   "type": "trace/list",
+   "component": "trace",
+   "params": [
+    "domain",
+    "item_id?"
+   ],
+   "hash": "9d6d4f9875"
+  },
+  {
+   "type": "trigger_platforms/subscribe",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "b62718ff02"
+  },
+  {
+   "type": "tts/engine/get",
+   "component": "tts",
+   "params": [
+    "engine_id"
+   ],
+   "hash": "02460f1f87"
+  },
+  {
+   "type": "tts/engine/list",
+   "component": "tts",
+   "params": [
+    "country?",
+    "language?"
+   ],
+   "hash": "c43ca0d02c"
+  },
+  {
+   "type": "tts/engine/voices",
+   "component": "tts",
+   "params": [
+    "engine_id",
+    "language"
+   ],
+   "hash": "acf2af4214"
+  },
+  {
+   "type": "unsubscribe_events",
+   "component": "websocket_api",
+   "params": [
+    "subscription"
+   ],
+   "hash": "fb6f93afae"
+  },
+  {
+   "type": "update/release_notes",
+   "component": "update",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "382a5a24c6"
+  },
+  {
+   "type": "usage_prediction/common_control",
+   "component": "usage_prediction",
+   "params": [
+    "limit?"
+   ],
+   "hash": "0e325186c8"
+  },
+  {
+   "type": "usb/list_serial_integrations",
+   "component": "usb",
+   "params": [],
+   "hash": "7462158c96"
+  },
+  {
+   "type": "usb/list_serial_ports",
+   "component": "usb",
+   "params": [
+    "include_usage?"
+   ],
+   "hash": "6973ac300f"
+  },
+  {
+   "type": "usb/scan",
+   "component": "usb",
+   "params": [],
+   "hash": "61ef385d02"
+  },
+  {
+   "type": "vacuum/get_segments",
+   "component": "vacuum",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "72dda3e258"
+  },
+  {
+   "type": "validate_config",
+   "component": "websocket_api",
+   "params": [
+    "actions?",
+    "conditions?",
+    "triggers?"
+   ],
+   "hash": "83d6733078"
+  },
+  {
+   "type": "wake_word/info",
+   "component": "wake_word",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "a726578bd8"
+  },
+  {
+   "type": "water",
+   "component": "energy",
+   "params": [
+    "entity_energy_price?",
+    "name?",
+    "number_energy_price?",
+    "stat_cost?",
+    "stat_energy_from",
+    "stat_rate?"
+   ],
+   "hash": "e5b59e2b21"
+  },
+  {
+   "type": "weather/convertible_units",
+   "component": "weather",
+   "params": [],
+   "hash": "ccf7abb564"
+  },
+  {
+   "type": "weather/subscribe_forecast",
+   "component": "weather",
+   "params": [
+    "entity_id",
+    "forecast_type"
+   ],
+   "hash": "b1cee5d22d"
+  },
+  {
+   "type": "web_rtc/ice_servers",
+   "component": "web_rtc",
+   "params": [],
+   "hash": "63d35c4e4c"
+  },
+  {
+   "type": "webhook/handle",
+   "component": "webhook",
+   "params": [
+    "body?",
+    "headers?",
+    "method",
+    "query?",
+    "webhook_id"
+   ],
+   "hash": "852165310b"
+  },
+  {
+   "type": "webhook/list",
+   "component": "webhook",
+   "params": [],
+   "hash": "3216b378fe"
+  },
+  {
+   "type": "wyoming/info",
+   "component": "wyoming",
+   "params": [],
+   "hash": "4675d00fe4"
+  },
+  {
+   "type": "zeroconf/subscribe_discovery",
+   "component": "zeroconf",
+   "params": [],
+   "hash": "2bd2930835"
+  },
+  {
+   "type": "zha/configuration",
+   "component": "zha",
+   "params": [],
+   "hash": "4dd317f375"
+  },
+  {
+   "type": "zha/configuration/update",
+   "component": "zha",
+   "params": [
+    "data"
+   ],
+   "hash": "472c223824"
+  },
+  {
+   "type": "zha/device",
+   "component": "zha",
+   "params": [],
+   "hash": "1cbf917f99"
+  },
+  {
+   "type": "zha/devices",
+   "component": "zha",
+   "params": [],
+   "hash": "9276d14f82"
+  },
+  {
+   "type": "zha/devices/bind",
+   "component": "zha",
+   "params": [],
+   "hash": "a18a83a1b4"
+  },
+  {
+   "type": "zha/devices/bindable",
+   "component": "zha",
+   "params": [],
+   "hash": "c0915e9989"
+  },
+  {
+   "type": "zha/devices/clusters",
+   "component": "zha",
+   "params": [],
+   "hash": "c329bea2e5"
+  },
+  {
+   "type": "zha/devices/clusters/attributes",
+   "component": "zha",
+   "params": [],
+   "hash": "b242359ff4"
+  },
+  {
+   "type": "zha/devices/clusters/attributes/value",
+   "component": "zha",
+   "params": [],
+   "hash": "6062cc5597"
+  },
+  {
+   "type": "zha/devices/clusters/commands",
+   "component": "zha",
+   "params": [],
+   "hash": "da6f1c05c1"
+  },
+  {
+   "type": "zha/devices/groupable",
+   "component": "zha",
+   "params": [],
+   "hash": "c3813f32fd"
+  },
+  {
+   "type": "zha/devices/permit",
+   "component": "zha",
+   "params": [],
+   "hash": "ce9d4d51ce"
+  },
+  {
+   "type": "zha/devices/reconfigure",
+   "component": "zha",
+   "params": [],
+   "hash": "043ae9dc4e"
+  },
+  {
+   "type": "zha/devices/unbind",
+   "component": "zha",
+   "params": [],
+   "hash": "51dae9841e"
+  },
+  {
+   "type": "zha/group",
+   "component": "zha",
+   "params": [],
+   "hash": "e695bd4f77"
+  },
+  {
+   "type": "zha/group/add",
+   "component": "zha",
+   "params": [],
+   "hash": "96a59a3274"
+  },
+  {
+   "type": "zha/group/members/add",
+   "component": "zha",
+   "params": [],
+   "hash": "fe7d97424b"
+  },
+  {
+   "type": "zha/group/members/remove",
+   "component": "zha",
+   "params": [],
+   "hash": "89789274c4"
+  },
+  {
+   "type": "zha/group/remove",
+   "component": "zha",
+   "params": [],
+   "hash": "2b9d579b41"
+  },
+  {
+   "type": "zha/groups",
+   "component": "zha",
+   "params": [],
+   "hash": "491d3b7060"
+  },
+  {
+   "type": "zha/groups/bind",
+   "component": "zha",
+   "params": [],
+   "hash": "88f7b2fb5c"
+  },
+  {
+   "type": "zha/groups/unbind",
+   "component": "zha",
+   "params": [],
+   "hash": "a446e1210e"
+  },
+  {
+   "type": "zha/network/backups/create",
+   "component": "zha",
+   "params": [],
+   "hash": "1ae43b4fbc"
+  },
+  {
+   "type": "zha/network/backups/list",
+   "component": "zha",
+   "params": [],
+   "hash": "b5adf9b7e6"
+  },
+  {
+   "type": "zha/network/backups/restore",
+   "component": "zha",
+   "params": [
+    "backup",
+    "ezsp_force_write_eui64?"
+   ],
+   "hash": "47843213ad"
+  },
+  {
+   "type": "zha/network/change_channel",
+   "component": "zha",
+   "params": [],
+   "hash": "096c6c0073"
+  },
+  {
+   "type": "zha/network/settings",
+   "component": "zha",
+   "params": [],
+   "hash": "e0d416982a"
+  },
+  {
+   "type": "zha/topology/update",
+   "component": "zha",
+   "params": [],
+   "hash": "ddbae218e1"
+  },
+  {
+   "type": "zone/create",
+   "component": "zone",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "zone/delete",
+   "component": "zone",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "zone/list",
+   "component": "zone",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "zone/update",
+   "component": "zone",
+   "params": [],
+   "hash": "collection"
+  },
+  {
+   "type": "zwave_js/abort_firmware_update",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "3aa850c4a1"
+  },
+  {
+   "type": "zwave_js/add_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "3fcef66d88"
+  },
+  {
+   "type": "zwave_js/backup_nvm",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "539bf61b18"
+  },
+  {
+   "type": "zwave_js/begin_rebuilding_routes",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "5493702d8f"
+  },
+  {
+   "type": "zwave_js/cancel_secure_bootstrap_s2",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "7c392ef975"
+  },
+  {
+   "type": "zwave_js/check_for_config_updates",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "a076d6445f"
+  },
+  {
+   "type": "zwave_js/data_collection_status",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "0bfae6ea22"
+  },
+  {
+   "type": "zwave_js/get_config_parameters",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "c8a4732b36"
+  },
+  {
+   "type": "zwave_js/get_log_config",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "3a28076f8c"
+  },
+  {
+   "type": "zwave_js/get_node_firmware_update_capabilities",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "458e8ead6d"
+  },
+  {
+   "type": "zwave_js/get_provisioning_entries",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "24705a9646"
+  },
+  {
+   "type": "zwave_js/get_raw_config_parameter",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "e7662edb52"
+  },
+  {
+   "type": "zwave_js/grant_security_classes",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "106c510b7f"
+  },
+  {
+   "type": "zwave_js/hard_reset_controller",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "ef3b31f060"
+  },
+  {
+   "type": "zwave_js/install_config_update",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "88ad2fa2d3"
+  },
+  {
+   "type": "zwave_js/invoke_cc_api",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "4d4bb7e973"
+  },
+  {
+   "type": "zwave_js/is_any_ota_firmware_update_in_progress",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "458196831e"
+  },
+  {
+   "type": "zwave_js/is_node_firmware_update_in_progress",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "c8efbbadc2"
+  },
+  {
+   "type": "zwave_js/lookup_device",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "45abfdfc4e"
+  },
+  {
+   "type": "zwave_js/network_neighbors",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "f25c1a0944"
+  },
+  {
+   "type": "zwave_js/network_status",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "98c6203873"
+  },
+  {
+   "type": "zwave_js/node_alerts",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "fbe6ad6788"
+  },
+  {
+   "type": "zwave_js/node_capabilities",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "d849841439"
+  },
+  {
+   "type": "zwave_js/node_metadata",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "b15baa49be"
+  },
+  {
+   "type": "zwave_js/node_status",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "711b98f4a4"
+  },
+  {
+   "type": "zwave_js/parse_qr_code_string",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "ee9eb0a8d9"
+  },
+  {
+   "type": "zwave_js/provision_smart_start_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "cb11de6365"
+  },
+  {
+   "type": "zwave_js/rebuild_node_routes",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "90909df8cf"
+  },
+  {
+   "type": "zwave_js/refresh_node_cc_values",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "b81ede36b9"
+  },
+  {
+   "type": "zwave_js/refresh_node_info",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "992706993c"
+  },
+  {
+   "type": "zwave_js/refresh_node_values",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "c5e5538f12"
+  },
+  {
+   "type": "zwave_js/remove_failed_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "5c52a9f25a"
+  },
+  {
+   "type": "zwave_js/remove_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "3278dcc4cd"
+  },
+  {
+   "type": "zwave_js/replace_failed_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "dffa224a13"
+  },
+  {
+   "type": "zwave_js/restore_nvm",
+   "component": "zwave_js",
+   "params": [
+    "data"
+   ],
+   "hash": "f3b84c0782"
+  },
+  {
+   "type": "zwave_js/set_config_parameter",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "a3ab58a44d"
+  },
+  {
+   "type": "zwave_js/set_raw_config_parameter",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "07b509e011"
+  },
+  {
+   "type": "zwave_js/stop_exclusion",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "cd31b93004"
+  },
+  {
+   "type": "zwave_js/stop_inclusion",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "270efafa84"
+  },
+  {
+   "type": "zwave_js/stop_rebuilding_routes",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "cfe6c51551"
+  },
+  {
+   "type": "zwave_js/subscribe_config_parameter_updates",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "497b532c67"
+  },
+  {
+   "type": "zwave_js/subscribe_controller_statistics",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "92dcf96d3b"
+  },
+  {
+   "type": "zwave_js/subscribe_firmware_update_status",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "71d40369e8"
+  },
+  {
+   "type": "zwave_js/subscribe_log_updates",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "b29643c177"
+  },
+  {
+   "type": "zwave_js/subscribe_new_devices",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "3672f2282b"
+  },
+  {
+   "type": "zwave_js/subscribe_node_statistics",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "2ba31146da"
+  },
+  {
+   "type": "zwave_js/subscribe_node_status",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "6b1f88e35e"
+  },
+  {
+   "type": "zwave_js/subscribe_rebuild_routes_progress",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "2352dd47a2"
+  },
+  {
+   "type": "zwave_js/subscribe_s2_inclusion",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "fb38a28816"
+  },
+  {
+   "type": "zwave_js/supports_feature",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "7aa5d31b2e"
+  },
+  {
+   "type": "zwave_js/try_parse_dsk_from_qr_code_string",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "2b3628a1b8"
+  },
+  {
+   "type": "zwave_js/unprovision_smart_start_node",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "fcf96c64ae"
+  },
+  {
+   "type": "zwave_js/update_data_collection_preference",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "be641fc923"
+  },
+  {
+   "type": "zwave_js/update_log_config",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "8a1d2a7d6f"
+  },
+  {
+   "type": "zwave_js/validate_dsk_and_enter_pin",
+   "component": "zwave_js",
+   "params": [],
+   "hash": "b767028176"
+  }
+ ],
+ "rest": [
+  {
+   "path": "/.well-known/oauth-authorization-server",
+   "component": "auth",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/.well-known/oauth-protected-resource",
+   "component": "auth",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api",
+   "component": "emulated_hue",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/alexa",
+   "component": "alexa",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/alexa/flash_briefings/{briefing_id}",
+   "component": "alexa",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/alexa/smart_home",
+   "component": "alexa",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/analytics/devices",
+   "component": "analytics",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/assist_satellite/connection_test/{{connection_id}}",
+   "component": "assist_satellite",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/backup/download/{backup_id}",
+   "component": "backup",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/backup/upload",
+   "component": "backup",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/brands/hardware/{category}/{image:.+}",
+   "component": "brands",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/brands/integration/{domain}/{image}",
+   "component": "brands",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/brands/marketplace/{domain}/{image}",
+   "component": "brands",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/calendars",
+   "component": "calendar",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/calendars/{entity_id}",
+   "component": "calendar",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/camera_proxy/{entity_id}",
+   "component": "camera",
+   "methods": []
+  },
+  {
+   "path": "/api/camera_proxy_stream/{entity_id}",
+   "component": "camera",
+   "methods": []
+  },
+  {
+   "path": "/api/cloud/forgot_password",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/google_actions/sync",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/login",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/logout",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/register",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/register_auto_login",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/resend_confirm",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/cloud/support_package",
+   "component": "cloud",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/components",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/config",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/config/automation/config/{config_key}",
+   "component": "config",
+   "methods": [
+    "delete",
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/entry",
+   "component": "config",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/entry/{entry_id}",
+   "component": "config",
+   "methods": [
+    "delete"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/entry/{entry_id}/reload",
+   "component": "config",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/flow",
+   "component": "config",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/flow/{flow_id}",
+   "component": "config",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/flow_handlers",
+   "component": "config",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/options/flow",
+   "component": "config",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/options/flow/{flow_id}",
+   "component": "config",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/subentries/flow",
+   "component": "config",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/config_entries/subentries/flow/{flow_id}",
+   "component": "config",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/core/check_config",
+   "component": "config",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/scene/config/{config_key}",
+   "component": "config",
+   "methods": [
+    "delete",
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/config/script/config/{config_key}",
+   "component": "config",
+   "methods": [
+    "delete",
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/conversation/process",
+   "component": "conversation",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/core/http_config",
+   "component": "http",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/core/state",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/diagnostics/{d_type}/{d_id}",
+   "component": "diagnostics",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/diagnostics/{d_type}/{d_id}/{sub_type}/{sub_id}",
+   "component": "diagnostics",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/error_log",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/esphome/ffmpeg_proxy/{device_id}/{filename}",
+   "component": "esphome",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/events",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/events/{event_type}",
+   "component": "api",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/file_upload",
+   "component": "file_upload",
+   "methods": [
+    "delete",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/foursquare",
+   "component": "foursquare",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/generic/preview_flow_image/{flow_id}",
+   "component": "generic",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/google_assistant",
+   "component": "google_assistant",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/google_assistant_sdk/audio/{filename}",
+   "component": "google_assistant_sdk",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/hassio/{path:.+}",
+   "component": "hassio",
+   "methods": []
+  },
+  {
+   "path": "/api/hassio_auth",
+   "component": "hassio",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/hassio_auth/password_reset",
+   "component": "hassio",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/hassio_ingress/{token}/{path:.*}",
+   "component": "hassio",
+   "methods": []
+  },
+  {
+   "path": "/api/hassio_push/discovery/{uuid}",
+   "component": "hassio",
+   "methods": [
+    "delete",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/hassio_push/panel/{addon}",
+   "component": "hassio",
+   "methods": [
+    "delete",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/history/period",
+   "component": "history",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/history/period/{datetime}",
+   "component": "history",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/homekit/pairingqr",
+   "component": "homekit",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/icloud/media_source/serve/{version}/{image_id}",
+   "component": "icloud",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/image/serve/{image_id}/{filename}",
+   "component": "image_upload",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/image/upload",
+   "component": "image_upload",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/image_proxy/{entity_id}",
+   "component": "image",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/image_proxy_stream/{entity_id}",
+   "component": "image",
+   "methods": []
+  },
+  {
+   "path": "/api/intent/handle",
+   "component": "intent",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/ios/config",
+   "component": "ios",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/ios/identify",
+   "component": "ios",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/ios/push",
+   "component": "ios",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/logbook",
+   "component": "logbook",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/logbook/{datetime}",
+   "component": "logbook",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/map_tiles/fonts/{fontstack}/{glyph_range}",
+   "component": "map_tiles",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/map_tiles/raster/{z:[0-9]+}/{x:[0-9]+}/{y:[0-9]+}.png",
+   "component": "map_tiles",
+   "methods": []
+  },
+  {
+   "path": "/api/map_tiles/sprites/{sprite_set}/{name}.json",
+   "component": "map_tiles",
+   "methods": []
+  },
+  {
+   "path": "/api/map_tiles/sprites/{sprite_set}/{name}.png",
+   "component": "map_tiles",
+   "methods": []
+  },
+  {
+   "path": "/api/map_tiles/tilejson.json",
+   "component": "map_tiles",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/map_tiles/vector/{z:[0-9]+}/{x:[0-9]+}/{y:[0-9]+}.mvt",
+   "component": "map_tiles",
+   "methods": []
+  },
+  {
+   "path": "/api/mcp",
+   "component": "mcp_server",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/mcp/{{api_id}}",
+   "component": "mcp_server",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/media_player_proxy/{entity_id}",
+   "component": "media_player",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/media_source/local_source/upload",
+   "component": "media_source",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/meraki",
+   "component": "meraki",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/mobile_app/registrations",
+   "component": "mobile_app",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/motioneye/media/{config_id}/{camera_id}/{kind}/{preview}/{path}",
+   "component": "motioneye",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/mystrom",
+   "component": "mystrom",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/nest/event_media/{device_id}/{event_token}",
+   "component": "nest",
+   "methods": []
+  },
+  {
+   "path": "/api/nest/event_media/{device_id}/{event_token}/thumbnail",
+   "component": "nest",
+   "methods": []
+  },
+  {
+   "path": "/api/netio/{host}",
+   "component": "netio",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/notify.html5",
+   "component": "html5",
+   "methods": [
+    "delete",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/notify.html5/callback",
+   "component": "html5",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding",
+   "component": "onboarding",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/onboarding/analytics",
+   "component": "onboarding",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/backup/info",
+   "component": "backup",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/onboarding/backup/restore",
+   "component": "backup",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/backup/upload",
+   "component": "backup",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/cloud/forgot_password",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/cloud/login",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/cloud/logout",
+   "component": "cloud",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/cloud/status",
+   "component": "cloud",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/onboarding/core_config",
+   "component": "onboarding",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/installation_type",
+   "component": "onboarding",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/onboarding/integration",
+   "component": "onboarding",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/integration/wait",
+   "component": "onboarding",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/onboarding/users",
+   "component": "onboarding",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/plex_image_proxy/{server_id}/{media_content_id}",
+   "component": "plex",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/prometheus",
+   "component": "prometheus",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/repairs/issues/fix",
+   "component": "repairs",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/repairs/issues/fix/{flow_id}",
+   "component": "repairs",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/services",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/services/{domain}/{service}",
+   "component": "api",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/shelly/ws",
+   "component": "shelly",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/shopping_list",
+   "component": "shopping_list",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/shopping_list/clear_completed",
+   "component": "shopping_list",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/shopping_list/item",
+   "component": "shopping_list",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/shopping_list/item/{item_id}",
+   "component": "shopping_list",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/spaceapi",
+   "component": "spaceapi",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/states",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/states/{entity_id}",
+   "component": "api",
+   "methods": [
+    "delete",
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/stream",
+   "component": "api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/stt/{provider}",
+   "component": "stt",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/api/template",
+   "component": "api",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/torque",
+   "component": "torque",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/tts_get_url",
+   "component": "tts",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/api/tts_proxy/{token}",
+   "component": "tts",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/unifiprotect/snapshot/{nvr_id}/{camera_id}/{timestamp}",
+   "component": "unifiprotect",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/unifiprotect/thumbnail/{nvr_id}/{event_id}",
+   "component": "unifiprotect",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/unifiprotect/video/{nvr_id}/{camera_id}/{start}/{end}",
+   "component": "unifiprotect",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/unifiprotect/video/{nvr_id}/{event_id}",
+   "component": "unifiprotect",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/webhook/{webhook_id}",
+   "component": "webhook",
+   "methods": []
+  },
+  {
+   "path": "/api/websocket",
+   "component": "websocket_api",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}/config",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}/groups",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}/groups/0/action",
+   "component": "emulated_hue",
+   "methods": [
+    "put"
+   ]
+  },
+  {
+   "path": "/api/{username}/lights",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}/lights/{entity_id}",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/{username}/lights/{entity_number}/state",
+   "component": "emulated_hue",
+   "methods": [
+    "put"
+   ]
+  },
+  {
+   "path": "/auth/link_user",
+   "component": "auth",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/auth/login_flow",
+   "component": "auth",
+   "methods": [
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/auth/login_flow/{flow_id}",
+   "component": "auth",
+   "methods": [
+    "delete",
+    "get",
+    "post"
+   ]
+  },
+  {
+   "path": "/auth/plex/callback",
+   "component": "plex",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/auth/providers",
+   "component": "auth",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/auth/revoke",
+   "component": "auth",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/auth/token",
+   "component": "auth",
+   "methods": [
+    "post"
+   ]
+  },
+  {
+   "path": "/description.xml",
+   "component": "emulated_hue",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/device.xml",
+   "component": "ssdp",
+   "methods": []
+  },
+  {
+   "path": "/hacs/{tail:.*}",
+   "component": "marketplace",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/immich/{source_dir_id}/{location:.*}",
+   "component": "immich",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/manifest.json",
+   "component": "frontend",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/synology_dsm/{source_dir_id}/{location:.*}",
+   "component": "synology_dsm",
+   "methods": [
+    "get"
+   ]
+  }
+ ]
+}

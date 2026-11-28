@@ -1,0 +1,112 @@
+name: HA API drift
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Home Assistant core tag to compare against (default: latest release)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ha-api-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REQUESTED: ${{ inputs.version }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Resolve versions
+        id: versions
+        run: |
+          latest="$REQUESTED"
+          if [ -z "$latest" ]; then
+            latest=$(gh api repos/home-assistant/core/releases/latest --jq .tag_name)
+          fi
+          if ! printf '%s' "$latest" | grep -Eq '^[0-9]{4}\.[0-9]+\.[0-9]+(b[0-9]+)?$'; then
+            echo "Unexpected Home Assistant version '$latest'" >&2
+            exit 1
+          fi
+          current=$(node -p "require('./ha-api/snapshot.json').version")
+          branch="ha-api/$latest"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if [ "$latest" = "$current" ]; then
+            echo "Snapshot already at $latest." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists; a snapshot update for $latest is pending." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download Home Assistant source
+        if: steps.versions.outputs.run == 'true'
+        env:
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ha"
+          curl -fsSL "https://github.com/home-assistant/core/archive/refs/tags/$LATEST.tar.gz" \
+            | tar xz -C "$RUNNER_TEMP/ha" --strip-components=1 --wildcards '*/homeassistant/*.py'
+
+      - name: Regenerate snapshot and compare
+        id: diff
+        if: steps.versions.outputs.run == 'true'
+        env:
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          cp ha-api/snapshot.json "$RUNNER_TEMP/old-snapshot.json"
+          node scripts/ha-api.mjs snapshot "$RUNNER_TEMP/ha" "$LATEST"
+          node scripts/ha-api.mjs diff "$RUNNER_TEMP/old-snapshot.json" > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open pull request
+        if: steps.versions.outputs.run == 'true'
+        env:
+          LATEST: ${{ steps.versions.outputs.latest }}
+          BRANCH: ${{ steps.versions.outputs.branch }}
+          BREAKING: ${{ steps.diff.outputs.breaking }}
+        run: |
+          title="update home assistant api snapshot to $LATEST"
+          if [ "$BREAKING" != "0" ]; then
+            title="$title (affects $BREAKING used commands)"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add ha-api/snapshot.json
+          git commit -m "update home assistant api snapshot to $LATEST"
+          git push origin "$BRANCH"
+          if ! gh pr create --base "$BASE" --head "$BRANCH" --title "$title" \
+            --body-file "$RUNNER_TEMP/report.md"; then
+            echo "Could not open a pull request; opening an issue instead." >&2
+            {
+              cat "$RUNNER_TEMP/report.md"
+              printf '\nThe updated snapshot is on branch `%s`.\n' "$BRANCH"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Fail when used commands are affected
+        if: steps.versions.outputs.run == 'true' && steps.diff.outputs.breaking != '0'
+        env:
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          echo "Home Assistant $LATEST removed or changed commands this server uses." >&2
+          exit 1

@@ -21,7 +21,7 @@ describe("resource tools", () => {
       .mockResolvedValue([{ id: "abc", type: "module", url: "/hacsfiles/x/x.js" }]);
     const tools = collectTools(command);
     const res = await tools.get("list_lovelace_resources")!({});
-    expect(command).toHaveBeenCalledWith("lovelace/resources");
+    expect(command).toHaveBeenCalledWith("lovelace/resources/list");
     expect(JSON.parse(res.content[0].text)[0].url).toBe("/hacsfiles/x/x.js");
   });
 

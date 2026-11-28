@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>homeassistant-mcp — an MCP server for authoring Home Assistant</title>
+    <meta
+      name="description"
+      content="A Model Context Protocol server that lets AI agents author, validate and debug Home Assistant configuration: automations, registries, integrations, helpers, dashboards and more."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M7 21V11l9-6 9 6v10' fill='none' stroke='%2346d6a0' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 26l4-5 4 5' fill='none' stroke='%23f2b84b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --bg-raise: #121821;
+        --bg-sunk: #080b0f;
+        --line: #212b38;
+        --line-strong: #2f3c4d;
+        --text: #e8edf3;
+        --muted: #93a1b3;
+        --faint: #62707f;
+        --accent: #46d6a0;
+        --accent-ink: #04130d;
+        --amber: #f2b84b;
+        --rose: #f47c7c;
+        --blue: #6cb6ff;
+        --yes: #46d6a0;
+        --no: #56616f;
+        --mono:
+          ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        --sans:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #f7f8f6;
+          --bg-raise: #ffffff;
+          --bg-sunk: #eef0ec;
+          --line: #dfe3dd;
+          --line-strong: #c6cdc4;
+          --text: #131a17;
+          --muted: #53615b;
+          --faint: #7d8a84;
+          --accent: #0f8f63;
+          --accent-ink: #ffffff;
+          --amber: #a8690a;
+          --rose: #c0392b;
+          --blue: #1f6fc4;
+          --yes: #0f8f63;
+          --no: #a3ada8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      code,
+      pre,
+      kbd {
+        font-family: var(--mono);
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding-inline: 24px;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav .wrap {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 58px;
+      }
+      .brand {
+        font: 600 15px var(--mono);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: auto;
+      }
+      .brand svg {
+        width: 22px;
+        height: 22px;
+      }
+      nav a.link {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+      }
+      nav a.link:hover {
+        color: var(--text);
+      }
+      @media (max-width: 720px) {
+        nav a.link.hide-s {
+          display: none;
+        }
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        border: 1px solid var(--line-strong);
+        background: var(--bg-raise);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      .btn:hover {
+        filter: brightness(1.08);
+      }
+
+      header.hero {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+      }
+      header.hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            700px 320px at 12% -10%,
+            color-mix(in srgb, var(--accent) 22%, transparent),
+            transparent 70%
+          ),
+          radial-gradient(
+            600px 300px at 95% 10%,
+            color-mix(in srgb, var(--amber) 14%, transparent),
+            transparent 70%
+          );
+        pointer-events: none;
+      }
+      header.hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 75%);
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .hero .wrap {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 48px;
+        align-items: center;
+        padding-block: 84px 72px;
+      }
+      @media (max-width: 900px) {
+        .hero .wrap {
+          grid-template-columns: minmax(0, 1fr);
+          padding-block: 56px 48px;
+        }
+      }
+      .eyebrow {
+        font: 500 13px var(--mono);
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        margin: 0 0 18px;
+      }
+      h1 {
+        font-size: clamp(34px, 5.2vw, 56px);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        margin: 0 0 20px;
+        text-wrap: balance;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .lede {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 54ch;
+        margin: 0 0 28px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 34px;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .stats b {
+        display: block;
+        font: 600 26px var(--mono);
+        letter-spacing: -0.02em;
+      }
+      .stats span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .term {
+        background: var(--bg-sunk);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+        font: 13px/1.65 var(--mono);
+      }
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+        color: var(--faint);
+      }
+      .term-bar i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+      .term-bar span {
+        margin-left: 8px;
+        font-size: 12px;
+      }
+      .term-body {
+        padding: 18px 18px 20px;
+        min-height: 318px;
+      }
+      .term-body p {
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
+      }
+      .t-user {
+        color: var(--text);
+      }
+      .t-user::before {
+        content: "› ";
+        color: var(--amber);
+      }
+      .t-call {
+        color: var(--accent);
+      }
+      .t-call::before {
+        content: "⏺ ";
+      }
+      .t-res {
+        color: var(--muted);
+        padding-left: 18px;
+      }
+      .t-say {
+        color: var(--text);
+        padding-left: 18px;
+      }
+      .term-body p {
+        opacity: 0;
+        transform: translateY(4px);
+        animation: rise 0.45s ease forwards;
+      }
+      @keyframes rise {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .term-body p {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      section {
+        padding-block: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+      h2 {
+        font-size: clamp(26px, 3.4vw, 36px);
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 0 0 12px;
+        text-wrap: balance;
+      }
+      .sub {
+        color: var(--muted);
+        max-width: 68ch;
+        margin: 0 0 36px;
+        font-size: 17px;
+      }
+      .kicker {
+        font: 500 12px var(--mono);
+        color: var(--amber);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      }
+
+      .install {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      @media (max-width: 860px) {
+        .install {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .code {
+        position: relative;
+        background: var(--bg-sunk);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .code header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        font: 500 12px var(--mono);
+        color: var(--faint);
+      }
+      .code pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .code .k {
+        color: var(--accent);
+      }
+      .code .s {
+        color: var(--amber);
+      }
+      .code .c {
+        color: var(--faint);
+      }
+      .copy {
+        font: 500 12px var(--mono);
+        color: var(--muted);
+        background: none;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        padding: 3px 9px;
+        cursor: pointer;
+      }
+      .copy:hover {
+        color: var(--text);
+      }
+
+      .prompts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 900px) {
+        .prompts {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .prompts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .prompt {
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+      }
+      .prompt q {
+        display: block;
+        quotes: none;
+        font-size: 15.5px;
+        line-height: 1.5;
+      }
+      .prompt small {
+        display: block;
+        margin-top: 12px;
+        font: 12px var(--mono);
+        color: var(--accent);
+        overflow-wrap: anywhere;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raise);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 680px;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      thead th {
+        font: 600 12px var(--mono);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: var(--bg-sunk);
+      }
+      thead th.ours {
+        color: var(--accent);
+      }
+      td:first-child {
+        font-weight: 500;
+      }
+      td small {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+      .mark::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--no);
+        flex: none;
+      }
+      .mark.y::before {
+        background: var(--yes);
+      }
+      .mark.p::before {
+        background: var(--amber);
+      }
+      .mark.n {
+        color: var(--faint);
+        font-weight: 500;
+      }
+      .verdict {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+      @media (max-width: 760px) {
+        .verdict {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .verdict div {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        background: var(--bg-raise);
+      }
+      .verdict h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .verdict p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .sets {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+        gap: 12px;
+        margin-bottom: 30px;
+      }
+      .set {
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+      }
+      .set:hover,
+      .set[aria-pressed="true"] {
+        border-color: var(--accent);
+      }
+      .set[aria-pressed="true"] {
+        background: color-mix(in srgb, var(--accent) 9%, var(--bg-raise));
+      }
+      .set-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .set-head b {
+        font: 600 14px var(--mono);
+      }
+      .set-head span {
+        margin-left: auto;
+        font: 12px var(--mono);
+        color: var(--muted);
+      }
+      .set p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .tag {
+        font: 500 10.5px var(--mono);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .tag.opt {
+        color: var(--amber);
+        border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+      }
+      .tag.write {
+        color: var(--rose);
+        border-color: color-mix(in srgb, var(--rose) 50%, transparent);
+      }
+      .tag.read {
+        color: var(--blue);
+        border-color: color-mix(in srgb, var(--blue) 45%, transparent);
+      }
+
+      .finder {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .finder input[type="search"] {
+        flex: 1 1 260px;
+        font: 15px var(--sans);
+        color: var(--text);
+        background: var(--bg-raise);
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 11px 14px;
+      }
+      .finder input:focus-visible,
+      .set:focus-visible,
+      .btn:focus-visible,
+      .copy:focus-visible,
+      .chip:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .chip {
+        font: 500 13px var(--mono);
+        color: var(--muted);
+        background: var(--bg-raise);
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .chip[aria-pressed="true"] {
+        color: var(--accent-ink);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .count {
+        font: 13px var(--mono);
+        color: var(--faint);
+        margin-left: auto;
+      }
+      .tools {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raise);
+        max-height: 620px;
+        overflow-y: auto;
+      }
+      .tool {
+        display: grid;
+        grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+        gap: 4px 20px;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tool:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 760px) {
+        .tool {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .tool-name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .tool-name code {
+        font-size: 13.5px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .tool-set {
+        font: 12px var(--mono);
+        color: var(--faint);
+        flex-basis: 100%;
+      }
+      .tool p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .empty {
+        padding: 28px 18px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .flags {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .flags {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      dl.env {
+        margin: 0;
+      }
+      dl.env dt {
+        font: 600 14px var(--mono);
+        color: var(--accent);
+        margin-top: 18px;
+      }
+      dl.env dt:first-child {
+        margin-top: 0;
+      }
+      dl.env dd {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      dl.env code,
+      .sub code,
+      .verdict code,
+      .steps code,
+      td code {
+        font-size: 0.88em;
+        background: var(--bg-sunk);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 1px 5px;
+        color: var(--text);
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raise);
+        counter-reset: step;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .steps li {
+        padding: 22px 22px 24px;
+        border-right: 1px solid var(--line);
+        counter-increment: step;
+      }
+      .steps li:last-child {
+        border-right: 0;
+      }
+      .steps li::before {
+        content: "0" counter(step);
+        font: 600 12px var(--mono);
+        color: var(--amber);
+      }
+      .steps h3 {
+        margin: 8px 0 6px;
+        font-size: 16px;
+      }
+      .steps p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      @media (max-width: 900px) {
+        .steps {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .steps li {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .steps li:last-child {
+          border-bottom: 0;
+        }
+      }
+
+      footer {
+        padding-block: 40px 56px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        align-items: center;
+      }
+      footer a {
+        color: var(--muted);
+      }
+      footer a:hover {
+        color: var(--text);
+      }
+      footer span {
+        margin-right: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M7 21V11l9-6 9 6v10"
+              fill="none"
+              stroke="var(--accent)"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12 26l4-5 4 5"
+              fill="none"
+              stroke="var(--amber)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          homeassistant-mcp
+        </a>
+        <a class="link hide-s" href="#compare">Comparison</a>
+        <a class="link hide-s" href="#tools">Tools</a>
+        <a class="link hide-s" href="#flags">Feature flags</a>
+        <a class="link hide-s" href="#drift">API drift</a>
+        <a class="btn" href="https://github.com/OrellBuehler/homeassistant-mcp">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">MCP server · stdio · npx</p>
+          <h1>Let your agent <em>build</em> your smart home, not just flip its switches.</h1>
+          <p class="lede">
+            An MCP server that gives AI agents the Home Assistant admin surface: write and debug
+            automations, rename devices, set up integrations, manage helpers, dashboards and
+            registries — with every tool group behind a feature flag.
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="#install">Install in one command</a>
+            <a class="btn" href="#tools">Browse the tools</a>
+          </div>
+          <ul class="stats">
+            <li><b data-stat="toolCount">216</b><span>tools</span></li>
+            <li><b data-stat="toolsets">25</b><span>toolsets you can switch on or off</span></li>
+            <li><b data-stat="wsCommands">600+</b><span>HA commands tracked for drift</span></li>
+          </ul>
+        </div>
+
+        <div class="term" aria-label="Example session">
+          <div class="term-bar"><i></i><i></i><i></i><span>agent session</span></div>
+          <div class="term-body">
+            <p class="t-user" style="animation-delay: 0.1s">
+              The new WC lamp shows up as "Licht WC". Rename it and tidy up.
+            </p>
+            <p class="t-call" style="animation-delay: 0.7s">list_devices</p>
+            <p class="t-res" style="animation-delay: 1s">found "Licht WC" · ZHA · 6 entities</p>
+            <p class="t-call" style="animation-delay: 1.5s">
+              rename_device name_by_user: "Licht Keller WC"
+            </p>
+            <p class="t-call" style="animation-delay: 2s">rename_entity ×6</p>
+            <p class="t-call" style="animation-delay: 2.5s">remove_entity light.licht_keller_wc</p>
+            <p class="t-res" style="animation-delay: 2.8s">orphaned template light removed</p>
+            <p class="t-say" style="animation-delay: 3.4s">
+              Done. The device and its six entities are renamed, and the leftover entry is gone.
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="install">
+        <div class="wrap">
+          <p class="kicker">Install</p>
+          <h2>Two environment variables and you are connected.</h2>
+          <p class="sub">
+            It runs locally over stdio through <code>npx</code>. You need Node.js 20+ and a Home
+            Assistant long-lived access token (Profile → Security). No HTTPS endpoint, no port
+            forwarding, no add-on.
+          </p>
+          <div class="install">
+            <div class="code">
+              <header>
+                <span>Claude Code</span
+                ><button class="copy" data-copy="cc" type="button">copy</button>
+              </header>
+              <pre id="cc"><span class="k">claude</span> mcp add homeassistant \
+  --env HASS_URL=<span class="s">http://homeassistant.local:8123</span> \
+  --env HASS_TOKEN=<span class="s">your-long-lived-access-token</span> \
+  -- npx -y @orellbuehler/homeassistant-mcp</pre>
+            </div>
+            <div class="code">
+              <header>
+                <span>any MCP client (.mcp.json)</span
+                ><button class="copy" data-copy="json" type="button">copy</button>
+              </header>
+              <pre id="json">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"homeassistant"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"@orellbuehler/homeassistant-mcp"</span>],
+      <span class="k">"env"</span>: {
+        <span class="k">"HASS_URL"</span>: <span class="s">"http://homeassistant.local:8123"</span>,
+        <span class="k">"HASS_TOKEN"</span>: <span class="s">"your-long-lived-access-token"</span>
+      }
+    }
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="prompts">
+        <div class="wrap">
+          <p class="kicker">What you can ask</p>
+          <h2>Jobs that used to mean clicking through Settings.</h2>
+          <p class="sub">
+            Each of these is a real multi-step task the agent can finish and verify on its own.
+          </p>
+          <div class="prompts">
+            <div class="prompt">
+              <q
+                >Write an automation that closes the blinds when the sun is low and the living room
+                is above 25 °C.</q
+              >
+              <small>list_entities → validate_automation_config → upsert_automation</small>
+            </div>
+            <div class="prompt">
+              <q>Why didn't the hallway motion light fire last night?</q>
+              <small>list_traces → get_trace → get_history</small>
+            </div>
+            <div class="prompt">
+              <q>The Shelly integration failed to load after the update. What happened?</q>
+              <small>list_config_entries → get_error_log → reload_config_entry</small>
+            </div>
+            <div class="prompt">
+              <q
+                >Put every device in the basement on a new "Keller" floor and label the Zigbee
+                ones.</q
+              >
+              <small>create_floor → update_area → update_device</small>
+            </div>
+            <div class="prompt">
+              <q>Add a vacation-mode toggle and use it as a condition in my heating automations.</q>
+              <small>create_helper → get_automation_config → upsert_automation</small>
+            </div>
+            <div class="prompt">
+              <q>Clean up the entities left over from the integration I removed.</q>
+              <small>list_registry_entities → remove_entity</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="compare">
+        <div class="wrap">
+          <p class="kicker">Comparison</p>
+          <h2>How it differs from Home Assistant's built-in MCP server.</h2>
+          <p class="sub">
+            Home Assistant ships its own
+            <a href="https://www.home-assistant.io/integrations/mcp_server/"
+              >MCP server integration</a
+            >. It is built for using the home: reading state and calling actions. This project is
+            built for changing how the home is set up. They work well side by side.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Capability</th>
+                  <th scope="col">Built-in <span style="text-transform: none">mcp_server</span></th>
+                  <th scope="col" class="ours">homeassistant-mcp</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Read states, history, logs, render templates</td>
+                  <td><span class="mark y">Yes</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Call actions and control devices</td>
+                  <td><span class="mark y">Yes</span><small>its main purpose</small></td>
+                  <td>
+                    <span class="mark p">Opt-in</span
+                    ><small><code>control</code> toolset, off by default</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>List and reload integrations</td>
+                  <td><span class="mark y">Yes</span></td>
+                  <td>
+                    <span class="mark y">Yes</span
+                    ><small>plus config flows, enable/disable, delete, diagnostics</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Write automations, scripts and scenes</td>
+                  <td><span class="mark n">No</span></td>
+                  <td>
+                    <span class="mark y">Yes</span><small>validated by HA, then reloaded</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Debug with automation traces</td>
+                  <td><span class="mark n">No</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Rename, enable, remove entities and devices</td>
+                  <td><span class="mark n">No</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Areas, floors, labels, categories</td>
+                  <td><span class="mark n">No</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Helpers, dashboards, Lovelace resources, blueprints</td>
+                  <td><span class="mark n">No</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Check config, energy dashboard, ZHA groups, HACS</td>
+                  <td><span class="mark n">No</span></td>
+                  <td><span class="mark y">Yes</span></td>
+                </tr>
+                <tr>
+                  <td>Limit access to entities exposed to Assist</td>
+                  <td><span class="mark y">Yes</span><small>Device control set</small></td>
+                  <td>
+                    <span class="mark n">No</span><small>sees what the token's user sees</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Choose which tools the agent gets</td>
+                  <td>
+                    <span class="mark p">Per tool set</span><small>plus a read-only mode</small>
+                  </td>
+                  <td>
+                    <span class="mark y">Per toolset and per tool</span
+                    ><small>plus a read-only mode</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Connection</td>
+                  <td>
+                    HTTP at <code>/api/mcp</code>, OAuth<small>Claude Code needs HTTPS</small>
+                  </td>
+                  <td>Local stdio via <code>npx</code><small>long-lived access token</small></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="verdict">
+            <div>
+              <h3>Use the built-in server when…</h3>
+              <p>
+                you want an assistant that operates the home: turn things on, answer "is the garage
+                open", play media — scoped to the entities you expose to voice assistants.
+              </p>
+            </div>
+            <div>
+              <h3>Use homeassistant-mcp when…</h3>
+              <p>
+                you want an agent that maintains the home: authoring automations, fixing
+                integrations, reorganising devices and cleaning up registries. Most of that has no
+                action to call, only an admin API.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tools">
+        <div class="wrap">
+          <p class="kicker">Tools</p>
+          <h2>
+            <span data-stat="toolCount">216</span> tools in
+            <span data-stat="toolsets">25</span> toolsets.
+          </h2>
+          <p class="sub">
+            Pick a toolset to see what is in it, or search across everything. Toolsets marked opt-in
+            stay off until you name them in <code>HASS_TOOLSETS</code>.
+          </p>
+          <div class="sets" id="sets"></div>
+          <div class="finder">
+            <input
+              type="search"
+              id="q"
+              placeholder="Search tools, e.g. rename, dashboard, config flow…"
+              aria-label="Search tools"
+            />
+            <button class="chip" type="button" data-access="read" aria-pressed="false">read</button>
+            <button class="chip" type="button" data-access="write" aria-pressed="false">
+              write
+            </button>
+            <span class="count" id="count"></span>
+          </div>
+          <div class="tools" id="list">
+            <div class="empty">
+              The tool list loads from <code>tools.json</code>. See
+              <a href="https://github.com/OrellBuehler/homeassistant-mcp/blob/main/TOOLS.md"
+                >TOOLS.md</a
+              >
+              for the full reference.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="flags">
+        <div class="wrap">
+          <p class="kicker">Feature flags</p>
+          <h2>Give the agent exactly the surface you are comfortable with.</h2>
+          <p class="sub">
+            Config authoring and inspection are on by default. Device control, raw API passthrough,
+            backups, user management and household lists are opt-in. Three environment variables
+            decide what gets registered.
+          </p>
+          <div class="flags">
+            <dl class="env">
+              <dt>HASS_TOOLSETS</dt>
+              <dd>
+                Comma-separated toolsets. Use <code>default</code>, <code>all</code>, a name to add
+                it, or <code>-name</code> to drop it.
+              </dd>
+              <dt>HASS_READ_ONLY</dt>
+              <dd>
+                Set to <code>true</code> to remove every tool that changes anything in Home
+                Assistant.
+              </dd>
+              <dt>HASS_DISABLED_TOOLS</dt>
+              <dd>Comma-separated tool names to hide, whatever toolset they belong to.</dd>
+            </dl>
+            <div class="code">
+              <header><span>examples</span></header>
+              <pre><span class="c"># the defaults plus device control</span>
+HASS_TOOLSETS=<span class="s">default,control</span>
+
+<span class="c"># everything except the raw passthrough</span>
+HASS_TOOLSETS=<span class="s">all,-raw</span>
+
+<span class="c"># a look-but-don't-touch agent</span>
+HASS_READ_ONLY=<span class="s">true</span>
+
+<span class="c"># authoring only, and never delete automations</span>
+HASS_TOOLSETS=<span class="s">entities,services,templates,automations,trace</span>
+HASS_DISABLED_TOOLS=<span class="s">delete_automation</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="drift">
+        <div class="wrap">
+          <p class="kicker">API drift</p>
+          <h2>Checked against every Home Assistant release.</h2>
+          <p class="sub">
+            Home Assistant's WebSocket API has no published schema and changes between releases. A
+            scheduled job reads the commands and routes straight out of the Home Assistant source
+            and compares them with what the tools call. The snapshot in this repository currently
+            tracks Home Assistant
+            <code data-stat="homeAssistant">the latest release</code>.
+          </p>
+          <ol class="steps">
+            <li>
+              <h3>Extract</h3>
+              <p>
+                Every WebSocket command, its parameters and every REST route is read from the Home
+                Assistant core source.
+              </p>
+            </li>
+            <li>
+              <h3>Snapshot</h3>
+              <p>
+                The result is committed as <code>ha-api/snapshot.json</code>, pinned to a Home
+                Assistant version.
+              </p>
+            </li>
+            <li>
+              <h3>Verify</h3>
+              <p>CI fails if a tool calls a command or route that is not in the snapshot.</p>
+            </li>
+            <li>
+              <h3>Watch</h3>
+              <p>
+                Weekly, a new release is diffed against the snapshot and a pull request lists what
+                changed and which tools it touches.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span
+          >homeassistant-mcp <span data-stat="version"></span> · MIT · not affiliated with Home
+          Assistant or Nabu Casa</span
+        >
+        <a href="https://github.com/OrellBuehler/homeassistant-mcp">GitHub</a>
+        <a href="https://www.npmjs.com/package/@orellbuehler/homeassistant-mcp">npm</a>
+        <a href="https://github.com/OrellBuehler/homeassistant-mcp/blob/main/TOOLS.md"
+          >Tool reference</a
+        >
+      </div>
+    </footer>
+
+    <script>
+      for (const button of document.querySelectorAll("[data-copy]")) {
+        button.addEventListener("click", async () => {
+          const text = document.getElementById(button.dataset.copy).textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "copied";
+          } catch {
+            button.textContent = "select + copy";
+          }
+          setTimeout(() => (button.textContent = "copy"), 1600);
+        });
+      }
+
+      const state = { set: null, access: null, q: "" };
+      const el = (tag, attrs = {}, ...children) => {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === "class") node.className = v;
+          else node.setAttribute(k, v);
+        }
+        node.append(...children);
+        return node;
+      };
+      const brief = (text) => {
+        const plain = text.replace(/\s+/g, " ").trim();
+        const end = plain.search(/(?<=[^.\s]{2}[.!?])\s|\s[—–]\s/);
+        const first = end > 0 ? plain.slice(0, end) : plain;
+        return first.length > 210 ? first.slice(0, first.lastIndexOf(" ", 200)) + "…" : first;
+      };
+
+      fetch("tools.json")
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+        .then((data) => {
+          const stats = { ...data, toolsets: data.toolsets.length, version: "v" + data.version };
+          for (const node of document.querySelectorAll("[data-stat]")) {
+            const value = stats[node.dataset.stat];
+            if (value !== undefined) node.textContent = value;
+          }
+
+          const sets = document.getElementById("sets");
+          const list = document.getElementById("list");
+          const count = document.getElementById("count");
+          const tools = data.toolsets.flatMap((s) => s.tools.map((t) => ({ ...t, set: s.name })));
+
+          const render = () => {
+            const q = state.q.toLowerCase();
+            const shown = tools.filter(
+              (t) =>
+                (!state.set || t.set === state.set) &&
+                (!state.access || (state.access === "write") === t.write) &&
+                (!q || (t.name + " " + t.description + " " + t.set).toLowerCase().includes(q)),
+            );
+            count.textContent = shown.length + " of " + tools.length + " tools";
+            list.replaceChildren(
+              ...(shown.length
+                ? shown.map((t) =>
+                    el(
+                      "div",
+                      { class: "tool" },
+                      el(
+                        "div",
+                        { class: "tool-name" },
+                        el("code", {}, t.name),
+                        el(
+                          "span",
+                          { class: "tag " + (t.write ? "write" : "read") },
+                          t.write ? "write" : "read",
+                        ),
+                        el("span", { class: "tool-set" }, t.set),
+                      ),
+                      el("p", {}, brief(t.description)),
+                    ),
+                  )
+                : [
+                    el(
+                      "div",
+                      { class: "empty" },
+                      "No tools match. Clear the search or pick another toolset.",
+                    ),
+                  ]),
+            );
+            for (const b of sets.children)
+              b.setAttribute("aria-pressed", String(b.dataset.set === state.set));
+            for (const b of document.querySelectorAll(".chip")) {
+              b.setAttribute("aria-pressed", String(b.dataset.access === state.access));
+            }
+          };
+
+          sets.replaceChildren(
+            ...data.toolsets.map((s) => {
+              const head = el("div", { class: "set-head" }, el("b", {}, s.name));
+              if (!s.default)
+                head.append(el("i", { class: "tag opt", style: "font-style:normal" }, "opt-in"));
+              head.append(
+                el("span", {}, s.tools.length + (s.tools.length === 1 ? " tool" : " tools")),
+              );
+              const button = el(
+                "button",
+                { class: "set", type: "button", "data-set": s.name },
+                head,
+                el("p", {}, s.summary),
+              );
+              button.addEventListener("click", () => {
+                state.set = state.set === s.name ? null : s.name;
+                render();
+              });
+              return button;
+            }),
+          );
+          for (const chip of document.querySelectorAll(".chip")) {
+            chip.addEventListener("click", () => {
+              state.access = state.access === chip.dataset.access ? null : chip.dataset.access;
+              render();
+            });
+          }
+          document.getElementById("q").addEventListener("input", (e) => {
+            state.q = e.target.value;
+            render();
+          });
+          render();
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

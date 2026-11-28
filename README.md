@@ -5,25 +5,36 @@
 [![CI](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ci.yml)
 [![node](https://img.shields.io/node/v/@orellbuehler/homeassistant-mcp.svg)](https://nodejs.org)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![HA API drift](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml/badge.svg)](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml)
 
-A [Model Context Protocol](https://modelcontextprotocol.io/) server that turns your
-[Home Assistant](https://www.home-assistant.io/) instance into a safe workbench for AI agents —
-built to **author and validate configuration and automations**, not to control your home.
+**[Website](https://orellbuehler.github.io/homeassistant-mcp/)** ·
+**[Tool reference](TOOLS.md)** ·
+**[Compared with the built-in MCP server](#compared-with-home-assistants-built-in-mcp-server)**
+
+A [Model Context Protocol](https://modelcontextprotocol.io/) server that gives AI agents the
+[Home Assistant](https://www.home-assistant.io/) admin surface — built to **author, validate and
+debug your setup**, not just to flip switches.
 
 Point Claude (or any MCP client) at it and the agent can:
 
-- **See what exists, live** — entities, services, events, areas, devices, labels, state history,
-  logbook.
-- **Author configuration** — create/edit automations, configure the Energy dashboard, manage
-  Zigbee (ZHA) groups, register Lovelace resources, prune HACS repositories, rename entities,
-  reload YAML domains.
-- **Validate its own work** — render Jinja2 templates against live state, run HA's config check,
-  read the error log, and inspect step-by-step execution traces of automations it wrote.
-- **Never touch your devices** — there is deliberately no `call_service`, no `set_state`, and no
-  `fire_event`. The agent writes config; it cannot turn anything on or off.
+- **See what exists, live** — entities, services, devices, areas, floors, labels, integrations,
+  state history, logbook, long-term statistics.
+- **Author configuration** — automations, scripts, scenes, helpers, dashboards, blueprints, the
+  Energy dashboard, Zigbee (ZHA) groups; set up and reconfigure integrations through their config
+  flows.
+- **Organise the home** — rename devices and entities, assign areas, floors, labels and
+  categories, enable/disable entities, remove orphaned registry entries.
+- **Validate and debug its own work** — render Jinja2 templates against live state, validate
+  trigger/condition/action snippets, run HA's config check, read logs and repairs, and step through
+  automation traces.
+- **Stay inside the surface you choose** — every tool group is a toolset behind a
+  [feature flag](#toolsets-and-feature-flags). Device control (`call_service`, `set_state`,
+  `fire_event`) and the raw API passthrough are **off by default**; a read-only mode removes every
+  write tool.
 
-43 tools, zero install (`npx`), works with Claude Code, Claude Desktop, Cursor, and any other MCP
-client.
+216 tools in 25 toolsets (172 enabled by default), zero install (`npx`), works with Claude
+Code, Claude Desktop, Cursor, and any other MCP client. The tools are
+[checked against every Home Assistant release](#api-drift-detection).
 
 ## Example prompts
 
@@ -41,6 +52,36 @@ client.
 > "Group the three living-room bulbs into one Zigbee group so they dim in sync."
 
 > "I uninstalled a HACS card — find and remove the dangling Lovelace resource."
+
+> "The new lamp shows up as 'Licht WC'. Rename the device, fix its entity ids and put it in the
+> basement area."
+
+> "The Shelly integration failed to load after the update — find out why and reload it."
+
+## Compared with Home Assistant's built-in MCP server
+
+Home Assistant ships its own [MCP server integration](https://www.home-assistant.io/integrations/mcp_server/).
+It is built for **using** the home (read state, call actions); this project is built for
+**changing how the home is set up**. They work well side by side.
+
+| Capability                                          | Built-in `mcp_server`                               | `homeassistant-mcp`                                         |
+| --------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| Read states, history, logs, render templates        | yes                                                 | yes                                                         |
+| Call actions and control devices                    | yes (its main purpose)                              | opt-in (`control` toolset, off by default)                  |
+| List and reload integrations                        | yes                                                 | yes, plus config flows, enable/disable, delete, diagnostics |
+| Write automations, scripts and scenes               | no                                                  | yes                                                         |
+| Debug with automation traces                        | no                                                  | yes                                                         |
+| Rename, enable, remove entities and devices         | no                                                  | yes                                                         |
+| Areas, floors, labels, categories                   | no                                                  | yes                                                         |
+| Helpers, dashboards, Lovelace resources, blueprints | no                                                  | yes                                                         |
+| Check config, Energy dashboard, ZHA groups, HACS    | no                                                  | yes                                                         |
+| Limit access to entities exposed to Assist          | yes (Device control set)                            | no (sees what the token's user sees)                        |
+| Choose which tools the agent gets                   | per tool set, plus read-only mode                   | per toolset and per tool, plus read-only mode               |
+| Connection                                          | HTTP at `/api/mcp`, OAuth (Claude Code needs HTTPS) | local stdio via `npx`, long-lived token                     |
+
+Compared against the built-in tool sets as of Home Assistant 2026.11.3. Use the built-in server for an
+assistant that operates the home, scoped to the entities you expose to voice assistants. Use this
+one for an agent that maintains it — most of that work has no action to call, only an admin API.
 
 ## Install
 
@@ -72,11 +113,14 @@ user with the access you want and generate the token as that user.
 
 ## Configuration
 
-| Variable      | Required | Description                                                                       |
-| ------------- | -------- | --------------------------------------------------------------------------------- |
-| `HASS_URL`    | yes\*    | Base URL of your instance, e.g. `http://homeassistant.local:8123`. `https` works. |
-| `HASS_SERVER` | no       | Alias for `HASS_URL` (compatible with `hass-cli`). Used if `HASS_URL` is unset.   |
-| `HASS_TOKEN`  | yes      | Long-lived access token.                                                          |
+| Variable              | Required | Description                                                                                |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `HASS_URL`            | yes\*    | Base URL of your instance, e.g. `http://homeassistant.local:8123`. `https` works.          |
+| `HASS_SERVER`         | no       | Alias for `HASS_URL` (compatible with `hass-cli`). Used if `HASS_URL` is unset.            |
+| `HASS_TOKEN`          | yes      | Long-lived access token.                                                                   |
+| `HASS_TOOLSETS`       | no       | Which toolsets to register. See [Toolsets and feature flags](#toolsets-and-feature-flags). |
+| `HASS_READ_ONLY`      | no       | `true` removes every tool that changes anything in Home Assistant.                         |
+| `HASS_DISABLED_TOOLS` | no       | Comma-separated tool names to hide.                                                        |
 
 \* Either `HASS_URL` or `HASS_SERVER` must be set. The WebSocket URL is derived automatically
 (`http`→`ws`, `https`→`wss`, plus `/api/websocket`).
@@ -105,11 +149,61 @@ If you built from source instead, use `"command": "node"` with
 available immediately. Verify with `claude mcp list` (should show `homeassistant ✓ connected`) or
 `/mcp` inside a session.
 
+## Toolsets and feature flags
+
+Tools are grouped into toolsets. Config authoring and inspection are on by default; device control,
+the raw API passthrough, backups, user management and household lists are opt-in.
+
+| Toolset                                 | Default | Tools | What it covers                                                                  |
+| --------------------------------------- | ------- | ----- | ------------------------------------------------------------------------------- |
+| [`entities`](TOOLS.md#entities)         | on      | 3     | Entity states and domains                                                       |
+| [`services`](TOOLS.md#services)         | on      | 2     | Service and event catalog                                                       |
+| [`system`](TOOLS.md#system)             | on      | 5     | Core config, config check, error log                                            |
+| [`templates`](TOOLS.md#templates)       | on      | 1     | Jinja2 template rendering                                                       |
+| [`history`](TOOLS.md#history)           | on      | 2     | State history and logbook                                                       |
+| [`reload`](TOOLS.md#reload)             | on      | 1     | Reload YAML config domains                                                      |
+| [`automations`](TOOLS.md#automations)   | on      | 3     | Automation config authoring                                                     |
+| [`registry`](TOOLS.md#registry)         | on      | 8     | Entity, device, area and label registries                                       |
+| [`energy`](TOOLS.md#energy)             | on      | 7     | Energy dashboard preferences                                                    |
+| [`trace`](TOOLS.md#trace)               | on      | 3     | Automation and script traces                                                    |
+| [`zha`](TOOLS.md#zha)                   | on      | 6     | ZHA Zigbee groups                                                               |
+| [`hacs`](TOOLS.md#hacs)                 | on      | 2     | HACS repositories                                                               |
+| [`resources`](TOOLS.md#resources)       | on      | 4     | Lovelace resources                                                              |
+| [`integrations`](TOOLS.md#integrations) | on      | 28    | Config entries, config/options flows, manifests, credentials, diagnostics       |
+| [`organization`](TOOLS.md#organization) | on      | 31    | Areas, floors, labels, categories, full registry entries, voice exposure        |
+| [`dashboards`](TOOLS.md#dashboards)     | on      | 12    | Lovelace dashboards and configs, frontend panels, themes, notifications         |
+| [`diagnostics`](TOOLS.md#diagnostics)   | on      | 27    | System log, repairs, log levels, config validation, targets, device automations |
+| [`statistics`](TOOLS.md#statistics)     | on      | 12    | Recorder long-term statistics: query, validate, repair                          |
+| [`backup`](TOOLS.md#backup)             | opt-in  | 12    | Backups: list, create, configure, delete, restore                               |
+| [`auth`](TOOLS.md#auth)                 | opt-in  | 10    | Users and refresh tokens                                                        |
+| [`lists`](TOOLS.md#lists)               | opt-in  | 13    | Household data: calendars, to-do lists, shopping list                           |
+| [`helpers`](TOOLS.md#helpers)           | on      | 4     | UI-managed helpers: input\_\*, counter, timer, schedule, zone, person, tag      |
+| [`scripts`](TOOLS.md#scripts)           | on      | 11    | Script and scene config authoring, blueprints                                   |
+| [`control`](TOOLS.md#control)           | opt-in  | 7     | Device control: call services, set states, fire events                          |
+| [`raw`](TOOLS.md#raw)                   | opt-in  | 2     | Unrestricted REST and WebSocket passthrough                                     |
+
+`HASS_TOOLSETS` is a comma-separated list. `default` stands for the default toolsets, `all` for
+every toolset, a name adds that toolset and `-name` removes it. Unset means `default`.
+
+```bash
+HASS_TOOLSETS=default,control          # the defaults plus device control
+HASS_TOOLSETS=all,-raw                 # everything except the raw passthrough
+HASS_TOOLSETS=-zha,-hacs               # the defaults without ZHA and HACS
+HASS_TOOLSETS=entities,templates,automations,trace   # only these four
+HASS_READ_ONLY=true                    # drop every write tool from the selected toolsets
+HASS_DISABLED_TOOLS=delete_automation,remove_entity  # hide individual tools
+```
+
+A smaller surface also means fewer tool definitions in the agent's context — worth trimming if you
+only need a few groups.
+
 ## Tools
 
-43 tools in 12 groups. REST tools go through the
+The complete list of all 216 tools, generated from the code, is in **[TOOLS.md](TOOLS.md)** and
+searchable on the [website](https://orellbuehler.github.io/homeassistant-mcp/#tools). The sections
+below describe the original core groups in more detail. REST tools go through the
 [Home Assistant REST API](https://www.home-assistant.io/integrations/api/); WebSocket tools use the
-config registries that are not exposed over REST.
+admin commands that are not exposed over REST.
 
 **Entities & state** (REST)
 
@@ -274,28 +368,25 @@ integration you still reference in YAML will break that config, so check usage f
 
 ## Safety boundary
 
-- **No device control.** There is no generic `call_service`, no `set_state`, and no `fire_event`.
-  The server cannot turn things on/off.
+- **No device control by default.** `call_service`, `set_state`, `fire_event`, `execute_script` and
+  the conversation/intent tools live in the `control` toolset, which is off unless you add it to
+  `HASS_TOOLSETS`. Without it the server cannot turn anything on or off directly.
+- **No unrestricted API access by default.** `ws_command` and `rest_request` (the `raw` toolset)
+  can send any command the token allows and are opt-in.
+- **Written config does run.** An automation, script or scene the agent writes executes its actions
+  when triggered — that is the point of authoring them. Review what gets written.
+- **Some default tools are destructive.** Deleting config entries, devices, areas, dashboards or
+  registry entries cannot be undone, and removing a device can unpair it from its integration (for
+  example Matter). Use `HASS_READ_ONLY=true` or `HASS_DISABLED_TOOLS` to take them away.
 - **`reload` is restricted** to a fixed allowlist of `*.reload` / `homeassistant.reload_*` services.
-  It restarts reloadable domains (e.g. re-reads `automations.yaml`) but cannot control devices.
-- **Automation configs are writable** via the `/api/config/automation` REST API
-  (`upsert_automation` / `delete_automation`). This is the server's core purpose — authoring
-  automations — and needs an admin token. Be aware that an automation, once written, runs its
-  actions whenever its triggers fire, so review configs before writing. The server still cannot run
-  services directly: no `call_service`, `set_state`, or `fire_event`.
-- **Energy dashboard config is writable** via `energy/save_prefs` (the `*_energy_*` tools). This is
-  configuration authoring — the dashboard's sources and Individual-devices list — not device control,
-  and it needs an admin token. No `call_service`, `set_state`, or `fire_event` is added.
-- **ZHA groups are writable** via `zha/group/*` (the `*_zha_group*` tools). Creating/editing a Zigbee
-  group changes which group entities exist (config authoring), not any device's on/off state, and it
-  needs an admin token. Still no `call_service`, `set_state`, or `fire_event`.
-- **Lovelace resources are writable** via `lovelace/resources/*` (the `*_lovelace_resource` tools) —
-  which JS/CSS bundles load into dashboards. Config authoring, admin token, storage-mode only.
-- **HACS repositories are removable** via `hacs/repository/remove` (`remove_hacs_repository`). This
-  uninstalls a plugin/integration/theme and deletes its files (admin token); there is no install tool
-  (the server never downloads third-party code). Still no `call_service`, `set_state`, or `fire_event`.
+- **Blueprint import fetches a URL from Home Assistant**, and config flows can install an
+  integration's requirements. The server itself never downloads code, and there is no HACS install
+  tool.
+- **Secrets are not returned.** OAuth client secrets and refresh-token values are stripped from tool
+  output.
+- **Writes need an admin token.** Home Assistant rejects them otherwise.
 - **Read tools expose your home's data** (entity names, states, areas) to the agent/LLM. Use a
-  scoped HA user if that matters to you.
+  dedicated HA user if that matters to you.
 - Prefer `https` and a trusted network path to your instance.
 
 ## Development
@@ -307,6 +398,10 @@ npm test              # vitest run
 npm run typecheck     # tsc --noEmit
 npm run lint          # eslint src
 npm run format:check  # prettier --check .
+npm run api:check     # every command/route the tools call exists in ha-api/snapshot.json
+npm run api:uncovered # Home Assistant commands/routes no tool uses yet
+npm run docs          # regenerate TOOLS.md from the registered tools
+npm run site          # write site/tools.json for the website (after a build)
 ```
 
 Run a single test file:
@@ -318,7 +413,11 @@ npx vitest run src/__tests__/entities.test.ts
 ## CI / Releasing
 
 - **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests:
-  `format:check`, `lint`, `typecheck` (once) and `test` + `build` on Node 20 and 22.
+  `format:check`, `lint`, `typecheck`, `api:check` (once) and `test` + `build` on Node 20 and 22,
+  plus a check that `TOOLS.md` is up to date.
+- **HA API drift** (`.github/workflows/ha-api-drift.yml`) — see [below](#api-drift-detection).
+- **Pages** (`.github/workflows/pages.yml`) builds the tool data and deploys `site/` to GitHub
+  Pages on pushes to `main`.
 - **Publish** (`.github/workflows/publish.yml`) runs when a GitHub Release is published. It builds,
   tests, and publishes to npm using [trusted publishing](https://docs.npmjs.com/trusted-publishers)
   (OIDC) — **no `NPM_TOKEN` secret required**, with provenance generated automatically. It skips
@@ -336,6 +435,25 @@ npm version patch          # bumps package.json + creates a vX.Y.Z tag (use mino
 git push --follow-tags
 gh release create "v$(node -p "require('./package.json').version")" --generate-notes
 ```
+
+## API drift detection
+
+Home Assistant's WebSocket API has no published schema, so `scripts/ha-api.mjs` reads it from the
+Home Assistant core source: every WebSocket command with its parameters and every REST route. The
+result is committed as `ha-api/snapshot.json`, pinned to a Home Assistant version.
+
+- `npm run api:check` (part of CI) fails if a tool calls a command or route that is not in the
+  snapshot. Commands from custom integrations that are not in core (HACS) are listed in
+  `ha-api/allow.json`.
+- The weekly **HA API drift** workflow compares the snapshot with the latest Home Assistant release.
+  When something changed it opens a pull request that updates the snapshot and lists added, removed
+  and changed commands, and it fails if a command this server uses was removed or changed. It needs
+  _Settings → Actions → General → Allow GitHub Actions to create and approve pull requests_; without
+  it the report is filed as an issue instead.
+- Run it for a specific version from the Actions tab (`workflow_dispatch`, input `version`).
+
+The extraction is static, so commands whose names are built at runtime can be missed, and a changed
+parameter type shows up only as "schema body changed".
 
 ## License
 

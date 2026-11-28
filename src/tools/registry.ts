@@ -35,6 +35,7 @@ interface RegistryDevice {
   manufacturer?: string | null;
   model?: string | null;
   area_id?: string | null;
+  config_entries?: string[];
 }
 
 export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
@@ -219,7 +220,7 @@ export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
 
   server.tool(
     "list_devices",
-    "List devices from the device registry via the WebSocket API (id, name, name_by_user, manufacturer, model, area_id). 'name' is the effective name (name_by_user if set, else the integration's name); 'name_by_user' is the user override or null. Useful for grouping entities by physical device when writing automations.",
+    "List devices from the device registry via the WebSocket API (id, name, name_by_user, manufacturer, model, area_id, config_entries). 'name' is the effective name (name_by_user if set, else the integration's name); 'name_by_user' is the user override or null; 'config_entries' are the entry_ids of the integrations providing the device (see list_config_entries). Useful for grouping entities by physical device when writing automations.",
     {},
     async () => {
       try {
@@ -231,6 +232,7 @@ export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
           manufacturer: d.manufacturer ?? null,
           model: d.model ?? null,
           area_id: d.area_id ?? null,
+          config_entries: d.config_entries ?? [],
         }));
         return ok({ count: devices.length, devices });
       } catch (e) {

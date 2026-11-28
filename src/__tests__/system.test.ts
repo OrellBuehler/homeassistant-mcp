@@ -58,6 +58,29 @@ describe("system tools", () => {
     expect(JSON.parse(res.content[0].text)).toEqual({ version: "2026.6.0" });
   });
 
+  it("get_core_state fetches /api/core/state", async () => {
+    mockFetch.mockResolvedValueOnce(mockJson({ state: "RUNNING", recorder_state: {} }));
+    const res = await tools.get("get_core_state")!({});
+    expect(mockFetch).toHaveBeenCalledWith(
+      "http://localhost:8123/api/core/state",
+      expect.any(Object),
+    );
+    expect(JSON.parse(res.content[0].text).state).toBe("RUNNING");
+  });
+
+  it("list_components returns the sorted component list with a count", async () => {
+    mockFetch.mockResolvedValueOnce(mockJson(["sensor.template", "light", "api"]));
+    const res = await tools.get("list_components")!({});
+    expect(mockFetch).toHaveBeenCalledWith(
+      "http://localhost:8123/api/components",
+      expect.any(Object),
+    );
+    expect(JSON.parse(res.content[0].text)).toEqual({
+      count: 3,
+      components: ["api", "light", "sensor.template"],
+    });
+  });
+
   it("check_config POSTs to the check_config endpoint", async () => {
     mockFetch.mockResolvedValueOnce(mockJson({ result: "valid", errors: null }));
     const res = await tools.get("check_config")!({});

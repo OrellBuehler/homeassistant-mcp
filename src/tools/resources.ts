@@ -16,7 +16,7 @@ export function registerResourceTools(server: McpServer, ws: HassWsClient) {
     {},
     async () => {
       try {
-        return ok(await ws.command("lovelace/resources"));
+        return ok(await ws.command("lovelace/resources/list"));
       } catch (e) {
         return err(e);
       }
