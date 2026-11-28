@@ -199,6 +199,56 @@ describe("registry tools", () => {
     expect(payload.results[2]).toMatchObject({ entity_id: "sensor.c", ok: true });
   });
 
+  it("remove_entity removes an entity whose state is restored", async () => {
+    const command = vi
+      .fn()
+      .mockResolvedValueOnce([
+        {
+          entity_id: "light.licht_keller_wc",
+          state: "unavailable",
+          attributes: { restored: true },
+        },
+      ])
+      .mockResolvedValueOnce(null);
+    const tools = collectTools(command);
+    const res = await tools.get("remove_entity")!({ entity_id: "light.licht_keller_wc" });
+    expect(command).toHaveBeenNthCalledWith(1, "get_states");
+    expect(command).toHaveBeenNthCalledWith(2, "config/entity_registry/remove", {
+      entity_id: "light.licht_keller_wc",
+    });
+    expect(JSON.parse(res.content[0].text)).toEqual({ removed: "light.licht_keller_wc" });
+  });
+
+  it("remove_entity removes an entity that has no state at all", async () => {
+    const command = vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce(null);
+    const tools = collectTools(command);
+    const res = await tools.get("remove_entity")!({ entity_id: "sensor.disabled_orphan" });
+    expect(command).toHaveBeenCalledTimes(2);
+    expect(res.isError).toBeUndefined();
+  });
+
+  it("remove_entity refuses an entity still provided by a loaded integration", async () => {
+    const command = vi
+      .fn()
+      .mockResolvedValueOnce([{ entity_id: "light.kitchen", state: "on", attributes: {} }]);
+    const tools = collectTools(command);
+    const res = await tools.get("remove_entity")!({ entity_id: "light.kitchen" });
+    expect(command).toHaveBeenCalledTimes(1);
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("still provided by a loaded integration");
+  });
+
+  it("remove_entity surfaces the registry error for an unknown entity", async () => {
+    const command = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error("Entity not found"));
+    const tools = collectTools(command);
+    const res = await tools.get("remove_entity")!({ entity_id: "light.nope" });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("Entity not found");
+  });
+
   it("list_devices prefers name_by_user over name", async () => {
     const command = vi.fn().mockResolvedValue([
       {

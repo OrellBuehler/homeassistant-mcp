@@ -22,6 +22,12 @@ interface EntityRegistryUpdateResult {
   disabled_by?: string | null;
 }
 
+interface LiveState {
+  entity_id: string;
+  state: string;
+  attributes?: { restored?: boolean };
+}
+
 interface RegistryDevice {
   id: string;
   name?: string | null;
@@ -149,6 +155,29 @@ export function registerRegistryTools(server: McpServer, ws: HassWsClient) {
             "Enabled entities are not available immediately: Home Assistant loads them after the config entry reloads ('reload_delay' seconds, usually 30) or after a restart where 'require_restart' is set.";
         }
         return ok(payload);
+      } catch (e) {
+        return err(e);
+      }
+    },
+  );
+
+  server.tool(
+    "remove_entity",
+    "Remove an orphaned entity from the entity registry via the WebSocket API (config/entity_registry/remove). Only for leftover entries no integration provides any more — e.g. a deleted template entity or a stale device entity shown as restored/unavailable. Refuses to remove an entity that is still provided by a loaded integration (it has a live state that is not marked 'restored'); remove or reconfigure that integration instead. This deletes registry config only — it does not control any device — and cannot be undone.",
+    {
+      entity_id: z.string().describe("entity_id to remove, e.g. 'light.licht_keller_wc'"),
+    },
+    async ({ entity_id }) => {
+      try {
+        const states = (await ws.command("get_states")) as LiveState[];
+        const state = states.find((s) => s.entity_id === entity_id);
+        if (state && state.attributes?.restored !== true) {
+          throw new Error(
+            `${entity_id} is still provided by a loaded integration (state '${state.state}'), so it is not orphaned and was not removed. Remove it from its integration or config first.`,
+          );
+        }
+        await ws.command("config/entity_registry/remove", { entity_id });
+        return ok({ removed: entity_id });
       } catch (e) {
         return err(e);
       }

@@ -170,6 +170,7 @@ not. Debug the result with the trace tools below.
 | `list_registry_entities` | ALL registered entities, incl. disabled/unavailable (area, device, status).              |
 | `rename_entity`          | Set an entity's registry `name` and/or `new_entity_id` (config edit, no device control). |
 | `set_entity_enabled`     | Enable/disable entities in the registry (batch, per-entity results).                     |
+| `remove_entity`          | Delete an orphaned (restored/stateless) entity from the registry; refuses live entities. |
 | `rename_device`          | Set a device's `name_by_user` and/or `area_id` (config edit, no device control).         |
 | `list_devices`           | Devices (id, name, name_by_user, manufacturer, model, area).                             |
 | `list_areas`             | Areas (area_id, name, floor).                                                            |
@@ -180,6 +181,10 @@ not. Debug the result with the trace tools below.
 `rename_entity` writes the registry via `config/entity_registry/update` (requires an admin token):
 `name` overrides the friendly name (null reverts to the integration's `original_name`) and
 `new_entity_id` renames the entity_id within the same domain.
+`remove_entity` deletes a leftover registry entry via `config/entity_registry/remove` (admin-only,
+not undoable). It first checks the live states and refuses any entity that still has a state not
+marked `restored` — i.e. one a loaded integration still provides — so it only cleans up orphans such
+as a deleted template entity. A disabled entity has no state and is therefore removable too.
 `rename_device` writes the device registry via `config/device_registry/update` (admin-only):
 `name_by_user` overrides the device name (null reverts to the integration's name) and `area_id`
 moves the device to another area. Entities that take their name from the device (`has_entity_name`)
