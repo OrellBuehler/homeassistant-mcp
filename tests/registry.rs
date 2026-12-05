@@ -1,110 +1,7 @@
 mod common;
 
-use common::{Env, WsMock};
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Registry};
+use common::{env_routed, failure, result};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-use wiremock::MockServer;
-
-type WsReply = Result<Value, (Option<String>, String)>;
-type Replies = Arc<Mutex<HashMap<String, VecDeque<WsReply>>>>;
-
-fn result(v: Value) -> WsReply {
-    Ok(v)
-}
-
-fn failure(code: Option<&str>, message: &str) -> WsReply {
-    Err((code.map(str::to_string), message.to_string()))
-}
-
-async fn env_routed(register: fn(&mut Registry), script: Vec<(&str, WsReply)>) -> Env {
-    let replies: Replies = Arc::new(Mutex::new(HashMap::new()));
-    for (ty, reply) in script {
-        replies
-            .lock()
-            .unwrap()
-            .entry(ty.to_string())
-            .or_default()
-            .push_back(reply);
-    }
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let received = Arc::new(Mutex::new(Vec::new()));
-    let log = received.clone();
-    tokio::spawn(async move {
-        loop {
-            let Ok((socket, _)) = listener.accept().await else {
-                return;
-            };
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(t))) = ws.next().await else {
-                continue;
-            };
-            let Ok(cmd) = serde_json::from_str::<Value>(t.as_str()) else {
-                continue;
-            };
-            log.lock().unwrap().push(cmd.clone());
-            let ty = cmd["type"].as_str().unwrap_or("").to_string();
-            let reply = {
-                let mut map = replies.lock().unwrap();
-                match map.get_mut(&ty) {
-                    Some(q) if q.len() > 1 => q.pop_front(),
-                    Some(q) => q.front().cloned(),
-                    None => None,
-                }
-            };
-            let out = match reply {
-                Some(Ok(v)) => {
-                    json!({"id": cmd["id"], "type": "result", "success": true, "result": v})
-                }
-                Some(Err((code, message))) => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": code, "message": message}})
-                }
-                None => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": "unknown_command", "message": "Unknown command."}})
-                }
-            };
-            let _ = ws.send(Message::text(out.to_string())).await;
-        }
-    });
-    let server = MockServer::start().await;
-    let ctx = Ctx::new(
-        HassClient::new(&server.uri(), "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env {
-        server,
-        registry,
-        ws: Some(WsMock { url, received }),
-    }
-}
-
-fn sent(e: &Env) -> Vec<Value> {
-    e.ws_received()
-        .into_iter()
-        .map(|mut v| {
-            v.as_object_mut().unwrap().remove("id");
-            v
-        })
-        .collect()
-}
 
 use homeassistant_mcp::tools::registry::register;
 
@@ -131,7 +28,7 @@ async fn list_registry_entities_summarizes_entries_and_filters_by_domain() {
         .call("list_registry_entities", json!({"domain": "light"}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/entity_registry/list"})]
     );
     let p = parsed(&out.text);
@@ -213,7 +110,7 @@ async fn rename_entity_sends_name_and_new_entity_id_to_the_registry_update() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": UPDATE,
             "entity_id": "cover.storen_wohnzimmer_links",
@@ -240,7 +137,7 @@ async fn rename_entity_forwards_a_null_name_to_revert_to_the_original_name() {
     )
     .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": UPDATE, "entity_id": "cover.wz_links", "name": null})]
     );
 }
@@ -251,7 +148,7 @@ async fn rename_entity_requires_at_least_one_of_name_or_new_entity_id() {
     let out = e
         .call("rename_entity", json!({"entity_id": "cover.wz_links"}))
         .await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("at least one"));
 }
@@ -265,7 +162,7 @@ async fn rename_entity_rejects_a_new_entity_id_that_changes_the_domain() {
             json!({"entity_id": "cover.wz_links", "new_entity_id": "light.wz_links"}),
         )
         .await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("cover"));
     assert_eq!(
@@ -297,7 +194,7 @@ async fn set_entity_enabled_disables_each_entity_with_disabled_by_user() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![
             json!({"type": UPDATE, "entity_id": "sensor.a", "disabled_by": "user"}),
             json!({"type": UPDATE, "entity_id": "sensor.b", "disabled_by": "user"}),
@@ -335,7 +232,7 @@ async fn set_entity_enabled_enables_with_disabled_by_null_and_surfaces_the_reloa
         )
         .await;
     assert_eq!(
-        sent(&e)[0],
+        e.sent()[0],
         json!({"type": UPDATE, "entity_id": "sensor.a", "disabled_by": null})
     );
     let p = parsed(&out.text);
@@ -378,7 +275,7 @@ async fn set_entity_enabled_keeps_going_after_a_failure_and_reports_it_per_entit
             json!({"entity_ids": ["sensor.a", "sensor.missing", "sensor.c"], "enabled": true}),
         )
         .await;
-    assert_eq!(sent(&e).len(), 3);
+    assert_eq!(e.sent().len(), 3);
     assert!(!out.is_error);
     let p = parsed(&out.text);
     assert_eq!(p["count"], 3);
@@ -432,7 +329,7 @@ async fn remove_entity_removes_an_entity_whose_state_is_restored() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![
             json!({"type": "get_states"}),
             json!({"type": "config/entity_registry/remove", "entity_id": "light.licht_keller_wc"}),
@@ -460,7 +357,7 @@ async fn remove_entity_removes_an_entity_that_has_no_state_at_all() {
             json!({"entity_id": "sensor.disabled_orphan"}),
         )
         .await;
-    assert_eq!(sent(&e).len(), 2);
+    assert_eq!(e.sent().len(), 2);
     assert!(!out.is_error);
 }
 
@@ -477,7 +374,7 @@ async fn remove_entity_refuses_an_entity_still_provided_by_a_loaded_integration(
     let out = e
         .call("remove_entity", json!({"entity_id": "light.kitchen"}))
         .await;
-    assert_eq!(sent(&e).len(), 1);
+    assert_eq!(e.sent().len(), 1);
     assert!(out.is_error);
     assert!(out.text.contains("still provided by a loaded integration"));
     assert!(out.text.contains("(state 'on')"));
@@ -521,7 +418,7 @@ async fn list_devices_prefers_name_by_user_over_name() {
     .await;
     let out = e.call("list_devices", json!({})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/device_registry/list"})]
     );
     let device = &parsed(&out.text)["devices"][0];
@@ -576,7 +473,7 @@ async fn rename_device_sends_name_by_user_and_area_id_to_the_device_registry_upd
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "config/device_registry/update",
             "device_id": "d1",
@@ -603,7 +500,7 @@ async fn rename_device_forwards_a_null_name_by_user_to_revert_to_the_integration
     )
     .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![
             json!({"type": "config/device_registry/update", "device_id": "d1", "name_by_user": null})
         ]
@@ -614,7 +511,7 @@ async fn rename_device_forwards_a_null_name_by_user_to_revert_to_the_integration
 async fn rename_device_requires_at_least_one_of_name_by_user_or_area_id() {
     let e = env_routed(register, vec![]).await;
     let out = e.call("rename_device", json!({"device_id": "d1"})).await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("at least one"));
 }
@@ -630,7 +527,7 @@ async fn list_areas_passes_the_registry_result_through() {
     )
     .await;
     let out = e.call("list_areas", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "config/area_registry/list"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "config/area_registry/list"})]);
     assert_eq!(
         parsed(&out.text),
         json!([{"area_id": "kitchen", "name": "Kitchen"}])
@@ -649,7 +546,7 @@ async fn list_labels_passes_the_registry_result_through() {
     .await;
     let out = e.call("list_labels", json!({})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/label_registry/list"})]
     );
     assert_eq!(parsed(&out.text), json!([{"label_id": "l", "name": "L"}]));

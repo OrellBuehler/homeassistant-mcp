@@ -1,110 +1,7 @@
 mod common;
 
-use common::{ok, status, Env, Reply, WsMock};
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Registry};
+use common::{env_routed, failure, ok, result, status, Env, Reply};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-use wiremock::MockServer;
-
-type WsReply = Result<Value, (Option<String>, String)>;
-type Replies = Arc<Mutex<HashMap<String, VecDeque<WsReply>>>>;
-
-fn result(v: Value) -> WsReply {
-    Ok(v)
-}
-
-fn failure(code: Option<&str>, message: &str) -> WsReply {
-    Err((code.map(str::to_string), message.to_string()))
-}
-
-async fn env_routed(register: fn(&mut Registry), script: Vec<(&str, WsReply)>) -> Env {
-    let replies: Replies = Arc::new(Mutex::new(HashMap::new()));
-    for (ty, reply) in script {
-        replies
-            .lock()
-            .unwrap()
-            .entry(ty.to_string())
-            .or_default()
-            .push_back(reply);
-    }
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let received = Arc::new(Mutex::new(Vec::new()));
-    let log = received.clone();
-    tokio::spawn(async move {
-        loop {
-            let Ok((socket, _)) = listener.accept().await else {
-                return;
-            };
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(t))) = ws.next().await else {
-                continue;
-            };
-            let Ok(cmd) = serde_json::from_str::<Value>(t.as_str()) else {
-                continue;
-            };
-            log.lock().unwrap().push(cmd.clone());
-            let ty = cmd["type"].as_str().unwrap_or("").to_string();
-            let reply = {
-                let mut map = replies.lock().unwrap();
-                match map.get_mut(&ty) {
-                    Some(q) if q.len() > 1 => q.pop_front(),
-                    Some(q) => q.front().cloned(),
-                    None => None,
-                }
-            };
-            let out = match reply {
-                Some(Ok(v)) => {
-                    json!({"id": cmd["id"], "type": "result", "success": true, "result": v})
-                }
-                Some(Err((code, message))) => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": code, "message": message}})
-                }
-                None => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": "unknown_command", "message": "Unknown command."}})
-                }
-            };
-            let _ = ws.send(Message::text(out.to_string())).await;
-        }
-    });
-    let server = MockServer::start().await;
-    let ctx = Ctx::new(
-        HassClient::new(&server.uri(), "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env {
-        server,
-        registry,
-        ws: Some(WsMock { url, received }),
-    }
-}
-
-fn sent(e: &Env) -> Vec<Value> {
-    e.ws_received()
-        .into_iter()
-        .map(|mut v| {
-            v.as_object_mut().unwrap().remove("id");
-            v
-        })
-        .collect()
-}
 
 use homeassistant_mcp::tools::energy::register;
 
@@ -129,7 +26,7 @@ fn states(ids: &[&str]) -> Reply {
 }
 
 fn saves(e: &Env) -> Vec<Value> {
-    sent(e)
+    e.sent()
         .into_iter()
         .filter(|c| c["type"] == "energy/save_prefs")
         .collect()
@@ -161,7 +58,7 @@ async fn get_energy_prefs_returns_the_current_preferences() {
     let prefs = json!({"energy_sources": [{"type": "grid"}], "device_consumption": []});
     let e = env_routed(register, vec![("energy/get_prefs", result(prefs.clone()))]).await;
     let out = e.call("get_energy_prefs", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "energy/get_prefs"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "energy/get_prefs"})]);
     assert_eq!(parsed(&out.text), prefs);
 }
 
@@ -212,7 +109,7 @@ async fn save_energy_prefs_passes_the_object_straight_to_energy_save_prefs() {
     let prefs = json!({"device_consumption": [{"stat_consumption": "sensor.x"}]});
     e.call("save_energy_prefs", json!({"prefs": prefs})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![
             json!({"type": "energy/save_prefs", "device_consumption": [{"stat_consumption": "sensor.x"}]})
         ]

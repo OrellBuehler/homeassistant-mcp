@@ -136,20 +136,10 @@ fn start_ms(item: &Value) -> f64 {
     let start = item
         .get("timestamp")
         .and_then(|t| t.get("start"))
-        .filter(|s| !is_falsy(s));
+        .filter(|s| truthy(Some(s)));
     match start {
         None => 0.0,
         Some(Value::String(s)) => crate::jsdate::parse(s).map_or(0.0, |ms| ms as f64),
         Some(other) => crate::jsdate::parse(&to_js_string(other)).map_or(0.0, |ms| ms as f64),
-    }
-}
-
-fn is_falsy(value: &Value) -> bool {
-    match value {
-        Value::Null => true,
-        Value::Bool(b) => !b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f == 0.0),
-        Value::String(s) => s.is_empty(),
-        _ => false,
     }
 }

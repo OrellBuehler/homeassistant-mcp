@@ -1,5 +1,6 @@
 use crate::error::{Error, Result};
-use serde_json::Value;
+use crate::registry::Args;
+use serde_json::{Map, Value};
 
 pub fn type_error(message: impl Into<String>) -> Error {
     Error::named("TypeError", message)
@@ -77,4 +78,10 @@ pub fn array_of<'a>(value: &'a Value, var: &str, method: &str) -> Result<&'a Vec
 
 pub fn prop<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     value.as_object().and_then(|map| map.get(key))
+}
+
+pub fn defined(args: &Args, keys: &[&str]) -> Map<String, Value> {
+    keys.iter()
+        .filter_map(|key| args.get(key).map(|v| ((*key).to_string(), v.clone())))
+        .collect()
 }

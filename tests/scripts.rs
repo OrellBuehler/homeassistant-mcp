@@ -1,110 +1,7 @@
 mod common;
 
-use common::{ok, status, Env, WsMock};
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Registry};
+use common::{env_routed, failure, ok, result, status, WsReply};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-use wiremock::MockServer;
-
-type WsReply = Result<Value, (Option<String>, String)>;
-type Replies = Arc<Mutex<HashMap<String, VecDeque<WsReply>>>>;
-
-fn result(v: Value) -> WsReply {
-    Ok(v)
-}
-
-fn failure(code: Option<&str>, message: &str) -> WsReply {
-    Err((code.map(str::to_string), message.to_string()))
-}
-
-async fn env_routed(register: fn(&mut Registry), script: Vec<(&str, WsReply)>) -> Env {
-    let replies: Replies = Arc::new(Mutex::new(HashMap::new()));
-    for (ty, reply) in script {
-        replies
-            .lock()
-            .unwrap()
-            .entry(ty.to_string())
-            .or_default()
-            .push_back(reply);
-    }
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let received = Arc::new(Mutex::new(Vec::new()));
-    let log = received.clone();
-    tokio::spawn(async move {
-        loop {
-            let Ok((socket, _)) = listener.accept().await else {
-                return;
-            };
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(t))) = ws.next().await else {
-                continue;
-            };
-            let Ok(cmd) = serde_json::from_str::<Value>(t.as_str()) else {
-                continue;
-            };
-            log.lock().unwrap().push(cmd.clone());
-            let ty = cmd["type"].as_str().unwrap_or("").to_string();
-            let reply = {
-                let mut map = replies.lock().unwrap();
-                match map.get_mut(&ty) {
-                    Some(q) if q.len() > 1 => q.pop_front(),
-                    Some(q) => q.front().cloned(),
-                    None => None,
-                }
-            };
-            let out = match reply {
-                Some(Ok(v)) => {
-                    json!({"id": cmd["id"], "type": "result", "success": true, "result": v})
-                }
-                Some(Err((code, message))) => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": code, "message": message}})
-                }
-                None => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": "unknown_command", "message": "Unknown command."}})
-                }
-            };
-            let _ = ws.send(Message::text(out.to_string())).await;
-        }
-    });
-    let server = MockServer::start().await;
-    let ctx = Ctx::new(
-        HassClient::new(&server.uri(), "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env {
-        server,
-        registry,
-        ws: Some(WsMock { url, received }),
-    }
-}
-
-fn sent(e: &Env) -> Vec<Value> {
-    e.ws_received()
-        .into_iter()
-        .map(|mut v| {
-            v.as_object_mut().unwrap().remove("id");
-            v
-        })
-        .collect()
-}
 
 use homeassistant_mcp::tools::scripts::register;
 
@@ -152,7 +49,7 @@ async fn get_script_config_reads_a_raw_key_without_any_lookup() {
     let out = e
         .call("get_script_config", json!({"script": "goodnight"}))
         .await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert_eq!(
         e.calls().await,
         vec!["GET /api/config/script/config/goodnight"]
@@ -175,7 +72,7 @@ async fn get_script_config_resolves_an_entity_id_through_the_registry_unique_id(
         .call("get_script_config", json!({"script": "script.renamed"}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/entity_registry/get", "entity_id": "script.renamed"})]
     );
     assert_eq!(
@@ -244,7 +141,7 @@ async fn upsert_script_creates_a_script_under_a_new_key() {
             json!({"script": "goodnight", "config": script_config()}),
         )
         .await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert_eq!(
         e.calls().await,
         vec!["POST /api/config/script/config/goodnight"]
@@ -278,7 +175,7 @@ async fn upsert_script_replaces_an_existing_script_by_entity_id() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/entity_registry/get", "entity_id": "script.goodnight"})]
     );
     assert_eq!(
@@ -334,7 +231,7 @@ async fn delete_script_resolves_an_entity_id_first() {
     e.call("delete_script", json!({"script": "script.late_night"}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "config/entity_registry/get", "entity_id": "script.late_night"})]
     );
     assert_eq!(
@@ -572,7 +469,7 @@ async fn list_blueprints_sends_the_domain_and_passes_the_result_through() {
         .call("list_blueprints", json!({"domain": "automation"}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "blueprint/list", "domain": "automation"})]
     );
     assert_eq!(parsed(&out.text), res);
@@ -591,7 +488,7 @@ async fn import_blueprint_sends_the_url_and_returns_the_full_import_result() {
     let url = "https://github.com/home-assistant/core/blob/dev/motion_light.yaml";
     let out = e.call("import_blueprint", json!({"url": url})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "blueprint/import", "url": url})]
     );
     assert_eq!(parsed(&out.text), res);
@@ -618,7 +515,7 @@ async fn save_blueprint_sends_only_the_required_fields_by_default() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "blueprint/save",
             "domain": "automation",
@@ -659,7 +556,7 @@ async fn save_blueprint_forwards_source_url_and_allow_override_and_reports_the_f
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "blueprint/save",
             "domain": "script",
@@ -695,7 +592,7 @@ async fn save_blueprint_sends_allow_override_false_explicitly_when_asked() {
     )
     .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "blueprint/save",
             "domain": "template",
@@ -736,7 +633,7 @@ async fn delete_blueprint_sends_domain_and_path_and_reports_success() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "blueprint/delete",
             "domain": "automation",
@@ -771,7 +668,7 @@ async fn substitute_blueprint_sends_the_inputs_and_returns_the_substituted_confi
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "blueprint/substitute",
             "domain": "automation",

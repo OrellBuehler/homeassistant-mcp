@@ -1,89 +1,21 @@
 mod common;
 
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Outcome, Registry};
+use common::{env_routed, failure, result, Env};
 use homeassistant_mcp::tools::zha::register;
 use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-
-struct Env {
-    registry: Registry,
-    commands: Arc<Mutex<Vec<Value>>>,
-}
 
 async fn env(replies: Vec<(&'static str, Result<Value, &'static str>)>) -> Env {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let commands = Arc::new(Mutex::new(Vec::new()));
-    let log = commands.clone();
-    tokio::spawn(async move {
-        while let Ok((socket, _)) = listener.accept().await {
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(text))) = ws.next().await else {
-                continue;
-            };
-            let command: Value = serde_json::from_str(text.as_str()).unwrap();
-            let ty = command["type"].as_str().unwrap_or("").to_string();
-            log.lock().unwrap().push(command);
-            let reply = replies.iter().find(|(t, _)| *t == ty);
-            let message = match reply {
-                Some((_, Ok(result))) => {
-                    json!({"id": 1, "type": "result", "success": true, "result": result})
-                }
-                Some((_, Err(message))) => {
-                    json!({"id": 1, "type": "result", "success": false, "error": {"message": message}})
-                }
-                None => {
-                    json!({"id": 1, "type": "result", "success": false, "error": {"message": "unknown_command"}})
-                }
-            };
-            let _ = ws.send(Message::text(message.to_string())).await;
-        }
-    });
-    let ctx = Ctx::new(
-        HassClient::new("http://127.0.0.1:1", "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env { registry, commands }
-}
-
-impl Env {
-    async fn call(&self, name: &str, args: Value) -> Outcome {
-        self.registry.call(name, args.as_object().cloned()).await
-    }
-
-    fn types(&self) -> Vec<String> {
-        self.commands
-            .lock()
-            .unwrap()
-            .iter()
-            .map(|c| c["type"].as_str().unwrap().to_string())
-            .collect()
-    }
-
-    fn command(&self, ty: &str) -> Option<Value> {
-        self.commands
-            .lock()
-            .unwrap()
-            .iter()
-            .find(|c| c["type"] == ty)
-            .cloned()
-    }
+    env_routed(
+        register,
+        replies
+            .into_iter()
+            .map(|(ty, reply)| match reply {
+                Ok(v) => (ty, result(v)),
+                Err(message) => (ty, failure(None, message)),
+            })
+            .collect(),
+    )
+    .await
 }
 
 fn groupable() -> Value {

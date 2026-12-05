@@ -1,110 +1,7 @@
 mod common;
 
-use common::{Env, WsMock};
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Registry};
+use common::{env_routed, failure, result};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-use wiremock::MockServer;
-
-type WsReply = Result<Value, (Option<String>, String)>;
-type Replies = Arc<Mutex<HashMap<String, VecDeque<WsReply>>>>;
-
-fn result(v: Value) -> WsReply {
-    Ok(v)
-}
-
-fn failure(code: Option<&str>, message: &str) -> WsReply {
-    Err((code.map(str::to_string), message.to_string()))
-}
-
-async fn env_routed(register: fn(&mut Registry), script: Vec<(&str, WsReply)>) -> Env {
-    let replies: Replies = Arc::new(Mutex::new(HashMap::new()));
-    for (ty, reply) in script {
-        replies
-            .lock()
-            .unwrap()
-            .entry(ty.to_string())
-            .or_default()
-            .push_back(reply);
-    }
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let received = Arc::new(Mutex::new(Vec::new()));
-    let log = received.clone();
-    tokio::spawn(async move {
-        loop {
-            let Ok((socket, _)) = listener.accept().await else {
-                return;
-            };
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(t))) = ws.next().await else {
-                continue;
-            };
-            let Ok(cmd) = serde_json::from_str::<Value>(t.as_str()) else {
-                continue;
-            };
-            log.lock().unwrap().push(cmd.clone());
-            let ty = cmd["type"].as_str().unwrap_or("").to_string();
-            let reply = {
-                let mut map = replies.lock().unwrap();
-                match map.get_mut(&ty) {
-                    Some(q) if q.len() > 1 => q.pop_front(),
-                    Some(q) => q.front().cloned(),
-                    None => None,
-                }
-            };
-            let out = match reply {
-                Some(Ok(v)) => {
-                    json!({"id": cmd["id"], "type": "result", "success": true, "result": v})
-                }
-                Some(Err((code, message))) => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": code, "message": message}})
-                }
-                None => {
-                    json!({"id": cmd["id"], "type": "result", "success": false, "error": {"code": "unknown_command", "message": "Unknown command."}})
-                }
-            };
-            let _ = ws.send(Message::text(out.to_string())).await;
-        }
-    });
-    let server = MockServer::start().await;
-    let ctx = Ctx::new(
-        HassClient::new(&server.uri(), "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env {
-        server,
-        registry,
-        ws: Some(WsMock { url, received }),
-    }
-}
-
-fn sent(e: &Env) -> Vec<Value> {
-    e.ws_received()
-        .into_iter()
-        .map(|mut v| {
-            v.as_object_mut().unwrap().remove("id");
-            v
-        })
-        .collect()
-}
 
 use homeassistant_mcp::tools::backup::register;
 
@@ -201,7 +98,7 @@ async fn list_backups_sorts_newest_first_and_trims_each_backup() {
     )
     .await;
     let out = e.call("list_backups", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "backup/info"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "backup/info"})]);
     let p = parsed(&out.text);
     assert_eq!(p["count"], 2);
     assert_eq!(p["state"], "idle");
@@ -262,7 +159,7 @@ async fn get_backup_returns_the_backup_from_backup_details() {
     .await;
     let out = e.call("get_backup", json!({"backup_id": "b2"})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/details", "backup_id": "b2"})]
     );
     assert_eq!(parsed(&out.text), json!({"backup": newer()}));
@@ -307,7 +204,7 @@ async fn list_backup_agents_wraps_the_agents() {
     )
     .await;
     let out = e.call("list_backup_agents", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "backup/agents/info"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "backup/agents/info"})]);
     assert_eq!(parsed(&out.text), json!({"count": 1, "agents": agents}));
 }
 
@@ -335,7 +232,7 @@ async fn get_backup_config_never_returns_the_stored_password() {
     )
     .await;
     let out = e.call("get_backup_config", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "backup/config/info"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "backup/config/info"})]);
     assert!(!out.text.contains("hunter2"));
     let p = parsed(&out.text);
     assert_eq!(
@@ -382,7 +279,7 @@ async fn update_backup_config_sends_only_the_provided_blocks() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/config/update", "schedule": schedule, "retention": retention})]
     );
     assert_eq!(
@@ -406,7 +303,7 @@ async fn update_backup_config_forwards_create_backup_agents_and_the_configured_f
     let out = e.call("update_backup_config", body.clone()).await;
     let mut expected = body;
     expected["type"] = json!("backup/config/update");
-    assert_eq!(sent(&e), vec![expected]);
+    assert_eq!(e.sent(), vec![expected]);
     assert!(!out.text.contains("secret"));
     assert_eq!(
         parsed(&out.text)["updated"],
@@ -418,7 +315,7 @@ async fn update_backup_config_forwards_create_backup_agents_and_the_configured_f
 async fn update_backup_config_requires_at_least_one_setting() {
     let e = env_routed(register, vec![]).await;
     let out = e.call("update_backup_config", json!({})).await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("at least one"));
 }
@@ -434,7 +331,7 @@ async fn create_backup_sends_only_agent_ids_by_default_and_returns_the_job_id() 
         .call("create_backup", json!({"agent_ids": ["backup.local"]}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/generate", "agent_ids": ["backup.local"]})]
     );
     let p = parsed(&out.text);
@@ -461,7 +358,7 @@ async fn create_backup_forwards_every_option() {
     e.call("create_backup", args.clone()).await;
     let mut expected = args;
     expected["type"] = json!("backup/generate");
-    assert_eq!(sent(&e), vec![expected]);
+    assert_eq!(e.sent(), vec![expected]);
 }
 
 #[tokio::test]
@@ -477,7 +374,7 @@ async fn create_backup_rejects_include_all_addons_together_with_include_addons()
             }),
         )
         .await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("include_all_addons"));
 }
@@ -496,7 +393,7 @@ async fn create_backup_with_automatic_settings_sends_no_payload() {
         .call("create_backup_with_automatic_settings", json!({}))
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/generate_with_automatic_settings"})]
     );
     assert_eq!(parsed(&out.text)["backup_job_id"], "job3");
@@ -514,7 +411,7 @@ async fn delete_backup_reports_success_when_no_location_failed() {
     .await;
     let out = e.call("delete_backup", json!({"backup_id": "b1"})).await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/delete", "backup_id": "b1"})]
     );
     assert_eq!(
@@ -554,7 +451,7 @@ async fn restore_backup_sends_the_required_fields_and_warns_about_the_restart() 
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "backup/restore", "backup_id": "b1", "agent_id": "backup.local"})]
     );
     let p = parsed(&out.text);
@@ -579,7 +476,7 @@ async fn restore_backup_forwards_the_optional_restore_selection() {
     e.call("restore_backup", args.clone()).await;
     let mut expected = args;
     expected["type"] = json!("backup/restore");
-    assert_eq!(sent(&e), vec![expected]);
+    assert_eq!(e.sent(), vec![expected]);
 }
 
 #[tokio::test]
@@ -616,7 +513,7 @@ async fn check_backup_password_returns_can_decrypt_true_on_success() {
     let out = e.call("check_backup_password", check_args()).await;
     let mut expected = check_args();
     expected["type"] = json!("backup/can_decrypt_on_download");
-    assert_eq!(sent(&e), vec![expected]);
+    assert_eq!(e.sent(), vec![expected]);
     assert_eq!(
         parsed(&out.text),
         json!({"backup_id": "b1", "agent_id": "backup.local", "can_decrypt": true})
@@ -670,7 +567,7 @@ async fn get_supervisor_update_options_returns_the_options() {
     )
     .await;
     let out = e.call("get_supervisor_update_options", json!({})).await;
-    assert_eq!(sent(&e), vec![json!({"type": "hassio/update/config/info"})]);
+    assert_eq!(e.sent(), vec![json!({"type": "hassio/update/config/info"})]);
     assert_eq!(parsed(&out.text), options);
 }
 
@@ -688,7 +585,7 @@ async fn set_supervisor_update_options_sends_only_the_given_fields() {
         )
         .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({
             "type": "hassio/update/config/update",
             "core_backup_before_update": true,
@@ -714,7 +611,7 @@ async fn set_supervisor_update_options_keeps_an_explicit_false() {
     )
     .await;
     assert_eq!(
-        sent(&e),
+        e.sent(),
         vec![json!({"type": "hassio/update/config/update", "add_on_backup_before_update": false})]
     );
 }
@@ -723,7 +620,7 @@ async fn set_supervisor_update_options_keeps_an_explicit_false() {
 async fn set_supervisor_update_options_requires_at_least_one_option() {
     let e = env_routed(register, vec![]).await;
     let out = e.call("set_supervisor_update_options", json!({})).await;
-    assert!(sent(&e).is_empty());
+    assert!(e.sent().is_empty());
     assert!(out.is_error);
     assert!(out.text.contains("at least one"));
 }

@@ -1,88 +1,16 @@
-use futures_util::{SinkExt, StreamExt};
-use homeassistant_mcp::hass::rest::HassClient;
-use homeassistant_mcp::hass::ws::HassWsClient;
-use homeassistant_mcp::registry::{Ctx, Outcome, Registry};
+mod common;
+
+use common::{env_routed, result, Env};
+use homeassistant_mcp::registry::Outcome;
 use homeassistant_mcp::tools::auth::register;
 use serde_json::{json, Value};
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-
-struct Env {
-    registry: Registry,
-    commands: Arc<Mutex<Vec<Value>>>,
-}
 
 async fn env(results: Vec<(&str, Value)>) -> Env {
-    let results: HashMap<String, Value> = results
-        .into_iter()
-        .map(|(k, v)| (k.to_string(), v))
-        .collect();
-    let commands = Arc::new(Mutex::new(Vec::new()));
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("ws://{}/api/websocket", listener.local_addr().unwrap());
-    let log = commands.clone();
-    tokio::spawn(async move {
-        loop {
-            let Ok((socket, _)) = listener.accept().await else {
-                return;
-            };
-            let Ok(mut ws) = tokio_tungstenite::accept_async(socket).await else {
-                continue;
-            };
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_required"}).to_string()))
-                .await;
-            let _ = ws.next().await;
-            let _ = ws
-                .send(Message::text(json!({"type": "auth_ok"}).to_string()))
-                .await;
-            let Some(Ok(Message::Text(t))) = ws.next().await else {
-                continue;
-            };
-            let command: Value = serde_json::from_str(t.as_str()).unwrap();
-            log.lock().unwrap().push(command.clone());
-            let ty = command["type"].as_str().unwrap_or("").to_string();
-            let reply = match results.get(&ty) {
-                Some(result) => {
-                    json!({"id": command["id"], "type": "result", "success": true, "result": result})
-                }
-                None => {
-                    json!({"id": command["id"], "type": "result", "success": false, "error": {"message": format!("unexpected command {ty}")}})
-                }
-            };
-            let _ = ws.send(Message::text(reply.to_string())).await;
-        }
-    });
-    let ctx = Ctx::new(
-        HassClient::new("http://127.0.0.1:1", "test-token"),
-        HassWsClient::new(&url, "test-token"),
-    );
-    let mut registry = Registry::new(ctx);
-    register(&mut registry);
-    Env { registry, commands }
-}
-
-impl Env {
-    async fn call(&self, name: &str, args: Value) -> Outcome {
-        self.registry.call(name, args.as_object().cloned()).await
-    }
-
-    fn types(&self) -> Vec<String> {
-        self.commands
-            .lock()
-            .unwrap()
-            .iter()
-            .map(|c| c["type"].as_str().unwrap().to_string())
-            .collect()
-    }
-
-    fn last(&self) -> Value {
-        let mut c = self.commands.lock().unwrap().last().unwrap().clone();
-        c.as_object_mut().unwrap().remove("id");
-        c
-    }
+    env_routed(
+        register,
+        results.into_iter().map(|(ty, v)| (ty, result(v))).collect(),
+    )
+    .await
 }
 
 fn payload(out: &Outcome) -> Value {
@@ -465,6 +393,6 @@ async fn propagates_websocket_errors_as_error_results() {
     ] {
         let out = e.call(name, args).await;
         assert!(out.is_error);
-        assert!(out.text.contains("unexpected command"));
+        assert!(out.text.contains("Unknown command"));
     }
 }

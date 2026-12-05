@@ -86,7 +86,7 @@ pub fn register(r: &mut Registry) {
         .command("recorder/statistic_during_period", Value::Object(payload))
         .await?;
     let statistic_id = args.req("statistic_id");
-    if is_falsy(&result) || keys_len(&result) == 0 {
+    if !truthy(Some(&result)) || keys_len(&result) == 0 {
         return Ok(json!({"statistic_id": statistic_id, "found": false}));
     }
     let mut out = Map::new();
@@ -256,12 +256,6 @@ pub fn register(r: &mut Registry) {
     );
 }
 
-fn defined(args: &Args, keys: &[&str]) -> Map<String, Value> {
-    keys.iter()
-        .filter_map(|key| args.get(key).map(|v| ((*key).to_string(), v.clone())))
-        .collect()
-}
-
 fn rows<'a>(result: &'a Value, method: &str) -> Result<&'a [Value]> {
     match result {
         Value::Null => Ok(&[]),
@@ -341,16 +335,6 @@ fn keys_len(value: &Value) -> usize {
         Value::Array(items) => items.len(),
         Value::String(s) => s.encode_utf16().count(),
         _ => 0,
-    }
-}
-
-fn is_falsy(value: &Value) -> bool {
-    match value {
-        Value::Null => true,
-        Value::Bool(b) => !b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f == 0.0),
-        Value::String(s) => s.is_empty(),
-        _ => false,
     }
 }
 

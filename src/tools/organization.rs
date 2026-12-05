@@ -301,12 +301,6 @@ pub fn register(r: &mut Registry) {
     );
 }
 
-fn defined(args: &Args, keys: &[&str]) -> Map<String, Value> {
-    keys.iter()
-        .filter_map(|key| args.get(key).map(|v| ((*key).to_string(), v.clone())))
-        .collect()
-}
-
 fn build_update(args: &Args, ids: &[&str], fields: &[&str]) -> Result<Value> {
     let changes = defined(args, fields);
     if changes.is_empty() {
