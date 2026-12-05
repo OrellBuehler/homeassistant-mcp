@@ -31,38 +31,6 @@ fn retention() -> S {
     .describe("null (or omitted) means no limit for that field")
 }
 
-fn prop<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
-    v.as_object().and_then(|m| m.get(key))
-}
-
-fn present(v: Option<&Value>) -> Option<&Value> {
-    v.filter(|v| !v.is_null())
-}
-
-fn or_null(v: Option<&Value>) -> Value {
-    present(v).cloned().unwrap_or(Value::Null)
-}
-
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    }
-}
-
-fn read<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>> {
-    if v.is_null() {
-        return Err(Error::named(
-            "TypeError",
-            format!("Cannot read properties of null (reading '{key}')"),
-        ));
-    }
-    Ok(prop(v, key))
-}
-
 fn length(v: Option<&Value>) -> Option<Value> {
     match v {
         Some(Value::Array(a)) => Some(json!(a.len())),

@@ -273,17 +273,6 @@ fn rows<'a>(result: &'a Value, method: &str) -> Result<&'a [Value]> {
     }
 }
 
-fn read<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>> {
-    match value {
-        Value::Null => Err(Error::named(
-            "TypeError",
-            format!("Cannot read properties of null (reading '{key}')"),
-        )),
-        Value::Object(map) => Ok(map.get(key)),
-        _ => Ok(None),
-    }
-}
-
 fn matches_search(m: &Value, needle: &str) -> Result<bool> {
     let statistic_id = match read(m, "statistic_id")? {
         Some(Value::String(s)) => s,

@@ -77,10 +77,6 @@ fn persistence_schema() -> S {
     )
 }
 
-fn type_error(message: impl Into<String>) -> Error {
-    Error::named("TypeError", message)
-}
-
 fn not_a_function(path: &str) -> Error {
     type_error(format!("{path} is not a function"))
 }
@@ -89,32 +85,10 @@ fn not_iterable(expr: &str) -> Error {
     type_error(format!("{expr} is not iterable"))
 }
 
-fn null_read(key: &str) -> Error {
-    type_error(format!("Cannot read properties of null (reading '{key}')"))
-}
-
-fn read<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>> {
-    match value {
-        Value::Null => Err(null_read(key)),
-        Value::Object(map) => Ok(map.get(key)),
-        _ => Ok(None),
-    }
-}
-
 fn chain<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     match value {
         Value::Object(map) => map.get(key),
         _ => None,
-    }
-}
-
-fn truthy(value: Option<&Value>) -> bool {
-    match value {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().map(|f| f != 0.0 && !f.is_nan()).unwrap_or(false),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
     }
 }
 

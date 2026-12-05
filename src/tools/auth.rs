@@ -59,26 +59,6 @@ fn counted(key: &str, list: Value) -> Value {
     Value::Object(out)
 }
 
-fn read_prop<'a>(item: &'a Value, prop: &str) -> Result<Option<&'a Value>> {
-    if item.is_null() {
-        return Err(Error::named(
-            "TypeError",
-            format!("Cannot read properties of null (reading '{prop}')"),
-        ));
-    }
-    Ok(item.get(prop))
-}
-
-fn truthy(value: Option<&Value>) -> bool {
-    match value {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    }
-}
-
 async fn tokens(ctx: &Ctx, method: &str) -> Result<Vec<Value>> {
     match ctx.ws.command("auth/refresh_tokens", Value::Null).await? {
         Value::Null => Ok(Vec::new()),
@@ -235,7 +215,7 @@ pub fn register(r: &mut Registry) {
             let id = args.req("refresh_token_id");
             let mut current = false;
             for t in tokens(&ctx, "find").await? {
-                if read_prop(&t, "id")?.and_then(Value::as_str) == Some(id) {
+                if read(&t, "id")?.and_then(Value::as_str) == Some(id) {
                     current = truthy(t.get("is_current"));
                     break;
                 }
@@ -267,7 +247,7 @@ pub fn register(r: &mut Registry) {
             let token_type = args.str("token_type");
             let mut deleted_count = 0;
             for t in tokens(&ctx, "filter").await? {
-                if truthy(read_prop(&t, "is_current")?) {
+                if truthy(read(&t, "is_current")?) {
                     continue;
                 }
                 if token_type.is_none() || t.get("type").and_then(Value::as_str) == token_type {

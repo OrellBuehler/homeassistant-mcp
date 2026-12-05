@@ -4,24 +4,6 @@ const ENERGY_UNITS: [&str; 14] = [
     "Wh", "kWh", "MWh", "GWh", "TWh", "mWh", "J", "kJ", "MJ", "GJ", "cal", "kcal", "Mcal", "Gcal",
 ];
 
-fn prop<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
-    v.as_object().and_then(|m| m.get(key))
-}
-
-fn present(v: Option<&Value>) -> Option<&Value> {
-    v.filter(|v| !v.is_null())
-}
-
-fn read<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>> {
-    if v.is_null() {
-        return Err(Error::named(
-            "TypeError",
-            format!("Cannot read properties of null (reading '{key}')"),
-        ));
-    }
-    Ok(prop(v, key))
-}
-
 fn spread(v: &Value) -> Map<String, Value> {
     match v {
         Value::Object(m) => m.clone(),

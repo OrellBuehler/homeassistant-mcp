@@ -2,55 +2,6 @@ use crate::prelude::*;
 
 const NO_UPDATE_FIELDS: &str = "Provide at least one of 'title', 'pref_disable_new_entities' or 'pref_disable_polling' to update the config entry";
 
-pub(crate) fn type_error(message: impl Into<String>) -> Error {
-    Error::named("TypeError", message)
-}
-
-pub(crate) fn read<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>> {
-    read_in(Some(value), key)
-}
-
-pub(crate) fn read_in<'a>(value: Option<&'a Value>, key: &str) -> Result<Option<&'a Value>> {
-    match value {
-        None => Err(type_error(format!(
-            "Cannot read properties of undefined (reading '{key}')"
-        ))),
-        Some(Value::Null) => Err(type_error(format!(
-            "Cannot read properties of null (reading '{key}')"
-        ))),
-        Some(Value::Object(map)) => Ok(map.get(key)),
-        Some(_) => Ok(None),
-    }
-}
-
-pub(crate) fn peek<'a>(value: Option<&'a Value>, key: &str) -> Option<&'a Value> {
-    match value {
-        Some(Value::Object(map)) => map.get(key),
-        _ => None,
-    }
-}
-
-pub(crate) fn or_null(value: Option<&Value>) -> Value {
-    or_else(value, Value::Null)
-}
-
-pub(crate) fn or_else(value: Option<&Value>, default: Value) -> Value {
-    match value {
-        None | Some(Value::Null) => default,
-        Some(v) => v.clone(),
-    }
-}
-
-pub(crate) fn truthy(value: Option<&Value>) -> bool {
-    match value {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    }
-}
-
 pub(crate) fn object_of(fields: Vec<(&str, Option<Value>)>) -> Value {
     let mut map = Map::new();
     for (key, value) in fields {
@@ -59,16 +10,6 @@ pub(crate) fn object_of(fields: Vec<(&str, Option<Value>)>) -> Value {
         }
     }
     Value::Object(map)
-}
-
-pub(crate) fn array_of<'a>(value: &'a Value, var: &str, method: &str) -> Result<&'a Vec<Value>> {
-    match value {
-        Value::Array(items) => Ok(items),
-        Value::Null => Err(type_error(format!(
-            "Cannot read properties of null (reading '{method}')"
-        ))),
-        _ => Err(type_error(format!("{var}.{method} is not a function"))),
-    }
 }
 
 fn spread(value: &Value, var: &str) -> Result<Vec<Value>> {
