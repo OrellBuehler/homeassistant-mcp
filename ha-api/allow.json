@@ -50,12 +50,19 @@
       "tag/list",
       "tag/create",
       "tag/update",
-      "tag/delete"
+      "tag/delete",
+      "get_triggers_for_target",
+      "get_conditions_for_target",
+      "get_services_for_target",
+      "device_automation/trigger/list",
+      "device_automation/trigger/capabilities",
+      "device_automation/condition/list",
+      "device_automation/condition/capabilities",
+      "device_automation/action/list",
+      "device_automation/action/capabilities"
     ],
     "rest": [
-      "/api/calendars/{}",
       "/api/config/config_entries/entry/{}/reload",
-      "/api/config/config_entries/flow_handlers",
       "/api/config/config_entries/flow/{}",
       "/api/config/config_entries/options/flow/{}",
       "/api/config/config_entries/subentries/flow/{}",

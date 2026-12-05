@@ -814,6 +814,7 @@
           </svg>
           homeassistant-mcp
         </a>
+        <a class="link hide-s" href="#downloads">Downloads</a>
         <a class="link hide-s" href="#compare">Comparison</a>
         <a class="link hide-s" href="#tools">Tools</a>
         <a class="link hide-s" href="#flags">Feature flags</a>
@@ -825,7 +826,7 @@
     <header class="hero" id="top">
       <div class="wrap">
         <div>
-          <p class="eyebrow">MCP server · stdio · npx</p>
+          <p class="eyebrow">MCP server · stdio · native binary</p>
           <h1>Let your agent <em>build</em> your smart home, not just flip its switches.</h1>
           <p class="lede">
             An MCP server that gives AI agents the Home Assistant admin surface: write and debug
@@ -871,9 +872,9 @@
           <p class="kicker">Install</p>
           <h2>Two environment variables and you are connected.</h2>
           <p class="sub">
-            It runs locally over stdio through <code>npx</code>. You need Node.js 20+ and a Home
-            Assistant long-lived access token (Profile → Security). No HTTPS endpoint, no port
-            forwarding, no add-on.
+            It runs locally over stdio through <code>npx</code> (Node.js 18+) or as a
+            <a href="#downloads">downloaded binary</a>. You need a Home Assistant long-lived access
+            token (Profile → Security). No HTTPS endpoint, no port forwarding, no add-on.
           </p>
           <div class="install">
             <div class="code">
@@ -905,6 +906,91 @@
 }</pre>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="downloads">
+        <div class="wrap">
+          <p class="kicker">Downloads</p>
+          <h2>Prefer no Node? Download the binary.</h2>
+          <p class="sub">
+            Download the file for your system, check it against
+            <a
+              href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/SHA256SUMS"
+              ><code>SHA256SUMS</code></a
+            >, make it executable (<code>chmod +x</code>) and register its path as the
+            <code>command</code> of your MCP client instead of <code>npx</code>.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">System</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Linux x64</td>
+                  <td>
+                    <a
+                      href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/homeassistant-mcp-linux-x64"
+                      ><code>homeassistant-mcp-linux-x64</code></a
+                    >
+                  </td>
+                  <td>static, runs on any distribution</td>
+                </tr>
+                <tr>
+                  <td>Linux arm64</td>
+                  <td>
+                    <a
+                      href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/homeassistant-mcp-linux-arm64"
+                      ><code>homeassistant-mcp-linux-arm64</code></a
+                    >
+                  </td>
+                  <td>static, runs on any distribution</td>
+                </tr>
+                <tr>
+                  <td>macOS, Intel</td>
+                  <td>
+                    <a
+                      href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/homeassistant-mcp-darwin-x64"
+                      ><code>homeassistant-mcp-darwin-x64</code></a
+                    >
+                  </td>
+                  <td>&nbsp;</td>
+                </tr>
+                <tr>
+                  <td>macOS, Apple silicon</td>
+                  <td>
+                    <a
+                      href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/homeassistant-mcp-darwin-arm64"
+                      ><code>homeassistant-mcp-darwin-arm64</code></a
+                    >
+                  </td>
+                  <td>&nbsp;</td>
+                </tr>
+                <tr>
+                  <td>Windows x64</td>
+                  <td>
+                    <a
+                      href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/homeassistant-mcp-win32-x64.exe"
+                      ><code>homeassistant-mcp-win32-x64.exe</code></a
+                    >
+                  </td>
+                  <td>&nbsp;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sub" style="margin-top: 18px">
+            All files are attached to the
+            <a href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest"
+              >latest release</a
+            >. You can also build from source with
+            <code>cargo install --git https://github.com/OrellBuehler/homeassistant-mcp</code>.
+          </p>
         </div>
       </section>
 
@@ -1046,7 +1132,11 @@
                   <td>
                     HTTP at <code>/api/mcp</code>, OAuth<small>Claude Code needs HTTPS</small>
                   </td>
-                  <td>Local stdio via <code>npx</code><small>long-lived access token</small></td>
+                  <td>
+                    Local stdio, native binary<small
+                      >via <code>npx</code> or a download, long-lived access token</small
+                    >
+                  </td>
                 </tr>
               </tbody>
             </table>
