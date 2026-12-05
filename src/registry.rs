@@ -103,6 +103,7 @@ pub struct Entry {
 pub struct Outcome {
     pub text: String,
     pub is_error: bool,
+    pub protocol: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -185,6 +186,7 @@ impl Registry {
             return Outcome {
                 text: format!("MCP error -32602: Tool {name} not found"),
                 is_error: true,
+                protocol: false,
             };
         };
         let args = if entry.schema.is_empty_shape() {
@@ -200,6 +202,7 @@ impl Registry {
                             "MCP error -32602: Input validation error: Invalid arguments for tool {name}: {msg}"
                         ),
                         is_error: true,
+                        protocol: false,
                     }
                 }
             }
@@ -208,14 +211,22 @@ impl Registry {
             Ok(Value::String(s)) => Outcome {
                 text: s,
                 is_error: false,
+                protocol: false,
             },
             Ok(v) => Outcome {
                 text: js::stringify(&v),
                 is_error: false,
+                protocol: false,
+            },
+            Err(e) if e.name == "InvalidToolResult" => Outcome {
+                text: e.message,
+                is_error: true,
+                protocol: true,
             },
             Err(e) => Outcome {
                 text: e.to_string(),
                 is_error: true,
+                protocol: false,
             },
         }
     }

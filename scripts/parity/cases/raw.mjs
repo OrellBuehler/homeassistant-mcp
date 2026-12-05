@@ -37,6 +37,7 @@ export default [
     [wsResult("x/y", null)],
     "empty payload and null result",
   ),
+  c("ws_command", { type: "x/y" }, [wsResult("x/y", undefined)], "result omitted"),
   c("ws_command", { type: "x/y" }, [wsResult("x/y", "text result")], "string result"),
   c("ws_command", { type: "x/y" }, [wsResult("x/y", 0)], "number result"),
   c("ws_command", { type: "x/y" }, [wsResult("x/y", false)], "false result"),
@@ -139,10 +140,6 @@ export default [
     { type: "x/y" },
     [wsSend("x/y", { id: "$id", type: "result", success: true })],
     "result missing",
-    {
-      known:
-        "original returns a protocol error (undefined text) when HA omits result; Rust returns null",
-    },
   ),
   c(
     "ws_command",

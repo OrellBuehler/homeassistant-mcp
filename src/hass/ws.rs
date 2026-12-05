@@ -36,6 +36,10 @@ impl HassWsClient {
     }
 
     pub async fn command(&self, ty: &str, payload: Value) -> Result<Value> {
+        Ok(self.command_opt(ty, payload).await?.unwrap_or(Value::Null))
+    }
+
+    pub async fn command_opt(&self, ty: &str, payload: Value) -> Result<Option<Value>> {
         let mut message = Map::new();
         message.insert("id".into(), json!(COMMAND_ID));
         message.insert("type".into(), json!(ty));
@@ -53,7 +57,7 @@ impl HassWsClient {
         }
     }
 
-    async fn run(&self, command: Value) -> Result<Value> {
+    async fn run(&self, command: Value) -> Result<Option<Value>> {
         if url::Url::parse(&self.ws_url).is_err() {
             return Err(Error::named(
                 "SyntaxError",
@@ -130,7 +134,7 @@ impl HassWsClient {
                 }
                 Some("result") if msg.get("id").and_then(Value::as_i64) == Some(COMMAND_ID) => {
                     if truthy(msg.get("success")) {
-                        break Ok(msg.get("result").cloned().unwrap_or(Value::Null));
+                        break Ok(msg.get("result").cloned());
                     }
                     let error = msg.get("error");
                     let text = match error.and_then(|e| e.get("message")) {

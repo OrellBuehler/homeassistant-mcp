@@ -66,6 +66,9 @@ impl ServerHandler for HassServer {
         _context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
         let outcome = self.registry.call(&request.name, request.arguments).await;
+        if outcome.protocol {
+            return Err(ErrorData::invalid_params(outcome.text, None));
+        }
         let mut result = CallToolResult::default();
         result.content = vec![ContentBlock::text(outcome.text)];
         if outcome.is_error {

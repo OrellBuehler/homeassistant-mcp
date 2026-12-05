@@ -55,6 +55,32 @@ async fn ws_command_surfaces_command_errors() {
 }
 
 #[tokio::test]
+async fn ws_command_without_a_result_is_a_protocol_error() {
+    let e = env_ws(
+        register,
+        handshake(json!({"id": 1, "type": "result", "success": true})),
+    )
+    .await;
+    let out = e.call("ws_command", json!({"type": "x/y"})).await;
+    assert!(out.protocol);
+    assert!(out
+        .text
+        .starts_with("MCP error -32602: Invalid tools/call result: [\n  {"));
+}
+
+#[tokio::test]
+async fn ws_command_with_a_null_result_is_null() {
+    let e = env_ws(
+        register,
+        handshake(json!({"id": 1, "type": "result", "success": true, "result": null})),
+    )
+    .await;
+    let out = e.call("ws_command", json!({"type": "x/y"})).await;
+    assert!(!out.protocol);
+    assert_eq!(out.text, "null");
+}
+
+#[tokio::test]
 async fn rest_request_defaults_to_get_without_a_body() {
     let e = env(register).await;
     e.script(vec![ok(json!([{"entity_id": "calendar.home"}]))])
