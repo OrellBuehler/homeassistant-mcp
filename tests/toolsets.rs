@@ -161,3 +161,28 @@ fn drops_individually_disabled_tools() {
     assert!(!names.contains(&"list_zha_groups"));
     assert!(names.contains(&"list_entities"));
 }
+
+#[test]
+fn tool_table_lists_every_tool_with_write_flag_and_params() {
+    let ctx = Ctx::new(
+        HassClient::new("http://localhost:8123", "tok"),
+        HassWsClient::new("ws://localhost:8123/api/websocket", "tok"),
+    );
+    let table = homeassistant_mcp::toolsets::tool_table(ctx);
+    let toolsets = table.as_array().unwrap();
+    assert_eq!(toolsets.len(), TOOLSETS.len());
+    let tools: Vec<&serde_json::Value> = toolsets
+        .iter()
+        .flat_map(|t| t["tools"].as_array().unwrap())
+        .collect();
+    assert_eq!(tools.len(), registered(&[("HASS_TOOLSETS", "all")]).len());
+    let upsert = tools
+        .iter()
+        .find(|t| t["name"] == "upsert_automation")
+        .unwrap();
+    assert_eq!(upsert["write"], true);
+    assert!(!upsert["params"].as_array().unwrap().is_empty());
+    let list = tools.iter().find(|t| t["name"] == "list_entities").unwrap();
+    assert_eq!(list["write"], false);
+    assert_eq!(list["params"], serde_json::json!(["domain", "search"]));
+}

@@ -1,5 +1,6 @@
-use crate::registry::{Gate, Registry};
+use crate::registry::{Ctx, Gate, Registry};
 use crate::tools;
+use serde_json::{json, Value};
 use std::collections::HashSet;
 
 pub struct Toolset {
@@ -401,4 +402,38 @@ pub fn gate_of(options: &ToolOptions) -> Gate {
         read_only: options.read_only,
         disabled: options.disabled_tools.clone(),
     }
+}
+
+pub fn tool_table(ctx: Ctx) -> Value {
+    let toolsets: Vec<Value> = TOOLSETS
+        .iter()
+        .map(|toolset| {
+            let mut registry = Registry::new(ctx.clone());
+            registry.set_write(toolset.write);
+            (toolset.register)(&mut registry);
+            let tools: Vec<Value> = registry
+                .entries()
+                .iter()
+                .map(|e| {
+                    let params: Vec<String> = match e.schema.input_schema().get("properties") {
+                        Some(Value::Object(m)) => m.keys().cloned().collect(),
+                        _ => Vec::new(),
+                    };
+                    json!({
+                        "name": e.name,
+                        "write": toolset.write.contains(&e.name),
+                        "description": e.description,
+                        "params": params,
+                    })
+                })
+                .collect();
+            json!({
+                "name": toolset.name,
+                "summary": toolset.summary,
+                "default": toolset.enabled_by_default,
+                "tools": tools,
+            })
+        })
+        .collect();
+    Value::Array(toolsets)
 }

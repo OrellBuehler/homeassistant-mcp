@@ -1,32 +1,21 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { TOOLSETS } = await import(join(ROOT, "dist", "toolsets.js"));
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const snapshot = JSON.parse(readFileSync(join(ROOT, "ha-api", "snapshot.json"), "utf8"));
 
-const toolsets = TOOLSETS.map((toolset) => {
-  const tools = [];
-  const server = {
-    tool: (name, description, schema) =>
-      tools.push({
-        name,
-        write: toolset.write.includes(name),
-        description,
-        params: Object.keys(schema ?? {}),
-      }),
-  };
-  toolset.register(server, {}, {});
-  return {
-    name: toolset.name,
-    summary: toolset.summary,
-    default: toolset.enabledByDefault,
-    tools,
-  };
-});
+const binary = process.env.TOOL_DOCS_BIN;
+const table = binary
+  ? execFileSync(binary, ["--tool-table"], { maxBuffer: 1 << 26 })
+  : execFileSync("cargo", ["run", "--quiet", "--locked", "--", "--tool-table"], {
+      cwd: ROOT,
+      maxBuffer: 1 << 26,
+    });
+const toolsets = JSON.parse(table.toString("utf8"));
 
 const count = (list) => list.reduce((n, t) => n + t.tools.length, 0);
 const data = {

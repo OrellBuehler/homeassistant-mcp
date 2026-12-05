@@ -8,6 +8,14 @@ use rmcp::ServiceExt;
 
 #[tokio::main]
 async fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--tool-table") {
+        let ctx = Ctx::new(
+            HassClient::new("http://localhost", "unused"),
+            HassWsClient::new("ws://localhost", "unused"),
+        );
+        println!("{}", homeassistant_mcp::toolsets::tool_table(ctx));
+        return;
+    }
     let config = match Config::from_env() {
         Ok(c) => c,
         Err(message) => {
