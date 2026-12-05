@@ -121,7 +121,15 @@ export async function startMock(wsModuleFrom) {
     });
   });
 
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  for (let attempt = 0; ; attempt++) {
+    const port = 20000 + Math.floor(Math.random() * 30000);
+    const listening = await new Promise((resolve) => {
+      server.once("error", () => resolve(false));
+      server.listen(port, "127.0.0.1", () => resolve(true));
+    });
+    if (listening) break;
+    if (attempt >= 20) throw new Error("no free port for the mock server");
+  }
   const origin = `http://127.0.0.1:${server.address().port}`;
 
   return {
