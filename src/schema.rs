@@ -118,8 +118,31 @@ enum Seg {
     Index(usize),
 }
 
-type Issues = Vec<(Vec<Seg>, String)>;
-type Parsed = (Status, Option<Value>);
+type Issue = (Vec<Seg>, String);
+type Handle = Option<usize>;
+type Parsed = (Status, Option<Value>, Handle);
+
+#[derive(Default)]
+struct Issues {
+    now: Vec<Issue>,
+    later: Vec<(usize, Issues)>,
+}
+
+impl Issues {
+    fn is_empty(&self) -> bool {
+        self.now.is_empty() && self.later.is_empty()
+    }
+
+    fn flatten(self, ranks: &[usize]) -> Vec<Issue> {
+        let mut out = self.now;
+        let mut later = self.later;
+        later.sort_by_key(|(node, _)| ranks[*node]);
+        for (_, block) in later {
+            out.extend(block.flatten(ranks));
+        }
+        out
+    }
+}
 
 fn num_json(n: f64) -> Value {
     if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 {
@@ -175,7 +198,7 @@ fn dot_path(path: &[Seg]) -> String {
 }
 
 fn push(path: &[Seg], issues: &mut Issues, message: String) {
-    issues.push((path.to_vec(), message));
+    issues.now.push((path.to_vec(), message));
 }
 
 impl S {
@@ -411,12 +434,15 @@ impl S {
     }
 
     pub fn parse(&self, value: Option<&Value>) -> Result<Value, String> {
-        let mut issues = Issues::new();
-        let (status, out) = self.check(value, &mut Vec::new(), &mut issues);
+        let mut issues = Issues::default();
+        let mut sim = Sim::default();
+        let (status, out, _) = self.check(value, &mut Vec::new(), &mut issues, &mut sim);
+        sim.run();
         if status == Status::Valid && issues.is_empty() {
             Ok(out.unwrap_or(Value::Null))
         } else {
             Err(issues
+                .flatten(&sim.ranks)
                 .iter()
                 .map(|(path, message)| {
                     if path.is_empty() {
@@ -430,19 +456,25 @@ impl S {
         }
     }
 
-    fn check(&self, value: Option<&Value>, path: &mut Vec<Seg>, issues: &mut Issues) -> Parsed {
+    fn check(
+        &self,
+        value: Option<&Value>,
+        path: &mut Vec<Seg>,
+        issues: &mut Issues,
+        sim: &mut Sim,
+    ) -> Parsed {
         match &self.kind {
-            Kind::Unknown => (Status::Valid, value.cloned()),
+            Kind::Unknown => (Status::Valid, value.cloned(), None),
             Kind::Optional(inner) => match value {
-                None => (Status::Valid, None),
-                Some(_) => inner.check(value, path, issues),
+                None => (Status::Valid, None, None),
+                Some(_) => inner.check(value, path, issues, sim),
             },
             Kind::Nullable(inner) => match value {
-                Some(Value::Null) => (Status::Valid, value.cloned()),
-                _ => inner.check(value, path, issues),
+                Some(Value::Null) => (Status::Valid, value.cloned(), None),
+                _ => inner.check(value, path, issues, sim),
             },
             Kind::Bool => match value {
-                Some(Value::Bool(_)) => (Status::Valid, value.cloned()),
+                Some(Value::Bool(_)) => (Status::Valid, value.cloned(), None),
                 _ => abort(path, issues, invalid_type("boolean", value)),
             },
             Kind::Str(checks) => {
@@ -472,7 +504,7 @@ impl S {
                         status = Status::Dirty;
                     }
                 }
-                (status, value.cloned())
+                (status, value.cloned(), None)
             }
             Kind::Num(checks) => {
                 let Some(Value::Number(n)) = value else {
@@ -500,10 +532,12 @@ impl S {
                         status = Status::Dirty;
                     }
                 }
-                (status, value.cloned())
+                (status, value.cloned(), None)
             }
             Kind::Enum(values) => match value {
-                Some(Value::String(s)) if values.contains(s) => (Status::Valid, value.cloned()),
+                Some(Value::String(s)) if values.contains(s) => {
+                    (Status::Valid, value.cloned(), None)
+                }
                 Some(Value::String(s)) => abort(
                     path,
                     issues,
@@ -516,7 +550,7 @@ impl S {
             },
             Kind::Literal(expected) => {
                 if value == Some(expected) {
-                    (Status::Valid, value.cloned())
+                    (Status::Valid, value.cloned(), None)
                 } else {
                     abort(
                         path,
@@ -579,17 +613,20 @@ impl S {
                     }
                 }
                 let mut out = Vec::with_capacity(items.len());
+                let mut handles = Vec::with_capacity(items.len());
                 for (i, entry) in items.iter().enumerate() {
                     path.push(Seg::Index(i));
-                    let (s, v) = item.check(Some(entry), path, issues);
+                    let (s, v, h) = item.check(Some(entry), path, issues, sim);
                     path.pop();
                     status = merge(status, s);
                     out.push(v.unwrap_or(Value::Null));
+                    handles.push(h);
                 }
+                let handle = Some(sim.array(handles));
                 if status == Status::Aborted {
-                    (Status::Aborted, None)
+                    (Status::Aborted, None, handle)
                 } else {
-                    (status, Some(Value::Array(out)))
+                    (status, Some(Value::Array(out)), handle)
                 }
             }
             Kind::Object(fields) => {
@@ -598,19 +635,22 @@ impl S {
                 };
                 let mut status = Status::Valid;
                 let mut out = Map::new();
+                let mut handles = Vec::with_capacity(fields.len());
                 for (name, field) in fields {
                     path.push(Seg::Key(name.clone()));
-                    let (s, v) = field.check(map.get(name), path, issues);
+                    let (s, v, h) = field.check(map.get(name), path, issues, sim);
                     path.pop();
                     status = merge(status, s);
                     if let Some(v) = v {
                         out.insert(name.clone(), v);
                     }
+                    handles.push(h);
                 }
+                let handle = Some(sim.object(handles));
                 if status == Status::Aborted {
-                    (Status::Aborted, None)
+                    (Status::Aborted, None, handle)
                 } else {
-                    (status, Some(Value::Object(out)))
+                    (status, Some(Value::Object(out)), handle)
                 }
             }
             Kind::Record(inner) => {
@@ -619,38 +659,223 @@ impl S {
                 };
                 let mut status = Status::Valid;
                 let mut out = Map::new();
+                let mut handles = Vec::with_capacity(map.len());
                 for (key, entry) in map {
                     path.push(Seg::Key(key.clone()));
-                    let (s, v) = inner.check(Some(entry), path, issues);
+                    let (s, v, h) = inner.check(Some(entry), path, issues, sim);
                     path.pop();
                     status = merge(status, s);
                     if let Some(v) = v {
                         out.insert(key.clone(), v);
                     }
+                    handles.push(h);
                 }
+                let handle = Some(sim.record(handles));
                 if status == Status::Aborted {
-                    (Status::Aborted, None)
+                    (Status::Aborted, None, handle)
                 } else {
-                    (status, Some(Value::Object(out)))
+                    (status, Some(Value::Object(out)), handle)
                 }
             }
             Kind::Union(options) => {
-                let mut results = Vec::new();
+                let union = sim.union(options.len());
+                let mut results = Vec::with_capacity(options.len());
                 for option in options {
-                    let mut local = Issues::new();
-                    let (status, out) = option.check(value, path, &mut local);
-                    if status == Status::Valid {
-                        return (status, out);
-                    }
+                    let mut local = Issues::default();
+                    let (status, out, handle) = option.check(value, path, &mut local, sim);
+                    sim.union_option(union, handle);
                     results.push((status, out, local));
                 }
-                for (status, out, local) in results {
-                    if status == Status::Dirty {
-                        issues.extend(local);
-                        return (Status::Dirty, out);
+                sim.union_done(union);
+                let handle = Some(union);
+                if let Some(i) = results.iter().position(|r| r.0 == Status::Valid) {
+                    let (status, out, _) = results.swap_remove(i);
+                    return (status, out, handle);
+                }
+                if let Some(i) = results.iter().position(|r| r.0 == Status::Dirty) {
+                    let (status, out, local) = results.swap_remove(i);
+                    issues.later.push((union, local));
+                    return (status, out, handle);
+                }
+                let mut block = Issues::default();
+                push(path, &mut block, "Invalid input".into());
+                issues.later.push((union, block));
+                (Status::Aborted, None, handle)
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Job {
+    UnionOption(usize),
+    UnionElement(usize),
+    UnionSettle(usize),
+    ArrayElement(usize),
+    ArraySettle(usize),
+    PairKey(usize, usize),
+    PairValue(usize, usize),
+    ObjectStart(usize),
+    ObjectAdopt(usize),
+    ObjectThenable(usize),
+    ObjectMerge(usize),
+}
+
+#[derive(Default)]
+struct Promise {
+    total: usize,
+    count: usize,
+    done: bool,
+    waiters: Vec<Job>,
+    pairs: Vec<Handle>,
+    record: bool,
+    inner_done: bool,
+    inner_awaited: bool,
+}
+
+#[derive(Default)]
+struct Sim {
+    promises: Vec<Promise>,
+    queue: std::collections::VecDeque<Job>,
+    ranks: Vec<usize>,
+    settled: usize,
+}
+
+impl Sim {
+    fn promise(&mut self, promise: Promise) -> usize {
+        self.promises.push(promise);
+        self.ranks.push(usize::MAX);
+        self.promises.len() - 1
+    }
+
+    fn wait(&mut self, handle: Handle, job: Job) {
+        match handle {
+            Some(p) if !self.promises[p].done => self.promises[p].waiters.push(job),
+            _ => self.queue.push_back(job),
+        }
+    }
+
+    fn resolve(&mut self, p: usize) {
+        self.promises[p].done = true;
+        let waiters = std::mem::take(&mut self.promises[p].waiters);
+        self.queue.extend(waiters);
+    }
+
+    fn union(&mut self, total: usize) -> usize {
+        self.promise(Promise {
+            total,
+            ..Promise::default()
+        })
+    }
+
+    fn union_option(&mut self, union: usize, handle: Handle) {
+        self.wait(handle, Job::UnionOption(union));
+    }
+
+    fn union_done(&mut self, union: usize) {
+        if self.promises[union].total == 0 {
+            self.queue.push_back(Job::UnionSettle(union));
+        }
+    }
+
+    fn array(&mut self, handles: Vec<Handle>) -> usize {
+        let array = self.promise(Promise {
+            total: handles.len(),
+            ..Promise::default()
+        });
+        if handles.is_empty() {
+            self.queue.push_back(Job::ArraySettle(array));
+        }
+        for handle in handles {
+            self.wait(handle, Job::ArrayElement(array));
+        }
+        array
+    }
+
+    fn object(&mut self, pairs: Vec<Handle>) -> usize {
+        let object = self.promise(Promise {
+            pairs,
+            ..Promise::default()
+        });
+        self.queue.push_back(Job::ObjectStart(object));
+        object
+    }
+
+    fn record(&mut self, pairs: Vec<Handle>) -> usize {
+        let record = self.promise(Promise {
+            pairs,
+            record: true,
+            ..Promise::default()
+        });
+        self.start_pairs(record);
+        record
+    }
+
+    fn start_pairs(&mut self, p: usize) {
+        if self.promises[p].pairs.is_empty() {
+            self.pairs_done(p);
+        } else {
+            self.queue.push_back(Job::PairKey(p, 0));
+        }
+    }
+
+    fn pairs_done(&mut self, p: usize) {
+        if self.promises[p].record {
+            self.resolve(p);
+        } else {
+            self.promises[p].inner_done = true;
+            if self.promises[p].inner_awaited {
+                self.queue.push_back(Job::ObjectAdopt(p));
+            }
+        }
+    }
+
+    fn run(&mut self) {
+        while let Some(job) = self.queue.pop_front() {
+            match job {
+                Job::UnionOption(u) => self.queue.push_back(Job::UnionElement(u)),
+                Job::UnionElement(u) => {
+                    self.promises[u].count += 1;
+                    if self.promises[u].count == self.promises[u].total {
+                        self.queue.push_back(Job::UnionSettle(u));
                     }
                 }
-                abort(path, issues, "Invalid input".into())
+                Job::UnionSettle(u) => {
+                    self.ranks[u] = self.settled;
+                    self.settled += 1;
+                    self.resolve(u);
+                }
+                Job::ArrayElement(a) => {
+                    self.promises[a].count += 1;
+                    if self.promises[a].count == self.promises[a].total {
+                        self.queue.push_back(Job::ArraySettle(a));
+                    }
+                }
+                Job::ArraySettle(a) => self.resolve(a),
+                Job::PairKey(p, i) => {
+                    let handle = self.promises[p].pairs[i];
+                    self.wait(handle, Job::PairValue(p, i));
+                }
+                Job::PairValue(p, i) => {
+                    if i + 1 < self.promises[p].pairs.len() {
+                        self.queue.push_back(Job::PairKey(p, i + 1));
+                    } else {
+                        self.pairs_done(p);
+                    }
+                }
+                Job::ObjectStart(o) => {
+                    self.start_pairs(o);
+                    self.queue.push_back(Job::ObjectThenable(o));
+                }
+                Job::ObjectThenable(o) => {
+                    if self.promises[o].inner_done {
+                        self.queue.push_back(Job::ObjectAdopt(o));
+                    } else {
+                        self.promises[o].inner_awaited = true;
+                    }
+                }
+                Job::ObjectAdopt(o) => self.queue.push_back(Job::ObjectMerge(o)),
+                Job::ObjectMerge(o) => self.resolve(o),
             }
         }
     }
@@ -666,7 +891,7 @@ fn merge(a: Status, b: Status) -> Status {
 
 fn abort(path: &[Seg], issues: &mut Issues, message: String) -> Parsed {
     push(path, issues, message);
-    (Status::Aborted, None)
+    (Status::Aborted, None, None)
 }
 
 fn obj(pairs: &[(&str, Value)]) -> Map<String, Value> {
