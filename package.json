@@ -1,32 +1,16 @@
 {
   "name": "@orellbuehler/homeassistant-mcp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Model Context Protocol server for Home Assistant: introspect entities, services, events, registries, render templates and validate configuration to help AI agents author HA configs and automations.",
-  "type": "module",
   "bin": {
-    "homeassistant-mcp": "dist/index.js"
+    "homeassistant-mcp": "bin/homeassistant-mcp.js"
   },
   "files": [
-    "dist",
-    "!dist/__tests__"
+    "bin/homeassistant-mcp.js",
+    "binaries"
   ],
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/index.js",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "docs": "npm run build && node scripts/tool-docs.mjs",
-    "site": "node scripts/tool-docs.mjs site",
-    "api:check": "node scripts/ha-api.mjs check",
-    "api:uncovered": "node scripts/ha-api.mjs uncovered",
-    "prepare": "npm run build && prek install"
-  },
   "engines": {
-    "node": ">=20"
+    "node": ">=18"
   },
   "keywords": [
     "mcp",
@@ -55,22 +39,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "ws": "^8.18.0",
-    "zod": "^3.24.4"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@j178/prek": "^0.4.4",
-    "@types/node": "^26.6.7",
-    "@types/ws": "^8.5.12",
-    "eslint": "^10.4.1",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.8.3",
-    "typescript": "^5.8.3",
-    "typescript-eslint": "^8.60.0",
-    "vitest": "^5.1.1"
   }
 }
