@@ -139,8 +139,8 @@ fn start_ms(item: &Value) -> f64 {
         .filter(|s| !is_falsy(s));
     match start {
         None => 0.0,
-        Some(Value::String(s)) => date_parse(s).map_or(0.0, |ms| ms as f64),
-        Some(other) => date_parse(&to_js_string(other)).map_or(0.0, |ms| ms as f64),
+        Some(Value::String(s)) => crate::jsdate::parse(s).map_or(0.0, |ms| ms as f64),
+        Some(other) => crate::jsdate::parse(&to_js_string(other)).map_or(0.0, |ms| ms as f64),
     }
 }
 
@@ -152,118 +152,4 @@ fn is_falsy(value: &Value) -> bool {
         Value::String(s) => s.is_empty(),
         _ => false,
     }
-}
-
-fn date_parse(text: &str) -> Option<i64> {
-    let b = text.as_bytes();
-    let mut i = 0;
-    let digits = |i: &mut usize, n: usize| -> Option<i64> {
-        let part = b.get(*i..*i + n)?;
-        if !part.iter().all(u8::is_ascii_digit) {
-            return None;
-        }
-        *i += n;
-        part.iter()
-            .try_fold(0i64, |acc, d| Some(acc * 10 + i64::from(d - b'0')))
-    };
-    let year = match b.first()? {
-        b'+' | b'-' => {
-            let negative = b[0] == b'-';
-            i = 1;
-            let y = digits(&mut i, 6)?;
-            if negative {
-                if y == 0 {
-                    return None;
-                }
-                -y
-            } else {
-                y
-            }
-        }
-        _ => digits(&mut i, 4)?,
-    };
-    let mut month = 1;
-    let mut day = 1;
-    if b.get(i) == Some(&b'-') {
-        i += 1;
-        month = digits(&mut i, 2)?;
-        if !(1..=12).contains(&month) {
-            return None;
-        }
-        if b.get(i) == Some(&b'-') {
-            i += 1;
-            day = digits(&mut i, 2)?;
-            if !(1..=31).contains(&day) {
-                return None;
-            }
-        }
-    }
-    let (mut hour, mut minute, mut second, mut millis, mut offset) = (0, 0, 0, 0, 0);
-    if matches!(b.get(i), Some(b'T' | b't' | b' ')) {
-        i += 1;
-        hour = digits(&mut i, 2)?;
-        if b.get(i) != Some(&b':') {
-            return None;
-        }
-        i += 1;
-        minute = digits(&mut i, 2)?;
-        if b.get(i) == Some(&b':') {
-            i += 1;
-            second = digits(&mut i, 2)?;
-            if b.get(i) == Some(&b'.') {
-                i += 1;
-                let start = i;
-                while b.get(i).is_some_and(u8::is_ascii_digit) {
-                    i += 1;
-                }
-                if i == start {
-                    return None;
-                }
-                let mut fraction = 0;
-                for k in 0..3 {
-                    fraction = fraction * 10
-                        + b.get(start + k)
-                            .filter(|_| start + k < i)
-                            .map_or(0, |d| i64::from(d - b'0'));
-                }
-                millis = fraction;
-            }
-        }
-        if minute > 59
-            || second > 59
-            || hour > 24
-            || (hour == 24 && (minute, second, millis) != (0, 0, 0))
-        {
-            return None;
-        }
-        match b.get(i) {
-            Some(b'Z' | b'z') => i += 1,
-            Some(sign @ (b'+' | b'-')) => {
-                i += 1;
-                let h = digits(&mut i, 2)?;
-                if b.get(i) == Some(&b':') {
-                    i += 1;
-                }
-                let m = digits(&mut i, 2)?;
-                offset = (h * 60 + m) * if *sign == b'-' { -1 } else { 1 };
-            }
-            _ => {}
-        }
-    }
-    if i != b.len() {
-        return None;
-    }
-    let days = days_from_civil(year, month, 1) + day - 1;
-    let ms = ((days * 24 + hour) * 60 + minute - offset) * 60_000 + second * 1000 + millis;
-    (ms.abs() <= 8_640_000_000_000_000).then_some(ms)
-}
-
-fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
-    let y = if month <= 2 { year - 1 } else { year };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let mp = (month + 9) % 12;
-    let doy = (153 * mp + 2) / 5 + day - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
 }

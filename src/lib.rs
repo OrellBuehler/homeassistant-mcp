@@ -2,6 +2,7 @@ pub mod config;
 pub mod error;
 pub mod hass;
 pub mod js;
+pub mod jsdate;
 pub mod prelude;
 pub mod registry;
 pub mod schema;
