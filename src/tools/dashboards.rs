@@ -1,12 +1,4 @@
 use crate::prelude::*;
-use crate::tools::raw::INVALID_RESULT;
-
-async fn pass(ctx: &Ctx, ty: &str, payload: Value) -> Result<Value> {
-    ctx.ws
-        .command_opt(ty, payload)
-        .await?
-        .ok_or_else(|| Error::named("InvalidToolResult", INVALID_RESULT))
-}
 
 fn url_path() -> S {
     string().optional().describe(
@@ -38,7 +30,7 @@ pub fn register(r: &mut Registry) {
         "list_dashboards",
         "List the Lovelace dashboards (lovelace/dashboards/list) that have a config entry: UI-managed 'storage' dashboards (id, url_path, title, icon, show_in_sidebar, require_admin, mode 'storage') and dashboards defined in configuration.yaml (mode 'yaml', filename). Use the url_path with get_dashboard_config/save_dashboard_config/delete_dashboard_config and the id with update_dashboard/delete_dashboard. The built-in default dashboard is addressed by omitting url_path.",
         shape(vec![]),
-        |ctx, _args| async move { pass(&ctx, "lovelace/dashboards/list", Value::Null).await },
+        |ctx, _args| async move { ctx.ws.command_defined("lovelace/dashboards/list", Value::Null).await },
     );
 
     r.tool(
@@ -89,7 +81,7 @@ pub fn register(r: &mut Registry) {
                     ("title", json!(args.req("title"))),
                 ],
             );
-            pass(&ctx, "lovelace/dashboards/create", payload).await
+            ctx.ws.command_defined("lovelace/dashboards/create", payload).await
         },
     );
 
@@ -129,7 +121,7 @@ pub fn register(r: &mut Registry) {
                 &fields,
                 vec![("dashboard_id", json!(args.req("dashboard_id")))],
             );
-            pass(&ctx, "lovelace/dashboards/update", payload).await
+            ctx.ws.command_defined("lovelace/dashboards/update", payload).await
         },
     );
 
@@ -160,7 +152,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             let payload = pick(&args, &["url_path", "force"], vec![]);
-            pass(&ctx, "lovelace/config", payload).await
+            ctx.ws.command_defined("lovelace/config", payload).await
         },
     );
 
@@ -199,21 +191,21 @@ pub fn register(r: &mut Registry) {
         "get_lovelace_info",
         "Get Lovelace info (lovelace/info). Returns { resource_mode: 'storage' | 'yaml' } — how the Lovelace resource registry is managed. The *_lovelace_resource tools only work in 'storage' mode.",
         shape(vec![]),
-        |ctx, _args| async move { pass(&ctx, "lovelace/info", Value::Null).await },
+        |ctx, _args| async move { ctx.ws.command_defined("lovelace/info", Value::Null).await },
     );
 
     r.tool(
         "list_frontend_panels",
         "List the frontend panels (sidebar entries and dashboards) registered in Home Assistant via the get_panels WebSocket command, keyed by url_path. Each has component_name, title, icon, url_path, require_admin, show_in_sidebar, default_visible, config and config_panel_domain. Panels that require admin are omitted when the token's user is not an admin. Includes custom/UI dashboards, so it is a quick way to see what url_paths exist.",
         shape(vec![]),
-        |ctx, _args| async move { pass(&ctx, "get_panels", Value::Null).await },
+        |ctx, _args| async move { ctx.ws.command_defined("get_panels", Value::Null).await },
     );
 
     r.tool(
         "get_frontend_themes",
         "Get the installed frontend themes (frontend/get_themes): { themes, default_theme, default_dark_theme }. 'themes' maps each theme name to its CSS variables, with optional 'modes' { light, dark } overrides (themes come from the frontend: themes: section of configuration.yaml). 'default_dark_theme' may be null. Useful when styling cards. Returns an empty theme set in safe mode or recovery mode.",
         shape(vec![]),
-        |ctx, _args| async move { pass(&ctx, "frontend/get_themes", Value::Null).await },
+        |ctx, _args| async move { ctx.ws.command_defined("frontend/get_themes", Value::Null).await },
     );
 
     r.tool(
@@ -252,7 +244,7 @@ pub fn register(r: &mut Registry) {
                     ("category", json!(args.req("category"))),
                 ],
             );
-            pass(&ctx, "frontend/get_translations", payload).await
+            ctx.ws.command_defined("frontend/get_translations", payload).await
         },
     );
 
@@ -260,6 +252,6 @@ pub fn register(r: &mut Registry) {
         "list_persistent_notifications",
         "List the active persistent notifications (the bell icon in the UI) via persistent_notification/get. Each has notification_id, title (may be null), message and created_at. Often where integrations report setup problems, discovered devices or failed automations. Read-only: dismissing them is a service (persistent_notification.dismiss).",
         shape(vec![]),
-        |ctx, _args| async move { pass(&ctx, "persistent_notification/get", Value::Null).await },
+        |ctx, _args| async move { ctx.ws.command_defined("persistent_notification/get", Value::Null).await },
     );
 }

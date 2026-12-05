@@ -227,7 +227,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("domain", blueprint_domain())]),
         |ctx, args| async move {
             ctx.ws
-                .command("blueprint/list", json!({"domain": args.req("domain")}))
+                .command_defined("blueprint/list", json!({"domain": args.req("domain")}))
                 .await
         },
     );
@@ -243,7 +243,7 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             ctx.ws
-                .command("blueprint/import", json!({"url": args.req("url")}))
+                .command_defined("blueprint/import", json!({"url": args.req("url")}))
                 .await
         },
     );
@@ -334,7 +334,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "blueprint/substitute",
                     json!({
                         "domain": args.req("domain"),

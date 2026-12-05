@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsResult, wsSend } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsResult, wsSend, omitted } from "../lib.mjs";
 
 const registryError = (type) => wsError(type, "not_found", "Entry not found");
 const fieldCases = (tool, type, base, samples, result = { ok: true }) =>
@@ -47,7 +47,7 @@ const registryEntity = {
 };
 const entry = { entity_id: "light.kitchen", labels: ["battery"], options: {}, aliases: [] };
 
-export default [
+const cases = [
   c(
     "create_area",
     { name: "Kitchen", ...area },
@@ -983,3 +983,5 @@ export default [
   c("delete_area", { area_id: "kitchen" }, [], "connection refused", { side: "refused" }),
   c("create_area", { name: "Kitchen" }, [], "connection refused", { side: "refused" }),
 ];
+
+export default [...cases, ...omitted(cases)];

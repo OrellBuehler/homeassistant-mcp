@@ -1,4 +1,4 @@
-import { c, wsError, wsHang, wsClose, wsResult, wsSend } from "../lib.mjs";
+import { c, wsError, wsHang, wsClose, wsResult, wsSend, omitted } from "../lib.mjs";
 
 const tokens = [
   {
@@ -34,7 +34,7 @@ const refresh = (result) => wsResult("auth/refresh_tokens", result);
 const del = wsResult("auth/delete_refresh_token", {});
 const delAll = wsResult("auth/delete_all_refresh_tokens", {});
 
-export default [
+const cases = [
   c(
     "get_current_user",
     {},
@@ -119,6 +119,7 @@ export default [
     { user_id: "u-me", name: "Me" },
     [me("u-me"), wsResult("config/auth/update", { user })],
     "rename own account",
+    { noOmit: true },
   ),
   c(
     "update_user",
@@ -455,3 +456,5 @@ export default [
     "invalid json message",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

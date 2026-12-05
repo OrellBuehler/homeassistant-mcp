@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsResult } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsResult, omitted } from "../lib.mjs";
 
 const older = {
   backup_id: "b1",
@@ -43,7 +43,7 @@ const newer = {
 const info = (extra) => wsResult("backup/info", extra);
 const A = ["backup.local"];
 
-export default [
+const cases = [
   c(
     "list_backups",
     {},
@@ -846,3 +846,5 @@ export default [
     "unknown command on Core",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

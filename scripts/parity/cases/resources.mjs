@@ -1,11 +1,21 @@
-import { c, wsClose, wsError, wsHang, wsOptions, wsResult, wsSend, wsTerminate } from "../lib.mjs";
+import {
+  c,
+  wsClose,
+  wsError,
+  wsHang,
+  wsOptions,
+  wsResult,
+  wsSend,
+  wsTerminate,
+  omitted,
+} from "../lib.mjs";
 
 const resources = [
   { id: "a1b2", type: "module", url: "/hacsfiles/my-card/my-card.js" },
   { id: "c3d4", type: "css", url: "/local/style.css" },
 ];
 
-export default [
+const cases = [
   c("list_lovelace_resources", {}, [wsResult("lovelace/resources/list", resources)], "list"),
   c("list_lovelace_resources", {}, [wsResult("lovelace/resources/list", [])], "empty"),
   c("list_lovelace_resources", {}, [wsResult("lovelace/resources/list", null)], "null result"),
@@ -205,3 +215,5 @@ export default [
   ),
   c("delete_lovelace_resource", {}, [], "missing id"),
 ];
+
+export default [...cases, ...omitted(cases)];

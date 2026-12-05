@@ -14,11 +14,12 @@ import {
   wsResult,
   wsSend,
   wsTerminate,
+  omitted,
 } from "../lib.mjs";
 
 const floors = [{ floor_id: "eg", name: "EG", level: 0, aliases: [] }];
 
-export default [
+const cases = [
   c(
     "ws_command",
     { type: "config/floor_registry/list" },
@@ -381,3 +382,5 @@ export default [
     "unknown keys are stripped",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

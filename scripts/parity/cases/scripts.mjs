@@ -11,6 +11,7 @@ import {
   wsError,
   wsHang,
   wsResult,
+  omitted,
 } from "../lib.mjs";
 
 const reg = (r) => wsResult("config/entity_registry/get", r);
@@ -32,7 +33,7 @@ const sceneConfig = {
 const ok = { result: "ok" };
 const A = { domain: "automation", path: "homeassistant/motion_light.yaml" };
 
-export default [
+const cases = [
   c(
     "get_script_config",
     { script: "goodnight" },
@@ -665,3 +666,5 @@ export default [
   c("substitute_blueprint", { ...A }, [], "missing input"),
   c("substitute_blueprint", { ...A, input: [] }, [], "array input"),
 ];
+
+export default [...cases, ...omitted(cases)];

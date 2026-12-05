@@ -416,7 +416,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("entry_id", string().describe("Config entry id, as returned by list_config_entries"))]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "config_entries/get_single",
                     json!({"entry_id": args.req("entry_id")}),
                 )
@@ -481,7 +481,7 @@ pub fn register(r: &mut Registry) {
                 }
             }
             ctx.ws
-                .command("config_entries/update", Value::Object(payload))
+                .command_defined("config_entries/update", Value::Object(payload))
                 .await
         },
     );
@@ -882,7 +882,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("integration", string().describe("Integration domain, e.g. 'hue'"))]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "manifest/get",
                     json!({"integration": args.req("integration")}),
                 )
@@ -913,7 +913,7 @@ pub fn register(r: &mut Registry) {
         "list_application_credential_integrations",
         "List the integrations that accept OAuth application credentials (a client ID and client secret you register with the service) via the WebSocket API (application_credentials/config). Returns { domains, integrations } where integrations maps each domain to its description_placeholders (links and hints for obtaining credentials from the service, when the integration provides them). Add credentials with create_application_credential before starting that integration's config flow.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("application_credentials/config").await },
+        |ctx, _args| async move { ctx.ws.command_defined("application_credentials/config", Value::Null).await },
     );
 
     r.tool(
@@ -933,7 +933,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("entry_id", string().describe("Config entry id, as returned by list_config_entries"))]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "application_credentials/config_entry",
                     json!({"config_entry_id": args.req("entry_id")}),
                 )

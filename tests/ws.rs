@@ -182,3 +182,46 @@ async fn connection_refused_names_the_address() {
         .unwrap_err();
     assert!(err.message.contains("ECONNREFUSED"), "{}", err.message);
 }
+
+#[tokio::test]
+async fn a_reply_without_result_is_undefined_for_the_callers_that_care() {
+    let reply = || json!({"id": 1, "type": "result", "success": true});
+    let client = |url: &str| HassWsClient::new(url, "tok");
+
+    let mock = ws_mock(handshake(reply())).await;
+    assert_eq!(
+        client(&mock.url).command("x", json!(null)).await.unwrap(),
+        json!(null)
+    );
+
+    let mock = ws_mock(handshake(reply())).await;
+    assert_eq!(
+        client(&mock.url)
+            .command_opt("x", json!(null))
+            .await
+            .unwrap(),
+        None
+    );
+
+    let mock = ws_mock(handshake(reply())).await;
+    let err = client(&mock.url)
+        .command_defined("x", json!(null))
+        .await
+        .unwrap_err();
+    assert_eq!(err.name, "InvalidToolResult");
+    assert!(err
+        .message
+        .starts_with("MCP error -32602: Invalid tools/call result"));
+
+    let mock = ws_mock(handshake(
+        json!({"id": 1, "type": "result", "success": true, "result": null}),
+    ))
+    .await;
+    assert_eq!(
+        client(&mock.url)
+            .command_defined("x", json!(null))
+            .await
+            .unwrap(),
+        json!(null)
+    );
+}

@@ -65,7 +65,7 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
     let (domain, item_id) = resolve_target(args.req("entity_id"), &ctx).await?;
     ctx.ws
-        .command(
+        .command_defined(
             "trace/get",
             json!({"domain": domain, "item_id": item_id, "run_id": args.req("run_id")}),
         )
@@ -80,7 +80,7 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
     let (domain, item_id) = resolve_target(args.req("entity_id"), &ctx).await?;
     ctx.ws
-        .command("trace/contexts", json!({"domain": domain, "item_id": item_id}))
+        .command_defined("trace/contexts", json!({"domain": domain, "item_id": item_id}))
         .await
         },
     );

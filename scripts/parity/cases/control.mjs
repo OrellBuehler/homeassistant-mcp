@@ -11,6 +11,7 @@ import {
   wsError,
   wsHang,
   wsResult,
+  omitted,
 } from "../lib.mjs";
 
 const states = [{ entity_id: "light.kitchen", state: "on", attributes: { brightness: 100 } }];
@@ -38,7 +39,7 @@ const wsFailures = (tool, args, type) => [
 const call = (args, routes, label) => c("call_service", args, routes, label);
 const svc = "/api/services/light/turn_on";
 
-export default [
+const cases = [
   call(
     { domain: "light", service: "turn_on", data: { entity_id: "light.kitchen", brightness: 100 } },
     [post(svc, states)],
@@ -323,3 +324,5 @@ export default [
   ),
   ...wsFailures("process_conversation", { text: "hello" }, "conversation/process"),
 ];
+
+export default [...cases, ...omitted(cases)];

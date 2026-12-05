@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsOptions, wsResult, wsTerminate } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsOptions, wsResult, wsTerminate, omitted } from "../lib.mjs";
 
 const DOMAINS = [
   "input_boolean",
@@ -36,7 +36,7 @@ const configs = {
 
 const idKey = (domain) => `${domain}_id`;
 
-export default [
+const cases = [
   ...DOMAINS.flatMap((domain) => [
     c(
       "list_helpers",
@@ -124,6 +124,13 @@ export default [
     { domain: "input_boolean", config: { id: 5, type: null } },
     [wsResult("input_boolean/create", {})],
     "only dropped keys",
+  ),
+  c(
+    "create_helper",
+    { domain: "tag", config: { name: "Generated id" } },
+    [wsResult("tag/create", {})],
+    "tag_id generated",
+    { normalize: /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g },
   ),
   c(
     "create_helper",
@@ -323,3 +330,5 @@ export default [
     side: "refused",
   }),
 ];
+
+export default [...cases, ...omitted(cases)];

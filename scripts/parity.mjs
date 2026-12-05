@@ -526,6 +526,8 @@ async function main() {
       call(pair.rust, item.tool, item.args, item.routes),
     ]);
     const problems = compareCalls(a, b, item.unordered, item.normalize);
+    if (item.expectWs && !a.log.some((e) => e.event === "recv" && e.msg?.type === item.expectWs))
+      problems.push(`the case never sends ${item.expectWs}`);
     if (problems.length === 0) r.calls.ok++;
     else if (item.known) {
       r.calls.known = (r.calls.known ?? 0) + 1;

@@ -13,6 +13,7 @@ import {
   wsOptions,
   wsResult,
   wsTerminate,
+  omitted,
 } from "../lib.mjs";
 
 const ENTRY = {
@@ -187,7 +188,7 @@ const stored = [
   { id: null, domain: null, client_id: null, auth_domain: null, name: null },
 ];
 
-export default [
+const cases = [
   c("list_config_entries", {}, [ws(GET, [ENTRY, BROKEN])], "default"),
   c("list_config_entries", {}, [ws(GET, entries)], "odd entries"),
   c("list_config_entries", { state: "setup_error" }, [ws(GET, entries)], "state filter"),
@@ -1413,3 +1414,5 @@ export default [
   ),
   c("get_diagnostics", { entry_id: "e1" }, [], "connection refused", { side: "refused" }),
 ];
+
+export default [...cases, ...omitted(cases)];

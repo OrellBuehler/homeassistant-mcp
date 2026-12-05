@@ -39,6 +39,12 @@ impl HassWsClient {
         Ok(self.command_opt(ty, payload).await?.unwrap_or(Value::Null))
     }
 
+    pub async fn command_defined(&self, ty: &str, payload: Value) -> Result<Value> {
+        self.command_opt(ty, payload)
+            .await?
+            .ok_or_else(Error::invalid_result)
+    }
+
     pub async fn command_opt(&self, ty: &str, payload: Value) -> Result<Option<Value>> {
         let mut message = Map::new();
         message.insert("id".into(), json!(COMMAND_ID));

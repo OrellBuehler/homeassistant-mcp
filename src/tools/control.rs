@@ -144,7 +144,7 @@ pub fn register(r: &mut Registry) {
             put(&mut payload, &args, "sequence");
             put(&mut payload, &args, "variables");
             ctx.ws
-                .command("execute_script", Value::Object(payload))
+                .command_defined("execute_script", Value::Object(payload))
                 .await
         },
     );
@@ -173,7 +173,7 @@ pub fn register(r: &mut Registry) {
                 put(&mut payload, &args, key);
             }
             ctx.ws
-                .command("conversation/process", Value::Object(payload))
+                .command_defined("conversation/process", Value::Object(payload))
                 .await
         },
     );

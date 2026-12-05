@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsResult } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsResult, omitted } from "../lib.mjs";
 
 const L = "config/entity_registry/list";
 const U = "config/entity_registry/update";
@@ -52,7 +52,7 @@ const devices = [
 
 const states = (r) => wsResult("get_states", r);
 
-export default [
+const cases = [
   c("list_registry_entities", {}, [list(entities.slice(0, 6))], "all entities"),
   c("list_registry_entities", { domain: "light" }, [list(entities.slice(0, 6))], "domain filter"),
   c(
@@ -514,3 +514,5 @@ export default [
   ),
   c("list_labels", {}, [], "unknown command"),
 ];
+
+export default [...cases, ...omitted(cases)];

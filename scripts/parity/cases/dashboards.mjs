@@ -1,8 +1,8 @@
-import { c, wsError, wsHang, wsResult } from "../lib.mjs";
+import { c, wsError, wsHang, wsResult, omitted } from "../lib.mjs";
 
 const cfg = { title: "Home", views: [{ title: "Main", path: "main", cards: [] }] };
 
-export default [
+const cases = [
   c(
     "list_dashboards",
     {},
@@ -312,3 +312,5 @@ export default [
     "error",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

@@ -1,4 +1,14 @@
-import { c, wsClose, wsError, wsHang, wsOptions, wsResult, wsSend, wsTerminate } from "../lib.mjs";
+import {
+  c,
+  wsClose,
+  wsError,
+  wsHang,
+  wsOptions,
+  wsResult,
+  wsSend,
+  wsTerminate,
+  omitted,
+} from "../lib.mjs";
 
 const one = (tool, args, type, result, label, opts) =>
   c(tool, args, [wsResult(type, result)], label, opts);
@@ -87,7 +97,7 @@ const logCase = (args, list, label, opts) =>
 const target = { entity_id: "light.kitchen" };
 const triggerList = ["light.turn_on", "light.toggle", "Switch.turn_on", "light.turn_off", "a.b"];
 
-export default [
+const cases = [
   logCase({}, logs, "all entries"),
   logCase({}, [], "empty"),
   logCase({ level: "ERROR" }, logs, "level ERROR"),
@@ -1697,3 +1707,5 @@ export default [
   c("get_logbook_events", {}, [], "missing start_time"),
   c("get_logbook_events", { start_time: "s", entity_ids: "a" }, [], "string entity_ids"),
 ];
+
+export default [...cases, ...omitted(cases)];

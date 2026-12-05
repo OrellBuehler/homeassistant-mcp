@@ -1,4 +1,16 @@
-import { c, destroy, get, hang, res, text, wsClose, wsError, wsHang, wsResult } from "../lib.mjs";
+import {
+  c,
+  destroy,
+  get,
+  hang,
+  res,
+  text,
+  wsClose,
+  wsError,
+  wsHang,
+  wsResult,
+  omitted,
+} from "../lib.mjs";
 
 const prefs = {
   energy_sources: [
@@ -68,7 +80,7 @@ const states = [
 
 const S = get("/api/states", states);
 
-export default [
+const cases = [
   c("get_energy_prefs", {}, [getPrefs(prefs)], "prefs"),
   c("get_energy_prefs", {}, [getPrefs({})], "empty object"),
   c("get_energy_prefs", {}, [getPrefs(null)], "null"),
@@ -802,3 +814,5 @@ export default [
     "bad forecast",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

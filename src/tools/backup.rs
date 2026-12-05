@@ -693,7 +693,7 @@ pub fn register(r: &mut Registry) {
         "get_supervisor_update_options",
         "Get the 'back up before updating' options of Home Assistant OS / Supervised installs via the WebSocket API (hassio/update/config/info): { add_on_backup_before_update, add_on_backup_retain_copies, core_backup_before_update }. Only available when the Supervisor integration is loaded; on Core/Container installs Home Assistant reports an unknown command. Requires an admin token.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("hassio/update/config/info").await },
+        |ctx, _args| async move { ctx.ws.command_defined("hassio/update/config/info", Value::Null).await },
     );
 
     r.tool(

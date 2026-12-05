@@ -189,7 +189,7 @@ pub fn register(r: &mut Registry) {
                 }
             }
             ctx.ws
-                .command("config/entity_registry/update", Value::Object(payload))
+                .command_defined("config/entity_registry/update", Value::Object(payload))
                 .await
         },
     );
@@ -334,7 +334,7 @@ pub fn register(r: &mut Registry) {
                 }
             }
             ctx.ws
-                .command("config/device_registry/update", Value::Object(payload))
+                .command_defined("config/device_registry/update", Value::Object(payload))
                 .await
         },
     );
@@ -373,13 +373,13 @@ pub fn register(r: &mut Registry) {
         "list_areas",
         "List areas from the area registry via the WebSocket API (area_id, name, floor_id, icon). Areas group devices and entities by room or location.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("config/area_registry/list").await },
+        |ctx, _args| async move { ctx.ws.command_defined("config/area_registry/list", Value::Null).await },
     );
 
     r.tool(
         "list_labels",
         "List labels from the label registry via the WebSocket API (label_id, name, color, icon). Labels are cross-cutting tags applied to entities, devices and areas.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("config/label_registry/list").await },
+        |ctx, _args| async move { ctx.ws.command_defined("config/label_registry/list", Value::Null).await },
     );
 }

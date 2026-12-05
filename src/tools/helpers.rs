@@ -57,7 +57,7 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             ctx.ws
-                .command_bare(&format!("{}/list", args.req("domain")))
+                .command_defined(&format!("{}/list", args.req("domain")), Value::Null)
                 .await
         },
     );
@@ -98,7 +98,7 @@ pub fn register(r: &mut Registry) {
                 payload.insert("tag_id".into(), json!(uuid()));
             }
             ctx.ws
-                .command(&format!("{domain}/create"), Value::Object(payload))
+                .command_defined(&format!("{domain}/create"), Value::Object(payload))
                 .await
         },
     );
@@ -143,7 +143,7 @@ pub fn register(r: &mut Registry) {
             let mut payload = fields_of(args.get("config"));
             payload.insert(format!("{domain}_id"), json!(args.req("id")));
             ctx.ws
-                .command(&format!("{domain}/update"), Value::Object(payload))
+                .command_defined(&format!("{domain}/update"), Value::Object(payload))
                 .await
         },
     );

@@ -102,7 +102,7 @@ pub fn register(r: &mut Registry) {
         "list_zha_groups",
         "List existing ZHA (Zigbee) groups via the WebSocket API (zha/groups). Each group has a group_id, name and its members. A ZHA group lives on the Zigbee coordinator and is exposed to HA as a single group entity (e.g. one light.* that drives all members together via Zigbee multicast).",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("zha/groups").await },
+        |ctx, _args| async move { ctx.ws.command_defined("zha/groups", Value::Null).await },
     );
 
     r.tool(
@@ -159,7 +159,7 @@ pub fn register(r: &mut Registry) {
                 );
             }
             ctx.ws
-                .command("zha/group/add", Value::Object(payload))
+                .command_defined("zha/group/add", Value::Object(payload))
                 .await
         },
     );
@@ -185,7 +185,7 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
             let resolved = resolve_members(&ctx, &members_of(&args)).await?;
             ctx.ws
-                .command(
+                .command_defined(
                     "zha/group/members/add",
                     json!({"group_id": args.get("group_id"), "members": resolved}),
                 )
@@ -214,7 +214,7 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
             let resolved = resolve_members(&ctx, &members_of(&args)).await?;
             ctx.ws
-                .command(
+                .command_defined(
                     "zha/group/members/remove",
                     json!({"group_id": args.get("group_id"), "members": resolved}),
                 )
@@ -231,7 +231,7 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "zha/group/remove",
                     json!({"group_ids": args.get("group_ids")}),
                 )

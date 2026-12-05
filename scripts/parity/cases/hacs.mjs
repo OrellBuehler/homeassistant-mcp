@@ -1,4 +1,14 @@
-import { c, wsClose, wsError, wsHang, wsOptions, wsResult, wsSend, wsTerminate } from "../lib.mjs";
+import {
+  c,
+  wsClose,
+  wsError,
+  wsHang,
+  wsOptions,
+  wsResult,
+  wsSend,
+  wsTerminate,
+  omitted,
+} from "../lib.mjs";
 
 const LIST = "hacs/repositories/list";
 const REMOVE = "hacs/repository/remove";
@@ -45,7 +55,7 @@ const repos = [
   { id: "1000", installed: { a: 1 }, 2: "two", 1: "one" },
 ];
 
-export default [
+const cases = [
   c("list_hacs_repositories", {}, [wsResult(LIST, repos)], "installed only by default"),
   c(
     "list_hacs_repositories",
@@ -182,3 +192,5 @@ export default [
     side: "refused",
   }),
 ];
+
+export default [...cases, ...omitted(cases)];

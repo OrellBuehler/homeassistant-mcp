@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsResult } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsResult, omitted } from "../lib.mjs";
 
 const meta = [
   {
@@ -56,7 +56,7 @@ const base = {
   has_sum: true,
 };
 
-export default [
+const cases = [
   c("list_statistic_ids", {}, [wsResult(listType, meta)], "all"),
   c("list_statistic_ids", { statistic_type: "mean" }, [wsResult(listType, meta)], "mean"),
   c(
@@ -984,3 +984,5 @@ export default [
     "closed",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

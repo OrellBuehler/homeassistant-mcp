@@ -6,7 +6,7 @@ pub fn register(r: &mut Registry) {
         "Create an area (room or location) in the area registry via the WebSocket API (config/area_registry/create) and return the new entry; the area_id is generated from the name. The name must not already be in use. Optionally place it on a floor (floor_id from list_floors), add voice aliases, an icon, labels (label_ids from list_labels — unknown ids are silently dropped, so check the returned 'labels'), a picture, and humidity/temperature sensor entity_ids (each must be an existing sensor entity with the humidity / temperature device class, otherwise HA rejects the call). This edits registry config only — it does not control any device.",
         shape(vec![("name", string().describe("Area name, e.g. 'Kitchen'")), ("floor_id", string().optional().describe("Floor to put the area on, as returned by list_floors")), ("aliases", array(string()).optional().describe("Alternative names for the area (used by voice assistants)")), ("icon", string().optional().describe("Icon, e.g. 'mdi:silverware-fork-knife'")), ("labels", array(string()).optional().describe("label_id(s) to attach, from list_labels")), ("picture", string().optional().describe("Picture path or URL for the area")), ("humidity_entity_id", string().optional().describe("Humidity sensor shown for the area, e.g. 'sensor.kitchen_humidity'")), ("temperature_entity_id", string().optional().describe("Temperature sensor shown for the area, e.g. 'sensor.kitchen_temperature'"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/area_registry/create", Value::Object(defined(&args, &["name", "floor_id", "aliases", "icon", "labels", "picture", "humidity_entity_id", "temperature_entity_id"]))).await
+    ctx.ws.command_defined("config/area_registry/create", Value::Object(defined(&args, &["name", "floor_id", "aliases", "icon", "labels", "picture", "humidity_entity_id", "temperature_entity_id"]))).await
         },
     );
 
@@ -16,7 +16,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("area_id", string().describe("Area to update, as returned by list_areas")), ("name", string().optional().describe("New area name")), ("floor_id", string().nullable().optional().describe("Floor to move the area to, from list_floors; null removes it from its floor")), ("aliases", array(string()).optional().describe("Replacement list of alternative names")), ("icon", string().nullable().optional().describe("Icon, e.g. 'mdi:sofa'; null clears it")), ("labels", array(string()).optional().describe("Replacement list of label_id(s), from list_labels")), ("picture", string().nullable().optional().describe("Picture path or URL; null clears it")), ("humidity_entity_id", string().nullable().optional().describe("Humidity sensor entity_id; null clears it")), ("temperature_entity_id", string().nullable().optional().describe("Temperature sensor entity_id; null clears it"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &["area_id"], &["name", "floor_id", "aliases", "icon", "labels", "picture", "humidity_entity_id", "temperature_entity_id"])?;
-    ctx.ws.command("config/area_registry/update", payload).await
+    ctx.ws.command_defined("config/area_registry/update", payload).await
         },
     );
 
@@ -45,7 +45,7 @@ pub fn register(r: &mut Registry) {
         "List floors from the floor registry via the WebSocket API (config/floor_registry/list): floor_id, name, level, icon, aliases, created_at, modified_at. Areas are assigned to a floor through their floor_id (see list_areas, create_area, update_area).",
         shape(vec![]),
         |ctx, _args| async move {
-    ctx.ws.command_bare("config/floor_registry/list").await
+    ctx.ws.command_defined("config/floor_registry/list", Value::Null).await
         },
     );
 
@@ -54,7 +54,7 @@ pub fn register(r: &mut Registry) {
         "Create a floor in the floor registry via the WebSocket API (config/floor_registry/create) and return the new entry; the floor_id is generated from the name and the name must not already be in use. 'level' is an integer used to order floors (e.g. 0 for the ground floor, -1 for a basement). Assign areas to it afterwards with update_area. This edits registry config only.",
         shape(vec![("name", string().describe("Floor name, e.g. 'Ground floor'")), ("level", number().int().optional().describe("Floor level number, e.g. 0 or -1")), ("icon", string().optional().describe("Icon, e.g. 'mdi:home-floor-0'")), ("aliases", array(string()).optional().describe("Alternative names for the floor (used by voice assistants)"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/floor_registry/create", Value::Object(defined(&args, &["name", "level", "icon", "aliases"]))).await
+    ctx.ws.command_defined("config/floor_registry/create", Value::Object(defined(&args, &["name", "level", "icon", "aliases"]))).await
         },
     );
 
@@ -64,7 +64,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("floor_id", string().describe("Floor to update, as returned by list_floors")), ("name", string().optional().describe("New floor name")), ("level", number().int().nullable().optional().describe("Floor level number; null clears it")), ("icon", string().nullable().optional().describe("Icon; null clears it")), ("aliases", array(string()).optional().describe("Replacement list of alternative names"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &["floor_id"], &["name", "level", "icon", "aliases"])?;
-    ctx.ws.command("config/floor_registry/update", payload).await
+    ctx.ws.command_defined("config/floor_registry/update", payload).await
         },
     );
 
@@ -93,7 +93,7 @@ pub fn register(r: &mut Registry) {
         "Create a label in the label registry via the WebSocket API (config/label_registry/create) and return the new entry; the label_id is generated from the name and the name must not already be in use. 'color' is either a '#RRGGBB' hex string or a theme color name (primary, accent, disabled, red, pink, purple, deep-purple, indigo, blue, light-blue, cyan, teal, green, light-green, lime, yellow, amber, orange, deep-orange, brown, light-grey, grey, dark-grey, blue-grey, black, white). 'icon' must be in 'prefix:name' form. Attach labels to things with update_registry_entity, update_device or update_area (labels). This edits registry config only.",
         shape(vec![("name", string().describe("Label name, e.g. 'Battery powered'")), ("color", string().optional().describe("'#RRGGBB' hex color or a theme color name such as 'red' or 'light-blue'")), ("icon", string().optional().describe("Icon in 'prefix:name' form, e.g. 'mdi:battery'")), ("description", string().optional().describe("Free-text description"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/label_registry/create", Value::Object(defined(&args, &["name", "color", "icon", "description"]))).await
+    ctx.ws.command_defined("config/label_registry/create", Value::Object(defined(&args, &["name", "color", "icon", "description"]))).await
         },
     );
 
@@ -103,7 +103,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("label_id", string().describe("Label to update, as returned by list_labels")), ("name", string().optional().describe("New label name")), ("color", string().nullable().optional().describe("'#RRGGBB' hex color or theme color name; null clears it")), ("icon", string().nullable().optional().describe("Icon in 'prefix:name' form; null clears it")), ("description", string().nullable().optional().describe("Description; null clears it"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &["label_id"], &["name", "color", "icon", "description"])?;
-    ctx.ws.command("config/label_registry/update", payload).await
+    ctx.ws.command_defined("config/label_registry/update", payload).await
         },
     );
 
@@ -122,7 +122,7 @@ pub fn register(r: &mut Registry) {
         "List categories for one scope from the category registry via the WebSocket API (config/category_registry/list): category_id, name, icon, created_at, modified_at. Categories group items such as automations or scripts; each category belongs to a 'scope' (a free-form namespace, e.g. 'automation') and an entity joins a category through the 'categories' map on its registry entry (scope -> category_id, see update_registry_entity). An unknown scope returns an empty list.",
         shape(vec![("scope", string().describe("Category scope, e.g. 'automation'"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/category_registry/list", Value::Object(defined(&args, &["scope"]))).await
+    ctx.ws.command_defined("config/category_registry/list", Value::Object(defined(&args, &["scope"]))).await
         },
     );
 
@@ -131,7 +131,7 @@ pub fn register(r: &mut Registry) {
         "Create a category in the category registry via the WebSocket API (config/category_registry/create) and return the new entry; the category_id is generated. The name must be unique within the scope. Put an entity into it with update_registry_entity (categories: { <scope>: <category_id> }). This edits registry config only.",
         shape(vec![("scope", string().describe("Category scope, e.g. 'automation'")), ("name", string().describe("Category name, e.g. 'Lighting'")), ("icon", string().optional().describe("Icon in 'prefix:name' form, e.g. 'mdi:lightbulb'"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/category_registry/create", Value::Object(defined(&args, &["scope", "name", "icon"]))).await
+    ctx.ws.command_defined("config/category_registry/create", Value::Object(defined(&args, &["scope", "name", "icon"]))).await
         },
     );
 
@@ -141,7 +141,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("scope", string().describe("Category scope the category belongs to")), ("category_id", string().describe("Category to update, as returned by list_categories")), ("name", string().optional().describe("New category name")), ("icon", string().nullable().optional().describe("Icon in 'prefix:name' form; null clears it"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &["scope", "category_id"], &["name", "icon"])?;
-    ctx.ws.command("config/category_registry/update", payload).await
+    ctx.ws.command_defined("config/category_registry/update", payload).await
         },
     );
 
@@ -160,7 +160,7 @@ pub fn register(r: &mut Registry) {
         "Get the full entity registry entry for one entity via the WebSocket API (config/entity_registry/get). Unlike list_registry_entities (a summary), this returns every field: area_id, categories, config_entry_id, device_id, disabled_by, hidden_by, entity_category, icon, labels, name, original_name, platform, unique_id, aliases, capabilities, device_class, original_device_class, original_icon, options (per-domain settings, including voice-assistant exposure) and timestamps. Works for disabled entities. Fails with 'Entity not found' for entities that are not in the registry (e.g. YAML entities without a unique_id).",
         shape(vec![("entity_id", string().describe("entity_id to look up, e.g. 'light.kitchen'"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/entity_registry/get", Value::Object(defined(&args, &["entity_id"]))).await
+    ctx.ws.command_defined("config/entity_registry/get", Value::Object(defined(&args, &["entity_id"]))).await
         },
     );
 
@@ -169,7 +169,7 @@ pub fn register(r: &mut Registry) {
         "Get the full entity registry entries for several entities in one call via the WebSocket API (config/entity_registry/get_entries). Returns an object keyed by entity_id; the value is the full entry (same fields as get_registry_entity) or null for an entity that is not in the registry.",
         shape(vec![("entity_ids", array(string()).min(1).describe("entity_id(s) to look up, e.g. ['light.kitchen', 'sensor.temp']"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/entity_registry/get_entries", Value::Object(defined(&args, &["entity_ids"]))).await
+    ctx.ws.command_defined("config/entity_registry/get_entries", Value::Object(defined(&args, &["entity_ids"]))).await
         },
     );
 
@@ -184,7 +184,7 @@ pub fn register(r: &mut Registry) {
         ));
     }
     let payload = build_update(&args, &["entity_id"], &["area_id", "labels", "icon", "hidden_by", "device_class", "aliases", "categories", "options_domain", "options"])?;
-    ctx.ws.command("config/entity_registry/update", payload).await
+    ctx.ws.command_defined("config/entity_registry/update", payload).await
         },
     );
 
@@ -193,7 +193,7 @@ pub fn register(r: &mut Registry) {
         "Show the entity_id Home Assistant would generate for each given entity from its current device, area and entity names (config/entity_registry/get_automatic_entity_ids). Returns an object entity_id -> proposed entity_id (equal to the current one if it is already automatic), or null for an entity that is not in the registry. Use it to find entity_ids that were customized and reset them with rename_entity (new_entity_id). Read-only: nothing is renamed.",
         shape(vec![("entity_ids", array(string()).min(1).describe("entity_id(s) to check, e.g. ['light.kitchen_light_2']"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/entity_registry/get_automatic_entity_ids", Value::Object(defined(&args, &["entity_ids"]))).await
+    ctx.ws.command_defined("config/entity_registry/get_automatic_entity_ids", Value::Object(defined(&args, &["entity_ids"]))).await
         },
     );
 
@@ -202,7 +202,7 @@ pub fn register(r: &mut Registry) {
         "Get the global entity registry settings via the WebSocket API (config/entity_registry/settings/get). Returns { entity_id_parts }: the name parts (area, floor, parent_device, device, entity) Home Assistant uses when it generates entity_ids, or null for the default (area, parent_device, device, entity).",
         shape(vec![]),
         |ctx, _args| async move {
-    ctx.ws.command_bare("config/entity_registry/settings/get").await
+    ctx.ws.command_defined("config/entity_registry/settings/get", Value::Null).await
         },
     );
 
@@ -212,7 +212,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("entity_id_parts", array(string_enum(&["area", "device", "entity", "floor", "parent_device"])).nullable().optional().describe("Name parts for generated entity_ids; null resets to the default"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &[], &["entity_id_parts"])?;
-    ctx.ws.command("config/entity_registry/settings/update", payload).await
+    ctx.ws.command_defined("config/entity_registry/settings/update", payload).await
         },
     );
 
@@ -222,7 +222,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("device_id", string().describe("Device registry id, as returned by list_devices")), ("labels", array(string()).optional().describe("Replacement list of label_id(s), from list_labels")), ("disabled_by", string_enum(&["user"]).nullable().optional().describe("'user' disables the device; null re-enables it"))]),
         |ctx, args| async move {
     let payload = build_update(&args, &["device_id"], &["labels", "disabled_by"])?;
-    ctx.ws.command("config/device_registry/update", payload).await
+    ctx.ws.command_defined("config/device_registry/update", payload).await
         },
     );
 
@@ -241,7 +241,7 @@ pub fn register(r: &mut Registry) {
         "List pre-migration composite devices that Home Assistant split into one device per config entry (config/device_registry/list_composite_splits). Returns an object keyed by the old composite device id with { split_ids, primary_id }: the ids of the devices that replaced it and which of them belongs to the composite's former primary config entry (null if none). Automations and scripts that still reference an old composite id resolve to these devices. An empty object means no splits.",
         shape(vec![]),
         |ctx, _args| async move {
-    ctx.ws.command_bare("config/device_registry/list_composite_splits").await
+    ctx.ws.command_defined("config/device_registry/list_composite_splits", Value::Null).await
         },
     );
 
@@ -250,7 +250,7 @@ pub fn register(r: &mut Registry) {
         "List devices linked to a given device via the WebSocket API (config/device_registry/list_linked_devices). Linked devices share at least one connection or identifier with it but belong to other config entries (e.g. one physical device registered by two integrations). Returns { linked_devices: [device_id, ...] }; a child device always has none. Fails if the device does not exist.",
         shape(vec![("device_id", string().describe("Device registry id, as returned by list_devices"))]),
         |ctx, args| async move {
-    ctx.ws.command("config/device_registry/list_linked_devices", Value::Object(defined(&args, &["device_id"]))).await
+    ctx.ws.command_defined("config/device_registry/list_linked_devices", Value::Object(defined(&args, &["device_id"]))).await
         },
     );
 
@@ -259,7 +259,7 @@ pub fn register(r: &mut Registry) {
         "Find everything related to an item via the WebSocket API (search/related): the entities, devices, areas, floors, labels, config entries, integrations, automations, scripts, scenes, groups, persons and blueprints connected to it. Use it to see what depends on an entity, device, area, floor or label before renaming, moving or deleting it, or what an automation or script touches. Returns an object keyed by item type with a list of ids per type (types with no results are omitted, and the requested item itself is left out). 'item_id' depends on item_type: area_id, floor_id, label_id, device_id, config entry id, integration domain (e.g. 'hue'), entity_id for entity/automation/script/scene/group/person (e.g. 'automation.morning_lights'), or the blueprint path for automation_blueprint/script_blueprint (e.g. 'homeassistant/motion_light.yaml'). Related automations and scripts are returned as entity_ids.",
         shape(vec![("item_type", string_enum(&["area", "automation", "automation_blueprint", "config_entry", "device", "entity", "floor", "group", "integration", "label", "person", "scene", "script", "script_blueprint"]).describe("Kind of item to search from")), ("item_id", string().describe("Identifier of the item, in the form item_type requires")), ("include_disabled_entities", boolean().optional().describe("Also include disabled entities of related devices and areas (default false)"))]),
         |ctx, args| async move {
-    ctx.ws.command("search/related", Value::Object(defined(&args, &["item_type", "item_id", "include_disabled_entities"]))).await
+    ctx.ws.command_defined("search/related", Value::Object(defined(&args, &["item_type", "item_id", "include_disabled_entities"]))).await
         },
     );
 
@@ -268,7 +268,7 @@ pub fn register(r: &mut Registry) {
         "List entities exposed to voice assistants via the WebSocket API (homeassistant/expose_entity/list; needs an admin token). Returns { exposed_entities: { entity_id: { <assistant>: true } } } where the assistants are 'conversation' (Assist), 'cloud.alexa' and 'cloud.google_assistant'. Only entities with a stored 'exposed' setting are listed; an entity that was never evaluated follows the expose-new-entities default (see get_expose_new_entities) and may not appear yet.",
         shape(vec![]),
         |ctx, _args| async move {
-    ctx.ws.command_bare("homeassistant/expose_entity/list").await
+    ctx.ws.command_defined("homeassistant/expose_entity/list", Value::Null).await
         },
     );
 
@@ -277,7 +277,7 @@ pub fn register(r: &mut Registry) {
         "Expose entities to, or hide them from, voice assistants via the WebSocket API (homeassistant/expose_entity; needs an admin token). 'assistants' picks the targets: 'conversation' (Assist), 'cloud.alexa', 'cloud.google_assistant'. should_expose true exposes every listed entity to every listed assistant, false stops exposing them. This changes which entities those assistants can see and control by voice; it does not control any device itself. Returns { changed_entity_ids }: the entities whose exposure actually changed.",
         shape(vec![("assistants", array(string_enum(&["conversation", "cloud.alexa", "cloud.google_assistant"])).min(1).describe("Assistant(s) to change: 'conversation', 'cloud.alexa', 'cloud.google_assistant'")), ("entity_ids", array(string()).min(1).describe("entity_id(s) to expose or hide, e.g. ['light.kitchen']")), ("should_expose", boolean().describe("true to expose, false to stop exposing"))]),
         |ctx, args| async move {
-    ctx.ws.command("homeassistant/expose_entity", Value::Object(defined(&args, &["assistants", "entity_ids", "should_expose"]))).await
+    ctx.ws.command_defined("homeassistant/expose_entity", Value::Object(defined(&args, &["assistants", "entity_ids", "should_expose"]))).await
         },
     );
 
@@ -286,7 +286,7 @@ pub fn register(r: &mut Registry) {
         "Check whether newly added entities are automatically exposed to a voice assistant via the WebSocket API (homeassistant/expose_new_entities/get; needs an admin token). Returns { expose_new }. The default is true for 'conversation' (Assist) and false for 'cloud.alexa' and 'cloud.google_assistant'; even when true, only entities in Home Assistant's default-exposed domains and device classes qualify.",
         shape(vec![("assistant", string_enum(&["conversation", "cloud.alexa", "cloud.google_assistant"]).describe("'conversation', 'cloud.alexa' or 'cloud.google_assistant'"))]),
         |ctx, args| async move {
-    ctx.ws.command("homeassistant/expose_new_entities/get", Value::Object(defined(&args, &["assistant"]))).await
+    ctx.ws.command_defined("homeassistant/expose_new_entities/get", Value::Object(defined(&args, &["assistant"]))).await
         },
     );
 

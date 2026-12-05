@@ -1,4 +1,4 @@
-import { c, get, res, text, hang, wsError, wsResult, wsClose, wsHang } from "../lib.mjs";
+import { c, get, res, text, hang, wsError, wsResult, wsClose, wsHang, omitted } from "../lib.mjs";
 
 const AUTO = "automation.morning";
 const autoRoute = (attributes = { id: "123" }) =>
@@ -33,7 +33,7 @@ const sorted = (label, items) =>
   c("list_traces", { entity_id: "script.morning" }, [wsResult("trace/list", items)], label);
 const ts = (run_id, start) => ({ run_id, timestamp: { start } });
 
-export default [
+const cases = [
   c(
     "list_traces",
     { entity_id: AUTO },
@@ -573,3 +573,5 @@ export default [
     "ws closed",
   ),
 ];
+
+export default [...cases, ...omitted(cases)];

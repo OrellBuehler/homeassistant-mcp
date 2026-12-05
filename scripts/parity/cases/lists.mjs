@@ -14,6 +14,7 @@ import {
   wsResult,
   wsSend,
   wsTerminate,
+  omitted,
 } from "../lib.mjs";
 
 const calendars = [
@@ -71,7 +72,7 @@ const create = {
 };
 const update = { ...create, uid: "u1" };
 
-export default [
+const cases = [
   c("list_calendars", {}, [get("/api/calendars", calendars)], "list"),
   c("list_calendars", {}, [get("/api/calendars", [])], "empty"),
   c("list_calendars", { ignored: 1 }, [get("/api/calendars", calendars)], "arguments are ignored"),
@@ -528,3 +529,5 @@ export default [
   c("reorder_shopping_list", { item_ids: "a" }, [], "string item_ids"),
   c("reorder_shopping_list", { item_ids: [1] }, [], "numeric item id"),
 ];
+
+export default [...cases, ...omitted(cases)];

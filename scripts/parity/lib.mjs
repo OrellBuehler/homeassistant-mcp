@@ -41,3 +41,20 @@ export const c = (tool, args = {}, routes = [], label = "", opts = {}) => ({
 });
 
 export const sequence = (...responses) => ({ __sequence: responses });
+
+export const omitted = (cases) => {
+  const seen = new Set();
+  const out = [];
+  for (const item of cases) {
+    if (item.side === "refused" || item.noOmit) continue;
+    item.routes.forEach((r, i) => {
+      if (r.kind !== "ws" || !("result" in r.spec) || r.spec.result === undefined) return;
+      const key = `${item.tool}|${r.type}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const routes = item.routes.map((x, j) => (j === i ? wsResult(r.type, undefined) : x));
+      out.push({ ...item, routes, label: `result omitted (${r.type})`, expectWs: r.type });
+    });
+  }
+  return out;
+};

@@ -191,7 +191,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("entity_id", todo_entity())]),
         |ctx, args| async move {
             ctx.ws
-                .command("todo/item/list", json!({"entity_id": args.req("entity_id")}))
+                .command_defined("todo/item/list", json!({"entity_id": args.req("entity_id")}))
                 .await
         },
     );
@@ -229,7 +229,7 @@ pub fn register(r: &mut Registry) {
         "list_shopping_list_items",
         "List all items of the Shopping list integration via shopping_list/items: [{ id, name, complete }] in list order. Requires the Shopping list integration to be set up; the same list is also exposed as a to-do entity (typically todo.shopping_list, with uid = id and summary = name).",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("shopping_list/items").await },
+        |ctx, _args| async move { ctx.ws.command_defined("shopping_list/items", Value::Null).await },
     );
 
     r.tool(
@@ -238,7 +238,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("name", string().describe("Item name, e.g. 'Milk'"))]),
         |ctx, args| async move {
             ctx.ws
-                .command("shopping_list/items/add", json!({"name": args.req("name")}))
+                .command_defined("shopping_list/items/add", json!({"name": args.req("name")}))
                 .await
         },
     );
@@ -270,7 +270,7 @@ pub fn register(r: &mut Registry) {
                 }
             }
             ctx.ws
-                .command("shopping_list/items/update", Value::Object(payload))
+                .command_defined("shopping_list/items/update", Value::Object(payload))
                 .await
         },
     );
@@ -281,7 +281,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("item_id", shopping_item_id())]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "shopping_list/items/remove",
                     json!({"item_id": args.req("item_id")}),
                 )

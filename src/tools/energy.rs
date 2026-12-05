@@ -219,7 +219,7 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             let prefs = args.get("prefs").cloned().unwrap_or_else(|| json!({}));
-            ctx.ws.command("energy/save_prefs", prefs).await
+            ctx.ws.command_defined("energy/save_prefs", prefs).await
         },
     );
 
@@ -460,7 +460,7 @@ pub fn register(r: &mut Registry) {
             let idx = find_source(&sources, "grid", None)?;
             let next = upsert_source(sources, idx, &args, "grid");
             ctx.ws
-                .command("energy/save_prefs", json!({"energy_sources": next}))
+                .command_defined("energy/save_prefs", json!({"energy_sources": next}))
                 .await
         },
     );
@@ -492,7 +492,7 @@ pub fn register(r: &mut Registry) {
             let idx = find_source(&sources, "solar", Some(args.req("stat_energy_from")))?;
             let next = upsert_source(sources, idx, &args, "solar");
             ctx.ws
-                .command("energy/save_prefs", json!({"energy_sources": next}))
+                .command_defined("energy/save_prefs", json!({"energy_sources": next}))
                 .await
         },
     );

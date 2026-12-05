@@ -247,7 +247,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![("entity_id", string().describe("The entity_id to check, e.g. 'sensor.power'"))]),
         |ctx, args| async move {
     ctx.ws
-        .command(
+        .command_defined(
             "recorder/entity_options/get",
             Value::Object(defined(&args, &["entity_id"])),
         )

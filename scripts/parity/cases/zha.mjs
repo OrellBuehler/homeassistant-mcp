@@ -1,4 +1,4 @@
-import { c, wsClose, wsError, wsHang, wsResult } from "../lib.mjs";
+import { c, wsClose, wsError, wsHang, wsResult, omitted } from "../lib.mjs";
 
 const GROUPS = "zha/groups";
 const GROUPABLE = "zha/devices/groupable";
@@ -62,7 +62,7 @@ const createWith = (members, label) =>
     label,
   );
 
-export default [
+const cases = [
   c("list_zha_groups", {}, [wsResult(GROUPS, [{ group_id: 1, name: "Iris TV", members: [] }])]),
   c("list_zha_groups", {}, [wsResult(GROUPS, [])], "empty"),
   c("list_zha_groups", {}, [wsResult(GROUPS, null)], "null result"),
@@ -465,3 +465,5 @@ export default [
   c("remove_zha_group", { group_ids: [7] }, [wsHang(REMOVE)], "websocket timeout", { slow: true }),
   c("remove_zha_group", { group_ids: [7] }, [], "connection refused", { side: "refused" }),
 ];
+
+export default [...cases, ...omitted(cases)];

@@ -423,7 +423,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "repairs/get_issue_data",
                     json!({"domain": args.req("domain"), "issue_id": args.req("issue_id")}),
                 )
@@ -578,21 +578,21 @@ pub fn register(r: &mut Registry) {
         "get_hardware_info",
         "Get information about the hardware Home Assistant runs on via the WebSocket API (hardware/info): entries with name, board (hassio_board_id, manufacturer, model, revision), dongle (USB vid, pid, serial_number, manufacturer, description), config_entries and url — e.g. a Raspberry Pi/Green/Yellow board or a Zigbee/Z-Wave stick. Returns { hardware: [...] }, empty on generic installs. Requires the hardware integration (part of default_config).",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("hardware/info").await },
+        |ctx, _args| async move { ctx.ws.command_defined("hardware/info", Value::Null).await },
     );
 
     r.tool(
         "get_network_config",
         "Get Home Assistant's network adapters and which of them are configured for discovery and local services via the WebSocket API (network): { adapters: [{ name, index, enabled, auto, default, ipv4, ipv6 }], configured_adapters }. Read-only. Requires an admin token.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("network").await },
+        |ctx, _args| async move { ctx.ws.command_defined("network", Value::Null).await },
     );
 
     r.tool(
         "get_network_urls",
         "Get the URLs Home Assistant considers its own via the WebSocket API (network/url): { internal, external, cloud }, each a URL or null when not available. Useful when generating links or checking that the Home Assistant URL settings are correct.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("network/url").await },
+        |ctx, _args| async move { ctx.ws.command_defined("network/url", Value::Null).await },
     );
 
     r.tool(
@@ -654,14 +654,14 @@ pub fn register(r: &mut Registry) {
         "get_analytics_preferences",
         "Get Home Assistant's analytics settings via the WebSocket API (analytics): { preferences: { base, usage, statistics, diagnostics }, onboarded } — which anonymous data categories are shared with the Home Assistant project. Read-only. Requires an admin token.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("analytics").await },
+        |ctx, _args| async move { ctx.ws.command_defined("analytics", Value::Null).await },
     );
 
     r.tool(
         "get_recorder_info",
         "Get the status of the recorder (the database behind history and statistics) via the WebSocket API (recorder/info): recording, thread_running, backlog and max_backlog (events queued for the database), migration_in_progress, migration_is_live and db_in_default_location. A growing backlog or recording=false explains missing history.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("recorder/info").await },
+        |ctx, _args| async move { ctx.ws.command_defined("recorder/info", Value::Null).await },
     );
 
     r.tool(
@@ -747,7 +747,7 @@ pub fn register(r: &mut Registry) {
             if let Some(v) = args.get("variables") {
                 payload.insert("variables".into(), v.clone());
             }
-            ctx.ws.command("test_condition", Value::Object(payload)).await
+            ctx.ws.command_defined("test_condition", Value::Object(payload)).await
         },
     );
 
@@ -847,7 +847,7 @@ pub fn register(r: &mut Registry) {
                 args.bool("expand_group"),
                 args.bool("primary_entities_only"),
             )?;
-            ctx.ws.command("extract_from_target", payload).await
+            ctx.ws.command_defined("extract_from_target", payload).await
         },
     );
 
@@ -875,7 +875,7 @@ pub fn register(r: &mut Registry) {
                 args.bool("expand_group"),
                 args.bool("primary_entities_only"),
             )?;
-            ctx.ws.command("explain_target", payload).await
+            ctx.ws.command_defined("explain_target", payload).await
         },
     );
 
@@ -888,7 +888,7 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             ctx.ws
-                .command("slugify", json!({"text": args.req("text")}))
+                .command_defined("slugify", json!({"text": args.req("text")}))
                 .await
         },
     );
@@ -948,7 +948,7 @@ pub fn register(r: &mut Registry) {
             };
             let mut payload = Map::new();
             payload.insert(key.into(), automation);
-            ctx.ws.command(command, Value::Object(payload)).await
+            ctx.ws.command_defined(command, Value::Object(payload)).await
         },
     );
 
@@ -989,7 +989,7 @@ pub fn register(r: &mut Registry) {
         "get_weather_convertible_units",
         "List the units weather entities can be converted between via the WebSocket API (weather/convertible_units): { units: { pressure_unit, temperature_unit, visibility_unit, precipitation_unit, wind_speed_unit } }, each a sorted list — the valid values for a weather entity's unit options.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("weather/convertible_units").await },
+        |ctx, _args| async move { ctx.ws.command_defined("weather/convertible_units", Value::Null).await },
     );
 
     r.tool(

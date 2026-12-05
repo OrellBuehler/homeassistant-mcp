@@ -11,7 +11,7 @@ pub fn register(r: &mut Registry) {
         "list_lovelace_resources",
         "List registered Lovelace (dashboard) resources (lovelace/resources) — the JS/CSS URLs, e.g. /hacsfiles/… bundles, loaded into every dashboard. Each item has an id (use it with update/delete), a type (module/css/js/html) and a url. Only works when the resource registry is in storage mode (lovelace: mode: storage); it is disabled if Lovelace is globally in YAML mode.",
         shape(vec![]),
-        |ctx, _args| async move { ctx.ws.command_bare("lovelace/resources/list").await },
+        |ctx, _args| async move { ctx.ws.command_defined("lovelace/resources/list", Value::Null).await },
     );
 
     r.tool(
@@ -33,7 +33,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             ctx.ws
-                .command(
+                .command_defined(
                     "lovelace/resources/create",
                     json!({"url": args.req("url"), "res_type": args.str("res_type").unwrap_or("module")}),
                 )
@@ -71,7 +71,7 @@ pub fn register(r: &mut Registry) {
                 }
             }
             ctx.ws
-                .command("lovelace/resources/update", Value::Object(payload))
+                .command_defined("lovelace/resources/update", Value::Object(payload))
                 .await
         },
     );

@@ -1,5 +1,4 @@
 use crate::prelude::*;
-use crate::tools::raw::INVALID_RESULT;
 
 const SECRET_KEYS: [&str; 6] = [
     "token",
@@ -21,13 +20,6 @@ fn strip_secrets(value: Value) -> Value {
         ),
         other => other,
     }
-}
-
-async fn fetch(ctx: &Ctx, ty: &str, payload: Value) -> Result<Value> {
-    ctx.ws
-        .command_opt(ty, payload)
-        .await?
-        .ok_or_else(|| Error::named("InvalidToolResult", INVALID_RESULT))
 }
 
 fn group_ids() -> S {
@@ -105,7 +97,7 @@ pub fn register(r: &mut Registry) {
         shape(vec![]),
         |ctx, _args| async move {
             Ok(strip_secrets(
-                fetch(&ctx, "auth/current_user", Value::Null).await?,
+                ctx.ws.command_defined("auth/current_user", Value::Null).await?,
             ))
         },
     );
@@ -147,7 +139,7 @@ pub fn register(r: &mut Registry) {
                 vec![("name", json!(args.req("name")))],
                 &["group_ids", "local_only"],
             );
-            Ok(strip_secrets(fetch(&ctx, "config/auth/create", body).await?))
+            Ok(strip_secrets(ctx.ws.command_defined("config/auth/create", body).await?))
         },
     );
 
@@ -202,7 +194,7 @@ pub fn register(r: &mut Registry) {
                 vec![("user_id", json!(user_id))],
                 &["name", "is_active", "group_ids", "local_only"],
             );
-            Ok(strip_secrets(fetch(&ctx, "config/auth/update", body).await?))
+            Ok(strip_secrets(ctx.ws.command_defined("config/auth/update", body).await?))
         },
     );
 
@@ -340,7 +332,7 @@ pub fn register(r: &mut Registry) {
                 ));
             }
             let body = payload(&args, vec![], &["name", "picture"]);
-            fetch(&ctx, "person/update_own_profile", body).await
+            ctx.ws.command_defined("person/update_own_profile", body).await
         },
     );
 }
