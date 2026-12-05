@@ -1096,6 +1096,19 @@ export default [
     ],
     "seventy entries",
   ),
+  ...[1e21, 9007199254740991].map((limit) =>
+    c(
+      "list_integration_setup_times",
+      { limit },
+      [
+        ws("integration/setup_info", [
+          { domain: "a", seconds: 1 },
+          { domain: "b", seconds: 2 },
+        ]),
+      ],
+      `huge limit ${limit}`,
+    ),
+  ),
   c(
     "list_integration_setup_times",
     {},
