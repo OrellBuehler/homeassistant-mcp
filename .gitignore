@@ -1,8 +1,10 @@
-node_modules/
-dist/
 docs/
 coverage/
 *.log
 .env
 .env.*
 site/tools.json
+target/
+binaries/
+*.tgz
+node_modules/

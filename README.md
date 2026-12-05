@@ -3,7 +3,6 @@
 [![npm](https://img.shields.io/npm/v/@orellbuehler/homeassistant-mcp.svg)](https://www.npmjs.com/package/@orellbuehler/homeassistant-mcp)
 [![npm downloads](https://img.shields.io/npm/dm/@orellbuehler/homeassistant-mcp.svg)](https://www.npmjs.com/package/@orellbuehler/homeassistant-mcp)
 [![CI](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ci.yml)
-[![node](https://img.shields.io/node/v/@orellbuehler/homeassistant-mcp.svg)](https://nodejs.org)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![HA API drift](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml/badge.svg)](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml)
 
@@ -32,8 +31,9 @@ Point Claude (or any MCP client) at it and the agent can:
   `fire_event`) and the raw API passthrough are **off by default**; a read-only mode removes every
   write tool.
 
-216 tools in 25 toolsets (172 enabled by default), zero install (`npx`), works with Claude
-Code, Claude Desktop, Cursor, and any other MCP client. The tools are
+216 tools in 25 toolsets (172 enabled by default), a single native binary that runs through `npx`
+or as a [downloaded file](#prebuilt-binary), and works with Claude Code, Claude Desktop, Cursor,
+and any other MCP client. The tools are
 [checked against every Home Assistant release](#api-drift-detection).
 
 ## Example prompts
@@ -77,7 +77,7 @@ It is built for **using** the home (read state, call actions); this project is b
 | Check config, Energy dashboard, ZHA groups, HACS    | no                                                  | yes                                                         |
 | Limit access to entities exposed to Assist          | yes (Device control set)                            | no (sees what the token's user sees)                        |
 | Choose which tools the agent gets                   | per tool set, plus read-only mode                   | per toolset and per tool, plus read-only mode               |
-| Connection                                          | HTTP at `/api/mcp`, OAuth (Claude Code needs HTTPS) | local stdio via `npx`, long-lived token                     |
+| Connection                                          | HTTP at `/api/mcp`, OAuth (Claude Code needs HTTPS) | local stdio, native binary, long-lived token                |
 
 Compared against the built-in tool sets as of Home Assistant 2026.11.3. Use the built-in server for an
 assistant that operates the home, scoped to the entities you expose to voice assistants. Use this
@@ -85,9 +85,15 @@ one for an agent that maintains it — most of that work has no action to call, 
 
 ## Install
 
+The server is a single native binary; every option below installs the same one.
+
+### npx
+
 The package is published as
 [`@orellbuehler/homeassistant-mcp`](https://www.npmjs.com/package/@orellbuehler/homeassistant-mcp)
-and runs directly with `npx` — no clone or build needed:
+and runs directly with `npx`, no clone or build needed. It needs Node.js 18 or newer and bundles
+the prebuilt binaries for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64) behind a small
+launcher.
 
 ```bash
 claude mcp add homeassistant \
@@ -97,8 +103,92 @@ claude mcp add homeassistant \
 ```
 
 See [Usage with Claude Code](#usage-with-claude-code) for the equivalent JSON config. For any other
-MCP client, run the package directly — `npx -y @orellbuehler/homeassistant-mcp` with `HASS_URL` and
-`HASS_TOKEN` set in the environment. Requires Node.js 20+.
+MCP client, run the package directly: `npx -y @orellbuehler/homeassistant-mcp` with `HASS_URL` and
+`HASS_TOKEN` set in the environment. Pin a version (`@orellbuehler/homeassistant-mcp@1.1.0`) if a
+new release should only be picked up when you choose to update.
+
+### Prebuilt binary
+
+Download the file for your system from the
+[latest GitHub Release](https://github.com/OrellBuehler/homeassistant-mcp/releases/latest):
+
+| System                         | File                              |
+| ------------------------------ | --------------------------------- |
+| Linux x64 (static, any distro) | `homeassistant-mcp-linux-x64`     |
+| Linux arm64 (static)           | `homeassistant-mcp-linux-arm64`   |
+| macOS, Intel                   | `homeassistant-mcp-darwin-x64`    |
+| macOS, Apple silicon           | `homeassistant-mcp-darwin-arm64`  |
+| Windows x64                    | `homeassistant-mcp-win32-x64.exe` |
+
+Check it against `SHA256SUMS` from the same release, and make it executable (not needed on
+Windows):
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS                          # Linux
+grep homeassistant-mcp-darwin-arm64 SHA256SUMS | shasum -a 256 --check  # macOS
+chmod +x homeassistant-mcp-linux-x64
+```
+
+On Windows, compare `(Get-FileHash .\homeassistant-mcp-win32-x64.exe).Hash` with the matching line of
+`SHA256SUMS`. On macOS a browser download may carry a quarantine flag; remove it with
+`xattr -d com.apple.quarantine homeassistant-mcp-darwin-arm64`.
+
+Register the path of the binary instead of `npx`. The `--env` flags must come before the `--`
+separator:
+
+```bash
+claude mcp add homeassistant \
+  --env HASS_URL=http://homeassistant.local:8123 \
+  --env HASS_TOKEN=your-long-lived-access-token \
+  -- /path/to/homeassistant-mcp-linux-x64
+```
+
+```json
+{
+  "mcpServers": {
+    "homeassistant": {
+      "command": "/path/to/homeassistant-mcp-linux-x64",
+      "env": {
+        "HASS_URL": "http://homeassistant.local:8123",
+        "HASS_TOKEN": "your-long-lived-access-token"
+      }
+    }
+  }
+}
+```
+
+Pointing `command` at the binary avoids the Node launcher process that `npx` keeps running next to
+it.
+
+### From source
+
+Needs Rust 1.85 or newer:
+
+```bash
+cargo install --git https://github.com/OrellBuehler/homeassistant-mcp
+```
+
+This puts `homeassistant-mcp` in `~/.cargo/bin`; use that path as the `command` of your MCP client.
+
+## Upgrading from the TypeScript releases
+
+Version 1.1.0 replaces the TypeScript implementation with a Rust one. Tool names, descriptions,
+input schemas, validation messages, outputs, the environment variables and the read-only and
+toolset gating are unchanged, so existing configurations keep working, including
+`npx -y @orellbuehler/homeassistant-mcp`. User-visible differences:
+
+- The npm package now carries prebuilt binaries instead of `dist/index.js`. It needs Node.js 18 or
+  newer (previously 20) and only supports the five platforms listed above; other systems build
+  from source with `cargo install`. If you ran the server with `node /path/to/dist/index.js`,
+  switch to `npx`, the downloaded binary or the `cargo install` binary.
+- `tools/list` no longer carries the per-tool `execution` field (`taskSupport: "forbidden"`) that
+  the TypeScript SDK added. It only tells clients that a tool cannot run as a task, which is also
+  what an absent field means.
+- Malformed JSON-RPC requests get different error codes and messages. For example, `tools/call`
+  without parameters, or with `arguments` that are not an object, is rejected with `-32601`
+  instead of a validation message, and `arguments: null` is accepted instead of rejected. Unknown
+  methods name the method in the error message. Requests from a normal MCP client are not
+  affected.
 
 ## Getting a token
 
@@ -144,8 +234,8 @@ Add the server to `~/.claude/settings.json` (or a project `.mcp.json`):
 }
 ```
 
-If you built from source instead, use `"command": "node"` with
-`"args": ["/path/to/homeassistant-mcp/dist/index.js"]`. Restart Claude Code and the tools are
+To run a downloaded or `cargo install`ed binary instead, set `"command"` to its path and drop
+`"args"` (see [Prebuilt binary](#prebuilt-binary)). Restart Claude Code and the tools are
 available immediately. Verify with `claude mcp list` (should show `homeassistant ✓ connected`) or
 `/mcp` inside a session.
 
@@ -392,48 +482,59 @@ integration you still reference in YAML will break that config, so check usage f
 ## Development
 
 ```bash
-npm install
-npm run build         # tsc -> dist/
-npm test              # vitest run
-npm run typecheck     # tsc --noEmit
-npm run lint          # eslint src
-npm run format:check  # prettier --check .
-npm run api:check     # every command/route the tools call exists in ha-api/snapshot.json
-npm run api:uncovered # Home Assistant commands/routes no tool uses yet
-npm run docs          # regenerate TOOLS.md from the registered tools
-npm run site          # write site/tools.json for the website (after a build)
+cargo build --release                        # target/release/homeassistant-mcp
+cargo test                                   # unit and integration tests (wiremock, no real Home Assistant)
+cargo fmt --check                            # cargo fmt to fix
+cargo clippy --all-targets -- -D warnings
+node scripts/ha-api.mjs check                # every command/route the tools call exists in ha-api/snapshot.json
+node scripts/ha-api.mjs uncovered            # Home Assistant commands/routes no tool uses yet
+node scripts/tool-docs.mjs                   # regenerate TOOLS.md from the registered tools
+node scripts/tool-docs.mjs site              # write site/tools.json for the website
+scripts/check-npm-package.sh                 # pack the npm package and start it (needs binaries/linux-x64/homeassistant-mcp)
 ```
 
-Run a single test file:
+The Node scripts have no dependencies. `tool-docs.mjs` runs `cargo run -- --tool-table`, a hidden
+flag that prints the toolset table as JSON; set `TOOL_DOCS_BIN` to use an existing binary instead.
+
+Run a single test file or pattern:
 
 ```bash
-npx vitest run src/__tests__/entities.test.ts
+cargo test --test entities
+cargo test --test entities list_entities
 ```
 
 ## CI / Releasing
 
-- **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests:
-  `format:check`, `lint`, `typecheck`, `api:check` (once) and `test` + `build` on Node 20 and 22,
-  plus a check that `TOOLS.md` is up to date.
-- **HA API drift** (`.github/workflows/ha-api-drift.yml`) — see [below](#api-drift-detection).
-- **Pages** (`.github/workflows/pages.yml`) builds the tool data and deploys `site/` to GitHub
-  Pages on pushes to `main`.
-- **Publish** (`.github/workflows/publish.yml`) runs when a GitHub Release is published. It builds,
-  tests, and publishes to npm using [trusted publishing](https://docs.npmjs.com/trusted-publishers)
-  (OIDC) — **no `NPM_TOKEN` secret required**, with provenance generated automatically. It skips
-  publishing if that version is already on npm.
+- **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: `cargo fmt
+--check`, `clippy`, `cargo test`, the HA API check, a check that `TOOLS.md` is up to date, a build
+  of all five targets (`build.yml`, a reusable workflow also used by `publish.yml`) and
+  `scripts/check-npm-package.sh`.
+- **HA API drift** (`.github/workflows/ha-api-drift.yml`): see [below](#api-drift-detection).
+- **Pages** (`.github/workflows/pages.yml`) generates the tool data from the binary and deploys
+  `site/` to GitHub Pages on pushes to `main`.
+- **Publish** (`.github/workflows/publish.yml`) runs when a GitHub Release is published. It builds
+  the five targets (Linux x64 and arm64 as static musl, macOS x64 and arm64, Windows x64), runs the
+  tests and `scripts/check-npm-package.sh`, and publishes to npm using
+  [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): **no `NPM_TOKEN` secret
+  required**, with provenance generated automatically. It skips publishing if that version is
+  already on npm. For releases it then attaches `homeassistant-mcp-<platform>[.exe]` and
+  `SHA256SUMS` to the GitHub Release.
 
 One-time setup on npmjs.com: open the package's **Settings → Trusted Publisher** and add a GitHub
 Actions publisher for repository `OrellBuehler/homeassistant-mcp` with workflow `publish.yml`. If the
 package doesn't exist on npm yet, do one manual `npm publish --access public` (after `npm login`) to
 create it, then add the trusted publisher for all future releases.
 
-Cut a release:
+Cut a release. `Cargo.toml` and `package.json` must carry the same version
+(`scripts/check-npm-package.sh` checks it):
 
 ```bash
-npm version patch          # bumps package.json + creates a vX.Y.Z tag (use minor/major as needed)
+# bump `version` in Cargo.toml and package.json, then
+cargo update -w
+git commit -am "release 1.2.0"
+git tag v1.2.0
 git push --follow-tags
-gh release create "v$(node -p "require('./package.json').version")" --generate-notes
+gh release create v1.2.0 --generate-notes
 ```
 
 ## API drift detection
@@ -442,9 +543,11 @@ Home Assistant's WebSocket API has no published schema, so `scripts/ha-api.mjs` 
 Home Assistant core source: every WebSocket command with its parameters and every REST route. The
 result is committed as `ha-api/snapshot.json`, pinned to a Home Assistant version.
 
-- `npm run api:check` (part of CI) fails if a tool calls a command or route that is not in the
-  snapshot. Commands from custom integrations that are not in core (HACS) are listed in
-  `ha-api/allow.json`.
+- `node scripts/ha-api.mjs check` (part of CI) fails if a tool calls a command or route that is not
+  in the snapshot. It finds them by scanning `src/tools/*.rs` for `.command("…")` calls and
+  `"/api/…"` string literals. Commands from custom integrations that are not in core (HACS) are
+  listed in `ha-api/allow.json`, and so are commands and routes the tools build at runtime
+  (under `used`), which the scan cannot see.
 - The weekly **HA API drift** workflow compares the snapshot with the latest Home Assistant release.
   When something changed it opens a pull request that updates the snapshot and lists added, removed
   and changed commands, and it fails if a command this server uses was removed or changed. It needs
@@ -452,8 +555,8 @@ result is committed as `ha-api/snapshot.json`, pinned to a Home Assistant versio
   it the report is filed as an issue instead.
 - Run it for a specific version from the Actions tab (`workflow_dispatch`, input `version`).
 
-The extraction is static, so commands whose names are built at runtime can be missed, and a changed
-parameter type shows up only as "schema body changed".
+The extraction is static, so commands whose names are built at runtime can be missed (list them in
+`ha-api/allow.json`), and a changed parameter type shows up only as "schema body changed".
 
 ## License
 

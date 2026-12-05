@@ -207,7 +207,6 @@ function extract(haDir) {
 function normalizePath(path) {
   return path
     .split(/[?#]/)[0]
-    .replace(/\$\{[^}]*\}/g, "{}")
     .replace(/\{[^}]*\}/g, "{}")
     .replace(/\/$/, "");
 }
@@ -216,15 +215,13 @@ function usage() {
   const ws = new Map();
   const rest = new Map();
   const add = (map, key, file) => map.set(key, [...new Set([...(map.get(key) ?? []), file])]);
-  for (const file of walk(TOOLS_DIR, ".ts")) {
+  for (const file of walk(TOOLS_DIR, ".rs")) {
     const source = readFileSync(file, "utf8");
     const name = relative(ROOT, file);
-    for (const m of source.matchAll(/\.command\(\s*["`]([^"`$]+)["`]/g)) add(ws, m[1], name);
-    for (const m of source.matchAll(/WS_COMMANDS?\b[^=]*=\s*(\[[^\]]*\]|\{[^}]*\})/g)) {
-      for (const s of m[1].matchAll(/"([a-z_0-9]+\/[a-z_0-9/]+)"/g)) add(ws, s[1], name);
-    }
-    for (const m of source.matchAll(/["`](\/api\/[^"`\s]*)["`]/g)) {
-      const path = normalizePath(m[1].replace(/([^/])\$\{[^}]*\}$/, "$1"));
+    for (const m of source.matchAll(/\.command(?:_bare|_defined|_opt)?\(\s*"([^"{\\]+)"/g))
+      add(ws, m[1], name);
+    for (const m of source.matchAll(/"(\/api\/[^"\s]*)"/g)) {
+      const path = normalizePath(m[1].replace(/([^/])\{[^}]*\}$/, "$1"));
       if (path !== "/api") add(rest, path, name);
     }
   }
@@ -366,7 +363,13 @@ if (mode === "snapshot") {
   );
 } else if (mode === "check") {
   const snapshot = loadJson(SNAPSHOT);
-  const { missing, coverage } = check(snapshot);
+  const { missing, coverage, used } = check(snapshot);
+  const scanned = (map) =>
+    [...map.values()].filter((files) => files.some((f) => f !== "ha-api/allow.json")).length;
+  if (scanned(used.ws) === 0 || scanned(used.rest) === 0) {
+    console.error("The scan of src/tools/**/*.rs found no WebSocket commands or REST routes.");
+    process.exit(1);
+  }
   console.log(
     `Home Assistant ${snapshot.version}: this server uses ${coverage.ws} of ${snapshot.ws.length} WebSocket commands and ${coverage.rest} of ${snapshot.rest.length} REST routes`,
   );
@@ -378,6 +381,11 @@ if (mode === "snapshot") {
       console.error(`  ${m.kind.padEnd(4)} ${m.name}  (${m.files.join(", ")})`);
     process.exit(1);
   }
+} else if (mode === "used") {
+  const used = usage();
+  const plain = (map) =>
+    Object.fromEntries([...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  console.log(JSON.stringify({ ws: plain(used.ws), rest: plain(used.rest) }, null, 1));
 } else if (mode === "uncovered") {
   const snapshot = loadJson(SNAPSHOT);
   const used = usage();
