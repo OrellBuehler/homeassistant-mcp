@@ -18,14 +18,16 @@ fn show(v: Option<&Value>) -> String {
     }
 }
 
-async fn get_prefs(ctx: &Ctx) -> Result<Value> {
-    match ctx.ws.command_bare("energy/get_prefs").await {
+async fn get_prefs(ctx: &Ctx) -> Result<Option<Value>> {
+    match ctx.ws.command_opt("energy/get_prefs", Value::Null).await {
         Ok(v) => Ok(v),
         Err(e) => {
             if e.has_code("ERR_NOT_FOUND")
                 || e.to_string().to_ascii_lowercase().contains("no prefs")
             {
-                Ok(json!({"energy_sources": [], "device_consumption": []}))
+                Ok(Some(
+                    json!({"energy_sources": [], "device_consumption": []}),
+                ))
             } else {
                 Err(e)
             }
@@ -33,8 +35,8 @@ async fn get_prefs(ctx: &Ctx) -> Result<Value> {
     }
 }
 
-fn list_of(prefs: &Value, key: &str, method: &str, name: &str) -> Result<Vec<Value>> {
-    match present(read(prefs, key)?) {
+fn list_of(prefs: Option<&Value>, key: &str, method: &str, name: &str) -> Result<Vec<Value>> {
+    match present(read_in(prefs, key)?) {
         None => Ok(Vec::new()),
         Some(Value::Array(a)) => Ok(a.clone()),
         Some(_) => Err(Error::named(
@@ -102,14 +104,14 @@ fn index_prop(list: Option<&Value>, i: usize, key: Option<&str>) -> Value {
 }
 
 fn correlate(
-    result: &Value,
-    prefs: &Value,
+    result: Option<&Value>,
+    prefs: Option<&Value>,
     key: &str,
     out_key: &str,
     pref_key: &str,
     stat: bool,
 ) -> Result<Value> {
-    let issues_list = match present(read(result, key)?) {
+    let issues_list = match present(read_in(result, key)?) {
         None => Vec::new(),
         Some(Value::Array(a)) => a.clone(),
         Some(_) => {
@@ -121,7 +123,7 @@ fn correlate(
     };
     let mut rows = Vec::new();
     for (i, issues) in issues_list.into_iter().enumerate() {
-        let list = read(prefs, pref_key)?;
+        let list = read_in(prefs, pref_key)?;
         let subject = if stat {
             index_prop(list, i, Some("stat_consumption"))
         } else {
@@ -184,7 +186,7 @@ pub fn register(r: &mut Registry) {
         "get_energy_prefs",
         "Get the current Energy dashboard preferences (EnergyPreferences) over the WebSocket API: energy_sources (grid/solar/battery/gas/water) and the device_consumption list shown under 'Individual devices'. Returns an empty object if energy has not been configured yet.",
         shape(vec![]),
-        |ctx, _args| async move { get_prefs(&ctx).await },
+        |ctx, _args| async move { get_prefs(&ctx).await?.ok_or_else(Error::invalid_result) },
     );
 
     r.tool(
@@ -226,7 +228,7 @@ pub fn register(r: &mut Registry) {
             let entity_ids = args.strings("entity_ids").unwrap_or_default();
             let names = args.strings("names");
             let prefs = get_prefs(&ctx).await?;
-            let existing = list_of(&prefs, "device_consumption", "map", "existing")?;
+            let existing = list_of(prefs.as_ref(), "device_consumption", "map", "existing")?;
             let mut present_ids: Vec<String> = Vec::new();
             for d in &existing {
                 if let Some(s) = read(d, "stat_consumption")?.and_then(Value::as_str) {
@@ -274,13 +276,13 @@ pub fn register(r: &mut Registry) {
 
             let updated = ctx
                 .ws
-                .command("energy/save_prefs", json!({"device_consumption": next}))
+                .command_opt("energy/save_prefs", json!({"device_consumption": next}))
                 .await?;
             let mut out = Map::new();
             out.insert("added".into(), json!(added));
             out.insert("skipped".into(), json!(skipped));
             out.insert("warnings".into(), Value::Array(warnings));
-            if let Some(v) = read(&updated, "device_consumption")? {
+            if let Some(v) = read_in(updated.as_ref(), "device_consumption")? {
                 out.insert("device_consumption".into(), v.clone());
             }
             Ok(Value::Object(out))
@@ -297,7 +299,7 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
             let remove = args.strings("entity_ids").unwrap_or_default();
             let prefs = get_prefs(&ctx).await?;
-            let existing = list_of(&prefs, "device_consumption", "filter", "existing")?;
+            let existing = list_of(prefs.as_ref(), "device_consumption", "filter", "existing")?;
             let matches = |d: &Value| -> Result<bool> {
                 Ok(read(d, "stat_consumption")?
                     .and_then(Value::as_str)
@@ -317,11 +319,11 @@ pub fn register(r: &mut Registry) {
             }
             let updated = ctx
                 .ws
-                .command("energy/save_prefs", json!({"device_consumption": next}))
+                .command_opt("energy/save_prefs", json!({"device_consumption": next}))
                 .await?;
             let mut out = Map::new();
             out.insert("removed".into(), Value::Array(removed));
-            if let Some(v) = read(&updated, "device_consumption")? {
+            if let Some(v) = read_in(updated.as_ref(), "device_consumption")? {
                 out.insert("device_consumption".into(), v.clone());
             }
             Ok(Value::Object(out))
@@ -334,26 +336,26 @@ pub fn register(r: &mut Registry) {
         shape(vec![]),
         |ctx, _args| async move {
             let prefs = get_prefs(&ctx).await?;
-            let result = ctx.ws.command_bare("energy/validate").await?;
+            let result = ctx.ws.command_opt("energy/validate", Value::Null).await?;
             let device_consumption = correlate(
-                &result,
-                &prefs,
+                result.as_ref(),
+                prefs.as_ref(),
                 "device_consumption",
                 "stat_consumption",
                 "device_consumption",
                 true,
             )?;
             let device_consumption_water = correlate(
-                &result,
-                &prefs,
+                result.as_ref(),
+                prefs.as_ref(),
                 "device_consumption_water",
                 "stat_consumption",
                 "device_consumption_water",
                 true,
             )?;
             let energy_sources = correlate(
-                &result,
-                &prefs,
+                result.as_ref(),
+                prefs.as_ref(),
                 "energy_sources",
                 "source",
                 "energy_sources",
@@ -363,7 +365,7 @@ pub fn register(r: &mut Registry) {
                 "device_consumption": device_consumption,
                 "device_consumption_water": device_consumption_water,
                 "energy_sources": energy_sources,
-                "raw": result,
+                "raw": result.unwrap_or(Value::Null),
             }))
         },
     );
@@ -438,7 +440,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             let prefs = get_prefs(&ctx).await?;
-            let sources = list_of(&prefs, "energy_sources", "findIndex", "sources")?;
+            let sources = list_of(prefs.as_ref(), "energy_sources", "findIndex", "sources")?;
             let idx = find_source(&sources, "grid", None)?;
             let next = upsert_source(sources, idx, &args, "grid");
             ctx.ws
@@ -470,7 +472,7 @@ pub fn register(r: &mut Registry) {
         ]),
         |ctx, args| async move {
             let prefs = get_prefs(&ctx).await?;
-            let sources = list_of(&prefs, "energy_sources", "findIndex", "sources")?;
+            let sources = list_of(prefs.as_ref(), "energy_sources", "findIndex", "sources")?;
             let idx = find_source(&sources, "solar", Some(args.req("stat_energy_from")))?;
             let next = upsert_source(sources, idx, &args, "solar");
             ctx.ws

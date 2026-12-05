@@ -46,12 +46,12 @@ pub fn register(r: &mut Registry) {
                 Some(category) => json!({"categories": [category]}),
                 None => json!({}),
             };
-            let repos = ctx.ws.command("hacs/repositories/list", payload).await?;
+            let repos = ctx.ws.command_opt("hacs/repositories/list", payload).await?;
             let filtered: Vec<&Value> = if args.bool("installed_only") == Some(false) {
-                array_of(&repos, "filtered", "map")?.iter().collect()
+                array_in(repos.as_ref(), "filtered", "map")?.iter().collect()
             } else {
                 let mut kept = Vec::new();
-                for r in array_of(&repos, "repos", "filter")? {
+                for r in array_in(repos.as_ref(), "repos", "filter")? {
                     if truthy(read(r, "installed")?) {
                         kept.push(r);
                     }

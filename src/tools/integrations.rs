@@ -264,9 +264,9 @@ fn summarize_manifest(m: &Value) -> Result<Value> {
     ]))
 }
 
-fn summarize_credential(c: &Value) -> Result<Value> {
-    let id = read(c, "id")?;
-    let p = |key: &str| peek(Some(c), key);
+fn summarize_credential(c: Option<&Value>) -> Result<Value> {
+    let id = read_in(c, "id")?;
+    let p = |key: &str| peek(c, key);
     Ok(object_of(vec![
         ("id", id.cloned()),
         ("domain", p("domain").cloned()),
@@ -276,9 +276,9 @@ fn summarize_credential(c: &Value) -> Result<Value> {
     ]))
 }
 
-fn summarize_diagnostics(d: &Value) -> Result<Value> {
-    let domain = read(d, "domain")?;
-    let handlers = peek(Some(d), "handlers");
+fn summarize_diagnostics(d: Option<&Value>) -> Result<Value> {
+    let domain = read_in(d, "domain")?;
+    let handlers = peek(d, "handlers");
     Ok(object_of(vec![
         ("domain", domain.cloned()),
         (
@@ -332,19 +332,19 @@ pub fn register(r: &mut Registry) {
             }
             let list = ctx
                 .ws
-                .command("config_entries/get", Value::Object(payload))
+                .command_opt("config_entries/get", Value::Object(payload))
                 .await?;
             let rows: Vec<Value> = match args.str("state").filter(|s| !s.is_empty()) {
                 Some(state) => {
                     let mut kept = Vec::new();
-                    for e in array_of(&list, "list", "filter")? {
+                    for e in array_in(list.as_ref(), "list", "filter")? {
                         if matches!(read(e, "state")?, Some(Value::String(s)) if s == state) {
                             kept.push(e.clone());
                         }
                     }
                     kept
                 }
-                None => array_of(&list, "rows", "map")?.clone(),
+                None => array_in(list.as_ref(), "rows", "map")?.clone(),
             };
             let entries = map_rows(&rows, summarize_entry)?;
             Ok(json!({"count": entries.len(), "entries": entries}))
@@ -372,13 +372,13 @@ pub fn register(r: &mut Registry) {
         |ctx, args| async move {
             let list = ctx
                 .ws
-                .command(
+                .command_opt(
                     "config_entries/subentries/list",
                     json!({"entry_id": args.req("entry_id")}),
                 )
                 .await?;
             let mut subentries = Vec::new();
-            for s in array_of(&list, "list", "map")? {
+            for s in array_in(list.as_ref(), "list", "map")? {
                 let subentry_id = read(s, "subentry_id")?;
                 let p = |key: &str| peek(Some(s), key);
                 subentries.push(object_of(vec![
@@ -612,8 +612,11 @@ pub fn register(r: &mut Registry) {
         "List config flows waiting for input that Home Assistant started itself, via the WebSocket API (config_entries/flow/progress; requires an admin token): discovered devices and services ('zeroconf', 'ssdp', 'dhcp', 'bluetooth', ...), reauth requests for broken credentials and similar. Flows you started with start_config_flow or as reconfigure are not listed — keep their flow_id from the start response. Each row has flow_id, handler (the integration domain), step_id, source, unique_id, title_placeholders (usually the device name) and entry_id (for reauth). Continue one with get_config_flow_state and submit_config_flow_step, dismiss it with abort_config_flow, or hide it for good with ignore_config_flow.",
         shape(vec![]),
         |ctx, _args| async move {
-            let list = ctx.ws.command_bare("config_entries/flow/progress").await?;
-            let flows = map_rows(array_of(&list, "list", "map")?, summarize_flow)?;
+            let list = ctx
+                .ws
+                .command_opt("config_entries/flow/progress", Value::Null)
+                .await?;
+            let flows = map_rows(array_in(list.as_ref(), "list", "map")?, summarize_flow)?;
             Ok(json!({"count": flows.len(), "flows": flows}))
         },
     );
@@ -799,18 +802,18 @@ pub fn register(r: &mut Registry) {
             }
             let list = ctx
                 .ws
-                .command("manifest/list", Value::Object(payload))
+                .command_opt("manifest/list", Value::Object(payload))
                 .await?;
             let rows: Vec<Value> = if args.bool("custom_only") == Some(true) {
                 let mut kept = Vec::new();
-                for m in array_of(&list, "list", "filter")? {
+                for m in array_in(list.as_ref(), "list", "filter")? {
                     if matches!(read(m, "is_built_in")?, Some(Value::Bool(false))) {
                         kept.push(m.clone());
                     }
                 }
                 kept
             } else {
-                array_of(&list, "rows", "map")?.clone()
+                array_in(list.as_ref(), "rows", "map")?.clone()
             };
             let manifests = map_rows(&rows, summarize_manifest)?;
             Ok(json!({"count": manifests.len(), "manifests": manifests}))
@@ -862,8 +865,13 @@ pub fn register(r: &mut Registry) {
         "List stored OAuth application credentials via the WebSocket API (application_credentials/list; requires an admin token). Each row has id, domain, client_id, auth_domain and name. The client_secret is deliberately never returned. Use the id with delete_application_credential.",
         shape(vec![]),
         |ctx, _args| async move {
-            let list = ctx.ws.command_bare("application_credentials/list").await?;
-            let credentials = map_rows(array_of(&list, "list", "map")?, summarize_credential)?;
+            let list = ctx
+                .ws
+                .command_opt("application_credentials/list", Value::Null)
+                .await?;
+            let credentials = map_rows(array_in(list.as_ref(), "list", "map")?, |c| {
+                summarize_credential(Some(c))
+            })?;
             Ok(json!({"count": credentials.len(), "credentials": credentials}))
         },
     );
@@ -918,9 +926,9 @@ pub fn register(r: &mut Registry) {
             }
             let created = ctx
                 .ws
-                .command("application_credentials/create", Value::Object(payload))
+                .command_opt("application_credentials/create", Value::Object(payload))
                 .await?;
-            summarize_credential(&created)
+            summarize_credential(created.as_ref())
         },
     );
 
@@ -948,12 +956,14 @@ pub fn register(r: &mut Registry) {
             if let Some(domain) = args.str("domain").filter(|d| !d.is_empty()) {
                 let info = ctx
                     .ws
-                    .command("diagnostics/get", json!({"domain": domain}))
+                    .command_opt("diagnostics/get", json!({"domain": domain}))
                     .await?;
-                return summarize_diagnostics(&info);
+                return summarize_diagnostics(info.as_ref());
             }
-            let list = ctx.ws.command_bare("diagnostics/list").await?;
-            let integrations = map_rows(array_of(&list, "list", "map")?, summarize_diagnostics)?;
+            let list = ctx.ws.command_opt("diagnostics/list", Value::Null).await?;
+            let integrations = map_rows(array_in(list.as_ref(), "list", "map")?, |d| {
+                summarize_diagnostics(Some(d))
+            })?;
             Ok(json!({"count": integrations.len(), "integrations": integrations}))
         },
     );

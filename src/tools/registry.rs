@@ -2,20 +2,6 @@ use crate::prelude::*;
 
 const ENABLE_NOTE: &str = "Enabled entities are not available immediately: Home Assistant loads them after the config entry reloads ('reload_delay' seconds, usually 30) or after a restart where 'require_restart' is set.";
 
-fn items<'a>(list: &'a Value, method: &str, name: &str) -> Result<&'a Vec<Value>> {
-    match list {
-        Value::Array(a) => Ok(a),
-        Value::Null => Err(Error::named(
-            "TypeError",
-            format!("Cannot read properties of null (reading '{method}')"),
-        )),
-        _ => Err(Error::named(
-            "TypeError",
-            format!("{name}.{method} is not a function"),
-        )),
-    }
-}
-
 fn domain_of_value(v: Option<&Value>) -> Result<String> {
     match v {
         Some(Value::String(s)) => Ok(domain_of(s).to_string()),
@@ -60,12 +46,15 @@ pub fn register(r: &mut Registry) {
             ),
         ]),
         |ctx, args| async move {
-            let list = ctx.ws.command_bare("config/entity_registry/list").await?;
+            let list = ctx
+                .ws
+                .command_opt("config/entity_registry/list", Value::Null)
+                .await?;
             let domain = args.str("domain").filter(|d| !d.is_empty());
             let drop_disabled = args.bool("include_disabled") == Some(false);
             let mut rows: Vec<&Value> = Vec::new();
             if domain.is_some() || drop_disabled {
-                rows = items(&list, "filter", "rows")?.iter().collect();
+                rows = array_in(list.as_ref(), "rows", "filter")?.iter().collect();
             }
             if let Some(domain) = domain {
                 let mut kept = Vec::new();
@@ -86,7 +75,7 @@ pub fn register(r: &mut Registry) {
                 rows = kept;
             }
             if domain.is_none() && !drop_disabled {
-                rows = items(&list, "map", "rows")?.iter().collect();
+                rows = array_in(list.as_ref(), "rows", "map")?.iter().collect();
             }
             let mut entities = Vec::new();
             for e in rows {
@@ -241,9 +230,9 @@ pub fn register(r: &mut Registry) {
         )]),
         |ctx, args| async move {
             let entity_id = args.req("entity_id");
-            let states = ctx.ws.command_bare("get_states").await?;
+            let states = ctx.ws.command_opt("get_states", Value::Null).await?;
             let mut found: Option<&Value> = None;
-            for s in items(&states, "find", "states")? {
+            for s in array_in(states.as_ref(), "states", "find")? {
                 if read(s, "entity_id")?.and_then(Value::as_str) == Some(entity_id) {
                     found = Some(s);
                     break;
@@ -312,9 +301,12 @@ pub fn register(r: &mut Registry) {
         "List devices from the device registry via the WebSocket API (id, name, name_by_user, manufacturer, model, area_id, config_entries). 'name' is the effective name (name_by_user if set, else the integration's name); 'name_by_user' is the user override or null; 'config_entries' are the entry_ids of the integrations providing the device (see list_config_entries). Useful for grouping entities by physical device when writing automations.",
         shape(vec![]),
         |ctx, _args| async move {
-            let list = ctx.ws.command_bare("config/device_registry/list").await?;
+            let list = ctx
+                .ws
+                .command_opt("config/device_registry/list", Value::Null)
+                .await?;
             let mut devices = Vec::new();
-            for d in items(&list, "map", "list")? {
+            for d in array_in(list.as_ref(), "list", "map")? {
                 let mut row = Map::new();
                 if let Some(id) = read(d, "id")? {
                     row.insert("id".into(), id.clone());

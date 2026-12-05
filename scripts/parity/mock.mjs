@@ -139,6 +139,9 @@ export async function startMock(wsModuleFrom) {
     },
     async take() {
       await new Promise((r) => setTimeout(r, 40));
+      for (let i = 0; i < 40 && sockets.size > 0; i++) {
+        await new Promise((r) => setTimeout(r, 10));
+      }
       const out = log;
       log = [];
       const closes = out.filter((e) => e.event === "close");

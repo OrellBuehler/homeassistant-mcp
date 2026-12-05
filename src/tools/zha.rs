@@ -56,9 +56,11 @@ fn endpoint_entity_ids(ep: &Value) -> Result<Vec<Value>> {
 
 async fn resolve_members(ctx: &Ctx, members: &[Value]) -> Result<Vec<Value>> {
     let groupable = if members.iter().any(Value::is_string) {
-        ctx.ws.command_bare("zha/devices/groupable").await?
+        ctx.ws
+            .command_opt("zha/devices/groupable", Value::Null)
+            .await?
     } else {
-        json!([])
+        Some(json!([]))
     };
     let mut resolved = Vec::new();
     for m in members {
@@ -70,7 +72,7 @@ async fn resolve_members(ctx: &Ctx, members: &[Value]) -> Result<Vec<Value>> {
             continue;
         };
         let mut hit = None;
-        for ep in array_of(&groupable, "groupable", "find")? {
+        for ep in array_in(groupable.as_ref(), "groupable", "find")? {
             if endpoint_has_entity(ep, entity_id)? {
                 hit = Some(ep);
                 break;
@@ -110,9 +112,9 @@ pub fn register(r: &mut Registry) {
         "List ZHA device endpoints that can be added to a ZHA group (zha/devices/groupable) — endpoints whose device supports the Zigbee Groups cluster. Returns, per endpoint, its ieee + endpoint_id and the entities on it, so you can choose group members by entity_id. Use this to see what create_zha_group / add_zha_group_members accept.",
         shape(vec![]),
         |ctx, _args| async move {
-            let eps = ctx.ws.command_bare("zha/devices/groupable").await?;
+            let eps = ctx.ws.command_opt("zha/devices/groupable", Value::Null).await?;
             let mut endpoints = Vec::new();
-            for ep in array_of(&eps, "eps", "map")? {
+            for ep in array_in(eps.as_ref(), "eps", "map")? {
                 let device = read(ep, "device")?;
                 let ieee = or_null(peek(device, "ieee"));
                 let name = match peek(device, "user_given_name") {
