@@ -1,0 +1,381 @@
+import { c, del, destroy, get, hang, post, res, text } from "../lib.mjs";
+
+const config = {
+  alias: "Kitchen light",
+  description: "",
+  triggers: [{ trigger: "state", entity_id: "light.kitchen", to: "on" }],
+  conditions: [],
+  actions: [{ action: "light.turn_off", target: { entity_id: "light.kitchen" } }],
+  mode: "single",
+  n: 1.0,
+};
+const state = (id) => ({
+  entity_id: "automation.kitchen",
+  state: "on",
+  attributes: { id, friendly_name: "Kitchen" },
+});
+const stateRoute = (response) => get("/api/states/automation.kitchen", response);
+const cfg = (id, response) => get(`/api/config/automation/config/${id}`, response);
+const ID_REASON =
+  "the id of a new automation is Date.now() in the original, so it differs between the two runs";
+const created = /^\/api\/config\/automation\/config\/\d+$/;
+
+export default [
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state("1700000000001")), cfg("1700000000001", config)],
+    "entity id is resolved",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "1700000000001" },
+    [cfg("1700000000001", config)],
+    "internal id",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "my id/ü 1" },
+    [get("/api/config/automation/config/my%20id%2F%C3%BC%201", config)],
+    "internal id is encoded",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "" },
+    [get("/api/config/automation/config/", config)],
+    "empty id",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(42)), cfg("42", config)],
+    "numeric id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(1.0)), cfg("1", config)],
+    "float id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(true)), cfg("true", config)],
+    "boolean id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(0)), cfg("0", config)],
+    "zero id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(["a", "b"])), cfg("a%2Cb", config)],
+    "array id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state({ a: 1 })), cfg("%5Bobject%20Object%5D", config)],
+    "object id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state("")), cfg("", config)],
+    "empty id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(state(null)), cfg("null", config)],
+    "null id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", state: "on", attributes: {} })],
+    "no id attribute",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", state: "on", attributes: null })],
+    "null attributes",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", state: "on" })],
+    "no attributes",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", state: "on", attributes: "text" })],
+    "string attributes",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute([1, 2])],
+    "array state",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(null)],
+    "null state",
+  ),
+  c("get_automation_config", { automation: "automation.kitchen" }, [stateRoute(7)], "number state"),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(text("plain", { "Content-Type": "text/plain" }))],
+    "text state",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(res(204, undefined))],
+    "204 state",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(res(404, "Entity not found."))],
+    "state not found",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(destroy())],
+    "state connection dropped",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.kitchen" },
+    [stateRoute(text("{", { "Content-Type": "application/json" }))],
+    "state invalid json",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation.special id/ü" },
+    [get("/api/states/automation.special%20id%2F%C3%BC", state("x"))],
+    "entity id is encoded",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "Automation.kitchen" },
+    [get("/api/config/automation/config/Automation.kitchen", config)],
+    "prefix is case-sensitive",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "automation." },
+    [get("/api/states/automation.", state("z")), cfg("z", config)],
+    "bare prefix is resolved",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "1" },
+    [cfg("1", res(404, { message: "Resource not found" }))],
+    "config not found",
+  ),
+  c("get_automation_config", { automation: "1" }, [cfg("1", res(401, "bad token"))], "401"),
+  c("get_automation_config", { automation: "1" }, [cfg("1", res(204, undefined))], "204"),
+  c(
+    "get_automation_config",
+    { automation: "1" },
+    [cfg("1", text("[1,", { "Content-Type": "application/json" }))],
+    "truncated json",
+  ),
+  c(
+    "get_automation_config",
+    { automation: "1" },
+    [cfg("1", text("alias: x", { "Content-Type": "text/plain" }))],
+    "text config",
+  ),
+  c("get_automation_config", { automation: "1" }, [cfg("1", hang())], "request timeout", {
+    slow: true,
+  }),
+  c("get_automation_config", { automation: "1" }, [], "no route"),
+  c("get_automation_config", { automation: "1" }, [], "connection refused", { side: "refused" }),
+  c("get_automation_config", { automation: 5 }, [], "numeric automation"),
+  c("get_automation_config", {}, [], "missing automation"),
+
+  c(
+    "upsert_automation",
+    { config, automation: "automation.kitchen" },
+    [
+      stateRoute(state("1700000000001")),
+      post("/api/config/automation/config/1700000000001", { result: "ok" }),
+    ],
+    "replace by entity id",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "1700000000001" },
+    [post("/api/config/automation/config/1700000000001", { result: "ok" })],
+    "replace by internal id",
+  ),
+  c(
+    "upsert_automation",
+    {
+      config: {
+        alias: "x",
+        s: 'ünï\n"q"\u0001😀',
+        big: 12345678901234567890,
+        e: 1e-7,
+        2: "b",
+        1: "a",
+      },
+      automation: "abc",
+    },
+    [post("/api/config/automation/config/abc", { result: "ok" })],
+    "config formatting",
+  ),
+  c(
+    "upsert_automation",
+    { config: {}, automation: "abc" },
+    [post("/api/config/automation/config/abc", { result: "ok" })],
+    "empty config",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "abc" },
+    [post("/api/config/automation/config/abc", res(204, undefined))],
+    "204",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "abc" },
+    [post("/api/config/automation/config/abc", text("saved", { "Content-Type": "text/plain" }))],
+    "text result",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "abc" },
+    [post("/api/config/automation/config/abc", res(400, { message: "Message malformed: x" }))],
+    "400 invalid config",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "abc" },
+    [post("/api/config/automation/config/abc", res(401, "bad token"))],
+    "401",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "abc" },
+    [post("/api/config/automation/config/abc", hang())],
+    "request timeout",
+    { slow: true },
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", attributes: {} })],
+    "entity without id",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "automation.kitchen" },
+    [stateRoute(res(404, "Entity not found."))],
+    "entity not found",
+  ),
+  c(
+    "upsert_automation",
+    { config, automation: "" },
+    [post(created, { result: "ok" })],
+    "empty automation creates a new one",
+    { known: ID_REASON },
+  ),
+  c("upsert_automation", { config }, [post(created, { result: "ok" })], "create", {
+    known: ID_REASON,
+  }),
+  c(
+    "upsert_automation",
+    { config },
+    [post(created, res(400, { message: "bad" }))],
+    "create, rejected",
+    { known: ID_REASON },
+  ),
+  c("upsert_automation", { automation: "abc" }, [], "missing config"),
+  c("upsert_automation", { config: [], automation: "abc" }, [], "array config"),
+  c("upsert_automation", { config: "alias: x", automation: "abc" }, [], "string config"),
+  c("upsert_automation", { config, automation: 5 }, [], "numeric automation"),
+  c("upsert_automation", { config, automation: "abc" }, [], "connection refused", {
+    side: "refused",
+  }),
+
+  c(
+    "delete_automation",
+    { automation: "automation.kitchen" },
+    [
+      stateRoute(state("1700000000001")),
+      del("/api/config/automation/config/1700000000001", { result: "ok" }),
+    ],
+    "delete by entity id",
+  ),
+  c(
+    "delete_automation",
+    { automation: "1700000000001" },
+    [del("/api/config/automation/config/1700000000001", { result: "ok" })],
+    "delete by internal id",
+  ),
+  c(
+    "delete_automation",
+    { automation: "my id/ü 1" },
+    [del("/api/config/automation/config/my%20id%2F%C3%BC%201", { result: "ok" })],
+    "internal id is encoded",
+  ),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [del("/api/config/automation/config/abc", res(204, undefined))],
+    "204",
+  ),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [del("/api/config/automation/config/abc", res(404, { message: "Resource not found" }))],
+    "not found",
+  ),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [get("/api/config/automation/config/abc", { result: "ok" })],
+    "wrong method gets 404",
+  ),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [del("/api/config/automation/config/abc", text("gone", { "Content-Type": "text/plain" }))],
+    "text result",
+  ),
+  c(
+    "delete_automation",
+    { automation: "automation.kitchen" },
+    [stateRoute({ entity_id: "automation.kitchen", attributes: { id: "" } })],
+    "entity with an empty id",
+  ),
+  c("delete_automation", { automation: "automation.kitchen" }, [stateRoute(null)], "null state"),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [del("/api/config/automation/config/abc", destroy())],
+    "connection dropped",
+  ),
+  c(
+    "delete_automation",
+    { automation: "abc" },
+    [del("/api/config/automation/config/abc", hang())],
+    "request timeout",
+    { slow: true },
+  ),
+  c("delete_automation", { automation: "abc" }, [], "connection refused", { side: "refused" }),
+  c("delete_automation", {}, [], "missing automation"),
+];
