@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
+import { createConnection } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { startMock, TOKEN } from "./parity/mock.mjs";
@@ -115,6 +116,7 @@ const fail = (where, detail) => failures.push({ where, detail });
 const baseEnv = (mock, extra) => ({
   PATH: process.env.PATH,
   HOME: process.env.HOME,
+  ...(process.env.TZ ? { TZ: process.env.TZ } : {}),
   HASS_URL: mock.origin,
   HASS_TOKEN: TOKEN,
   ...extra,
@@ -168,7 +170,15 @@ const payloadOf = (message) => message.result ?? message.error;
 const textOf = (message) => message.result?.content?.[0]?.text;
 const logKey = (entry) => JSON.stringify(entry);
 
-function compareCalls(a, b, unordered) {
+function compareCalls(a, b, unordered, normalize) {
+  if (normalize) {
+    const apply = (call) => ({
+      message: JSON.parse(JSON.stringify(call.message).replace(normalize, "<id>")),
+      log: JSON.parse(JSON.stringify(call.log).replace(normalize, "<id>")),
+    });
+    a = apply(a);
+    b = apply(b);
+  }
   const problems = [];
   const pa = payloadOf(a.message);
   const pb = payloadOf(b.message);
@@ -380,10 +390,18 @@ async function inBatches(items, size, fn) {
 }
 
 const REFUSED = async () => {
-  const mock = await startMock(nodeEntry);
-  const origin = mock.origin;
-  await mock.close();
-  return origin;
+  for (;;) {
+    const port = 20000 + Math.floor(Math.random() * 10000);
+    const refused = await new Promise((resolve) => {
+      const socket = createConnection({ port, host: "127.0.0.1" });
+      socket.on("connect", () => {
+        socket.destroy();
+        resolve(false);
+      });
+      socket.on("error", (e) => resolve(e.code === "ECONNREFUSED"));
+    });
+    if (refused) return `http://127.0.0.1:${port}`;
+  }
 };
 
 async function main() {
@@ -411,6 +429,7 @@ async function main() {
       const rpc = spawnRpc(kind, {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
+        ...(process.env.TZ ? { TZ: process.env.TZ } : {}),
         HASS_URL: refusedOrigin,
         HASS_TOKEN: TOKEN,
         HASS_TOOLSETS: "all",
@@ -500,7 +519,7 @@ async function main() {
       call(pair.node, item.tool, item.args, item.routes),
       call(pair.rust, item.tool, item.args, item.routes),
     ]);
-    const problems = compareCalls(a, b, item.unordered);
+    const problems = compareCalls(a, b, item.unordered, item.normalize);
     if (problems.length === 0) r.calls.ok++;
     else if (item.known) {
       r.calls.known = (r.calls.known ?? 0) + 1;

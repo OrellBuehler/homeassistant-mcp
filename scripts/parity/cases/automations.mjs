@@ -16,8 +16,7 @@ const state = (id) => ({
 });
 const stateRoute = (response) => get("/api/states/automation.kitchen", response);
 const cfg = (id, response) => get(`/api/config/automation/config/${id}`, response);
-const ID_REASON =
-  "the id of a new automation is Date.now() in the original, so it differs between the two runs";
+const CLOCK_ID = { normalize: /\d{13}/g };
 const created = /^\/api\/config\/automation\/config\/\d+$/;
 
 export default [
@@ -291,17 +290,17 @@ export default [
     { config, automation: "" },
     [post(created, { result: "ok" })],
     "empty automation creates a new one",
-    { known: ID_REASON },
+    CLOCK_ID,
   ),
   c("upsert_automation", { config }, [post(created, { result: "ok" })], "create", {
-    known: ID_REASON,
+    ...CLOCK_ID,
   }),
   c(
     "upsert_automation",
     { config },
     [post(created, res(400, { message: "bad" }))],
     "create, rejected",
-    { known: ID_REASON },
+    CLOCK_ID,
   ),
   c("upsert_automation", { automation: "abc" }, [], "missing config"),
   c("upsert_automation", { config: [], automation: "abc" }, [], "array config"),

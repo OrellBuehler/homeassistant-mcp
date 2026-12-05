@@ -452,20 +452,14 @@ export default [
     { config: sceneConfig },
     [post(/^\/api\/config\/scene\/config\/\d+$/, ok)],
     "create, generated id",
-    {
-      known:
-        "the generated id is Date.now(), which differs between the two concurrently running servers",
-    },
+    { normalize: /\d{13}/g },
   ),
   c(
     "upsert_scene",
     { config: sceneConfig, scene: "" },
     [post(/^\/api\/config\/scene\/config\/\d+$/, ok)],
     "create with empty scene",
-    {
-      known:
-        "the generated id is Date.now(), which differs between the two concurrently running servers",
-    },
+    { normalize: /\d{13}/g },
   ),
 
   c(
