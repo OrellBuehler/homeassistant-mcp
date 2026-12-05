@@ -391,16 +391,22 @@ async function inBatches(items, size, fn) {
 
 const REFUSED = async () => {
   for (;;) {
-    const port = 20000 + Math.floor(Math.random() * 10000);
+    const mock = await startMock(nodeEntry);
+    const origin = mock.origin;
+    await mock.close();
     const refused = await new Promise((resolve) => {
-      const socket = createConnection({ port, host: "127.0.0.1" });
+      const socket = createConnection({ port: Number(new URL(origin).port), host: "127.0.0.1" });
       socket.on("connect", () => {
         socket.destroy();
         resolve(false);
       });
       socket.on("error", (e) => resolve(e.code === "ECONNREFUSED"));
+      socket.setTimeout(500, () => {
+        socket.destroy();
+        resolve(false);
+      });
     });
-    if (refused) return `http://127.0.0.1:${port}`;
+    if (refused) return origin;
   }
 };
 
