@@ -121,7 +121,6 @@ fn every_declared_write_tool_exists_in_its_toolset() {
 }
 
 #[test]
-#[ignore = "enabled once every module is ported"]
 fn every_toolset_registers_tools() {
     for toolset in TOOLSETS {
         let names = registered(&[("HASS_TOOLSETS", toolset.name)]);
