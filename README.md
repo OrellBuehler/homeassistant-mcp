@@ -488,6 +488,8 @@ cargo fmt --check                            # cargo fmt to fix
 cargo clippy --all-targets -- -D warnings
 node scripts/ha-api.mjs check                # every command/route the tools call exists in ha-api/snapshot.json
 node scripts/ha-api.mjs uncovered            # Home Assistant commands/routes no tool uses yet
+scripts/check-api.sh                         # tests with request logging, checked against the snapshot and api-scope.txt
+scripts/update-snapshot.sh [version]         # move the snapshot to a Home Assistant release
 node scripts/tool-docs.mjs                   # regenerate TOOLS.md from the registered tools
 node scripts/tool-docs.mjs site              # write site/tools.json for the website
 scripts/check-npm-package.sh                 # pack the npm package and start it (needs binaries/linux-x64/homeassistant-mcp)

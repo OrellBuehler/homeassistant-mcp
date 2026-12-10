@@ -1,0 +1,189 @@
+# Operations of the pinned Home Assistant snapshot (ha-api/snapshot.json) that no tool calls.
+# A line is `ws <command>` or `rest <path>`; `*` matches anything. Every snapshot operation
+# without a tool must match a line in [out of scope] or [not covered yet].
+
+[out of scope]
+# Subscriptions, previews and streams: HassWsClient::command() is request/response only.
+ws subscribe_*
+ws */subscribe
+ws */subscribe_*
+ws */start_preview
+ws unsubscribe_events
+ws supervisor/event
+ws zwave_js/*_inclusion
+ws zwave_js/stop_*
+# Frontend, onboarding, auth flows and credentials: no config-authoring use, or tokens.
+ws frontend/*
+ws auth/*
+ws brands/*
+ws labs/*
+rest /auth/*
+rest /.well-known/*
+rest /api/onboarding*
+rest /manifest.json
+rest /api/websocket
+rest /api/hassio*
+rest /hacs/*
+# Binary, proxy and media endpoints.
+rest /api/*proxy*
+rest /api/brands/*
+rest /api/map_tiles/*
+rest /api/image/*
+rest /api/tts_*
+rest /api/stt/*
+rest /api/file_upload
+rest /api/backup/download/*
+rest /api/backup/upload
+rest /api/media_source/*
+# Webhook receivers and device callbacks of single integrations.
+rest /api/alexa*
+rest /api/ios/*
+rest /api/nest/*
+rest /api/mystrom*
+rest /api/netio/*
+rest /api/meraki*
+rest /api/shelly/*
+rest /api/spaceapi*
+rest /api/foursquare*
+rest /api/motioneye*
+rest /api/unifiprotect/*
+rest /api/notify.html5*
+rest /api/google_assistant*
+rest /api/homekit/*
+rest /api/icloud/*
+rest /api/mobile_app/*
+rest /api/mcp*
+rest /api/generic/*
+rest /api/webhook/*
+rest /api/assist_satellite/*
+rest /api/cloud/*
+rest /api/{username}*
+rest /api/core/*
+rest /api/prometheus
+rest /api/analytics/*
+rest /description.xml
+rest /device.xml
+rest /immich/*
+rest /synology_dsm/*
+rest /api
+# Cloud, voice, media, cameras and other non-configuration areas.
+ws cloud/*
+ws assist_pipeline/*
+ws assist_satellite/*
+ws wake_word/*
+ws wyoming/*
+ws stt/*
+ws tts/*
+ws camera/*
+ws image/*
+ws media_player/*
+ws media_source/*
+ws web_rtc/*
+ws radio_frequency/*
+ws sendspin/*
+ws ai_task/*
+ws llm/*
+ws debug_console/*
+ws marketplace/*
+ws supervisor/*
+ws hassio/*
+ws http/*
+ws mobile_app/*
+ws webhook/*
+ws usb/*
+ws network/*
+# Single-vendor integrations with their own protocol panels.
+ws knx/*
+ws insteon/*
+ws lcn/*
+ws lorawan/*
+ws dynalite/*
+ws esphome/*
+ws modbus/*
+ws vacuum/*
+ws usage_prediction/*
+ws zwave_js/*
+ws matter/*
+ws thread/*
+ws otbr/*
+
+# Names the snapshot scan picked up from schemas that are not commands (energy sensor types and similar).
+ws auth
+ws battery
+ws choice
+ws gas
+ws grid
+ws home
+ws noul
+ws score
+ws solar
+ws water
+ws map_tiles/*
+rest /api/stream
+rest /api/torque
+
+[not covered yet]
+ws ping
+rest /api/config/config_entries/entry
+ws analytics/*
+ws zha/*
+rest /api/shopping_list*
+rest /api/repairs/*
+rest /api/logbook*
+rest /api/conversation/*
+ws application_credentials/*
+ws backup/*
+ws config/*
+ws conversation/*
+ws energy/*
+ws history/*
+ws logbook/*
+ws lovelace/*
+ws mqtt/*
+ws system_health/*
+ws trace/*
+ws integration/*
+ws number/*
+ws automation/*
+ws script/*
+ws call_service
+ws dismiss_system_state
+ws fire_event
+ws get_config
+ws get_services
+ws notify/*
+ws render_template
+ws supported_features
+
+[unchecked tools]
+ws_command
+rest_request
+
+[spec gaps]
+# The snapshot scan misses these parameters and methods (shared base classes, nested schemas); the tools are right.
+abort_config_flow: DELETE /api/config/config_entries/flow/{flow_id} is not offered (get, post)
+abort_config_flow: DELETE /api/config/config_entries/subentries/flow/{flow_id} is not offered (get, post)
+add_zha_group_members: ws zha/group/members/add has no parameter group_id
+add_zha_group_members: ws zha/group/members/add has no parameter members
+create_calendar_event: ws calendar/event/create has no parameter event
+create_zha_group: ws zha/group/add has no parameter group_name
+create_zha_group: ws zha/group/add has no parameter members
+delete_calendar_event: ws calendar/event/delete has no parameter recurrence_id
+delete_calendar_event: ws calendar/event/delete has no parameter recurrence_range
+delete_calendar_event: ws calendar/event/delete has no parameter uid
+delete_dashboard_config: ws lovelace/config/delete has no parameter url_path
+get_dashboard_config: ws lovelace/config has no parameter url_path
+get_statistic_summary: ws recorder/statistic_during_period has no parameter calendar
+get_statistic_summary: ws recorder/statistic_during_period has no parameter fixed_period
+get_statistic_summary: ws recorder/statistic_during_period has no parameter rolling_window
+remove_zha_group: ws zha/group/remove has no parameter group_ids
+remove_zha_group_members: ws zha/group/members/remove has no parameter group_id
+remove_zha_group_members: ws zha/group/members/remove has no parameter members
+save_dashboard_config: ws lovelace/config/save has no parameter url_path
+set_config_entry_enabled: ws config_entries/disable has no parameter disabled_by
+update_calendar_event: ws calendar/event/update has no parameter event
+update_calendar_event: ws calendar/event/update has no parameter recurrence_id
+update_calendar_event: ws calendar/event/update has no parameter recurrence_range
+update_calendar_event: ws calendar/event/update has no parameter uid
+update_own_profile: ws person/update_own_profile has no parameter name
+update_own_profile: ws person/update_own_profile has no parameter picture

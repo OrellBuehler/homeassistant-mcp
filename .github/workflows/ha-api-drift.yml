@@ -23,8 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       REQUESTED: ${{ inputs.version }}
       BASE: ${{ github.event.repository.default_branch }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -43,31 +45,28 @@ jobs:
             exit 1
           fi
           current=$(node -p "require('./ha-api/snapshot.json').version")
-          branch="ha-api/$latest"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          if [ "$latest" = "$current" ]; then
-            echo "Snapshot already at $latest." >> "$GITHUB_STEP_SUMMARY"
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          elif git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "Branch $branch already exists; a snapshot update for $latest is pending." >> "$GITHUB_STEP_SUMMARY"
-            echo "run=false" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "branch=ha-api/$latest" >> "$GITHUB_OUTPUT"
+          if [ "$latest" != "$current" ] && [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)" = "$latest" ]; then
+            echo "newer=true" >> "$GITHUB_OUTPUT"
           else
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Snapshot is at $current, latest release is $latest." >> "$GITHUB_STEP_SUMMARY"
+            echo "newer=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Download Home Assistant source
-        if: steps.versions.outputs.run == 'true'
+        if: steps.versions.outputs.newer == 'true'
         env:
           LATEST: ${{ steps.versions.outputs.latest }}
         run: |
           mkdir -p "$RUNNER_TEMP/ha"
-          curl -fsSL "https://github.com/home-assistant/core/archive/refs/tags/$LATEST.tar.gz" \
+          curl -fsSL --retry 3 "https://github.com/home-assistant/core/archive/refs/tags/$LATEST.tar.gz" \
             | tar xz -C "$RUNNER_TEMP/ha" --strip-components=1 --wildcards '*/homeassistant/*.py'
 
       - name: Regenerate snapshot and compare
         id: diff
-        if: steps.versions.outputs.run == 'true'
+        if: steps.versions.outputs.newer == 'true'
         env:
           LATEST: ${{ steps.versions.outputs.latest }}
         run: |
@@ -76,8 +75,10 @@ jobs:
           node scripts/ha-api.mjs diff "$RUNNER_TEMP/old-snapshot.json" > "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Open pull request
-        if: steps.versions.outputs.run == 'true'
+      - name: Push the updated snapshot and open a pull request
+        id: pr
+        if: steps.versions.outputs.newer == 'true'
+        continue-on-error: true
         env:
           LATEST: ${{ steps.versions.outputs.latest }}
           BRANCH: ${{ steps.versions.outputs.branch }}
@@ -87,26 +88,64 @@ jobs:
           if [ "$BREAKING" != "0" ]; then
             title="$title (affects $BREAKING used commands)"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add ha-api/snapshot.json
-          git commit -m "update home assistant api snapshot to $LATEST"
-          git push origin "$BRANCH"
-          if ! gh pr create --base "$BASE" --head "$BRANCH" --title "$title" \
-            --body-file "$RUNNER_TEMP/report.md"; then
-            echo "Could not open a pull request; opening an issue instead." >&2
-            {
-              cat "$RUNNER_TEMP/report.md"
-              printf '\nThe updated snapshot is on branch `%s`.\n' "$BRANCH"
-            } > "$RUNNER_TEMP/issue.md"
-            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "Branch $BRANCH already exists."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$BRANCH"
+            git add ha-api/snapshot.json
+            git commit -m "update home assistant api snapshot to $LATEST"
+            git push origin "$BRANCH"
           fi
+          url=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$url" ]; then
+            url=$(gh pr create --base "$BASE" --head "$BRANCH" --title "$title" \
+              --body-file "$RUNNER_TEMP/report.md") || url=""
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Fail when used commands are affected
-        if: steps.versions.outputs.run == 'true' && steps.diff.outputs.breaking != '0'
+      - name: Open, update or close the drift issue
         env:
+          NEWER: ${{ steps.versions.outputs.newer }}
           LATEST: ${{ steps.versions.outputs.latest }}
+          CURRENT: ${{ steps.versions.outputs.current }}
+          BRANCH: ${{ steps.versions.outputs.branch }}
+          BREAKING: ${{ steps.diff.outputs.breaking }}
+          PR_URL: ${{ steps.pr.outputs.url }}
         run: |
-          echo "Home Assistant $LATEST removed or changed commands this server uses." >&2
-          exit 1
+          set -euo pipefail
+          number="$(gh issue list --label api-drift --state open --json number -q '.[0].number // empty')"
+          if [ "$NEWER" != true ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "The snapshot is at Home Assistant $CURRENT, the latest release: $RUN_URL"
+            fi
+            exit 0
+          fi
+          gh label create api-drift --color D42D24 --description "Upstream API changed" --force > /dev/null
+          {
+            echo "The tools are pinned to Home Assistant $CURRENT; the latest release is $LATEST."
+            echo
+            echo "To move to it: \`scripts/update-snapshot.sh $LATEST\` (prints what changed for the commands and routes the tools use), then \`scripts/check-api.sh\`: give every new operation a tool or a line in \`api-scope.txt\` and adapt the tools whose commands changed."
+            echo
+            if [ -n "$PR_URL" ]; then
+              echo "Snapshot update: $PR_URL"
+            else
+              echo "The regenerated snapshot is on branch [\`$BRANCH\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$BRANCH)."
+            fi
+            echo
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "Last checked by $RUN_URL"
+          } > "$RUNNER_TEMP/issue.md"
+          if [ "$(wc -c < "$RUNNER_TEMP/issue.md")" -gt 60000 ]; then
+            head -c 60000 "$RUNNER_TEMP/issue.md" > "$RUNNER_TEMP/issue.cut"
+            printf '\n\n(cut, the full report is in the run summary: %s)\n' "$RUN_URL" >> "$RUNNER_TEMP/issue.cut"
+            mv "$RUNNER_TEMP/issue.cut" "$RUNNER_TEMP/issue.md"
+          fi
+          title="Home Assistant API drift ($CURRENT → $LATEST)"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "$title" --label api-drift --body-file "$RUNNER_TEMP/issue.md"
+          fi

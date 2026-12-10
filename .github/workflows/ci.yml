@@ -25,8 +25,14 @@ jobs:
       - run: cargo +stable fmt --check
       - run: cargo +stable clippy --all-targets --locked -- -D warnings
       - run: cargo +stable test --locked
+        env:
+          HASS_ENDPOINT_LOG: ${{ runner.temp }}/requests.log
       - name: HA API check
         run: node scripts/ha-api.mjs check
+      - name: API contract
+        run: node scripts/api-contract.mjs --log "$RUNNER_TEMP/requests.log" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Snapshot matches the pinned Home Assistant version
+        run: scripts/update-snapshot.sh --check
       - name: Tool reference is up to date
         run: node scripts/tool-docs.mjs && git diff --exit-code TOOLS.md
 
