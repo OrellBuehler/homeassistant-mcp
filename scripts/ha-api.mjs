@@ -354,10 +354,11 @@ function diff(oldSnap, newSnap) {
 const [mode, ...args] = process.argv.slice(2);
 
 if (mode === "snapshot") {
-  const [haDir, version] = args;
-  if (!haDir || !version) throw new Error("usage: ha-api.mjs snapshot <ha-core-dir> <version>");
+  const [haDir, version, out = SNAPSHOT] = args;
+  if (!haDir || !version)
+    throw new Error("usage: ha-api.mjs snapshot <ha-core-dir> <version> [out.json]");
   const snapshot = { version, ...extract(haDir) };
-  writeFileSync(SNAPSHOT, `${JSON.stringify(snapshot, null, 1)}\n`);
+  writeFileSync(out, `${JSON.stringify(snapshot, null, 1)}\n`);
   console.log(
     `${version}: ${snapshot.ws.length} WebSocket commands, ${snapshot.rest.length} REST routes`,
   );
@@ -411,7 +412,7 @@ if (mode === "snapshot") {
   }
 } else {
   console.error(
-    "usage: ha-api.mjs <snapshot <ha-core-dir> <version> | check | uncovered | diff <old> [new]>",
+    "usage: ha-api.mjs <snapshot <ha-core-dir> <version> [out] | check | uncovered | diff <old> [new]>",
   );
   process.exit(2);
 }

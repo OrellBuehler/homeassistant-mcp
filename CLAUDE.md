@@ -21,6 +21,8 @@ cargo test                                   # all unit and integration tests
 cargo fmt --check                            # cargo fmt to fix
 cargo clippy --all-targets -- -D warnings
 node scripts/ha-api.mjs check                # tools only call commands/routes present in ha-api/snapshot.json
+scripts/check-api.sh                         # tests with request logging, then the contract check against the snapshot
+scripts/update-snapshot.sh [version]         # move ha-api/snapshot.json to a core release (--check: verify the pinned one)
 node scripts/tool-docs.mjs                   # regenerate TOOLS.md (CI fails if it is stale)
 node scripts/tool-docs.mjs site              # write site/tools.json
 scripts/check-npm-package.sh                 # needs binaries/linux-x64/homeassistant-mcp (see below)
@@ -33,8 +35,8 @@ cargo test --test entities
 cargo test --test entities list_entities
 ```
 
-CI (`.github/workflows/ci.yml`) runs fmt, clippy, test, `ha-api.mjs check`, a `TOOLS.md` staleness
-check, a build of all five targets (`build.yml`, a reusable workflow also used by `publish.yml`) and
+CI (`.github/workflows/ci.yml`) runs fmt, clippy, test, `ha-api.mjs check`, the API contract check
+and snapshot pin check, a `TOOLS.md` staleness check, a build of all five targets (`build.yml`, a reusable workflow also used by `publish.yml`) and
 `scripts/check-npm-package.sh`. The first three gates also run locally on every commit via
 [prek](https://github.com/j178/prek) hooks (`.pre-commit-config.yaml`); run `prek install` once per
 clone. Run them locally before committing, and run `node scripts/tool-docs.mjs` after adding or
@@ -95,10 +97,36 @@ stdio with `rmcp`. Each tool calls either the REST `ctx.client` or the WebSocket
   tools build dynamically so the static scan cannot see them. The scan reads `src/tools/*.rs` for
   `.command("…")` / `.command_bare` / `.command_defined` / `.command_opt` calls with a literal
   first argument and for `"/api/…"` string literals (format placeholders count as `{}`).
-  `.github/workflows/ha-api-drift.yml` regenerates the snapshot weekly and opens a PR with the diff.
+  `.github/workflows/ha-api-drift.yml` regenerates the snapshot weekly; see "API coverage and drift".
 - **`scripts/tool-docs.mjs`** — generates `TOOLS.md` and `site/tools.json` from the binary's
   `--tool-table` output (`cargo run`, or the binary named by `TOOL_DOCS_BIN`). **`site/`** is the
   GitHub Pages landing page (`.github/workflows/pages.yml`).
+
+## API coverage and drift
+
+- With `HASS_ENDPOINT_LOG` set, the test harness (`Env::call`) logs every REST request and WebSocket
+  command a tool makes. `scripts/api-contract.mjs` matches that log against `ha-api/snapshot.json`
+  and fails for a command or route that is not in the snapshot, a REST method the route does not
+  offer, a WebSocket parameter the snapshot does not list, a tool no test calls, and a snapshot
+  operation that has neither a tool nor a line in `api-scope.txt`. CI runs it after the tests;
+  locally run `scripts/check-api.sh`. The snapshot has no deprecation flags or REST query
+  parameters, so those are not checked.
+- `api-scope.txt` accounts for every operation without a tool: `[out of scope]` and
+  `[not covered yet]` (the backlog; remove a line when a tool covers it). A line is `ws <command>`
+  or `rest <path>`, `*` matches anything, the first matching rule wins and a rule that matches
+  nothing fails. `[unchecked tools]` names tools whose commands the caller chooses (`ws_command`,
+  `rest_request`). `[spec gaps]` holds the exact problem lines that are the snapshot's fault
+  (parameters or methods the extraction misses). Stale lines fail.
+- CI also runs `scripts/update-snapshot.sh --check`, which regenerates the snapshot from the core
+  source of the pinned version and fails when `ha-api/snapshot.json` differs, so it is never
+  hand-edited.
+- `ha-api-drift.yml` runs weekly and on demand: when a newer core release exists it regenerates the
+  snapshot, pushes it to `ha-api/<version>` (and opens a PR when Actions may), and opens or updates
+  the one open `api-drift` issue with what changed for the commands the tools use; it closes the
+  issue once the pin is current. Actions cannot create PRs in this repo, so the issue is the signal.
+- To move to a new release: `scripts/update-snapshot.sh [version]` (prints what changed), then
+  `scripts/check-api.sh`, give every new operation a tool or a line in `api-scope.txt` and adapt the
+  tools whose commands changed.
 
 ## Release builds and packaging
 

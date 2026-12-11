@@ -186,3 +186,8 @@ fn tool_table_lists_every_tool_with_write_flag_and_params() {
     assert_eq!(list["write"], false);
     assert_eq!(list["params"], serde_json::json!(["domain", "search"]));
 }
+
+#[test]
+fn logs_every_tool_for_the_api_contract_check() {
+    common::log_tools(&registered(&[("HASS_TOOLSETS", "all")]));
+}

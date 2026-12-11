@@ -155,7 +155,40 @@ impl Env {
     }
 
     pub async fn call(&self, name: &str, args: Value) -> Outcome {
-        self.registry.call(name, args.as_object().cloned()).await
+        let Some(log) = std::env::var_os("HASS_ENDPOINT_LOG") else {
+            return self.registry.call(name, args.as_object().cloned()).await;
+        };
+        let rest_before = self.requests().await.len();
+        let ws_before = self
+            .ws
+            .as_ref()
+            .map_or(0, |w| w.received.lock().unwrap().len());
+        let outcome = self.registry.call(name, args.as_object().cloned()).await;
+        let mut lines = String::new();
+        for r in &self.requests().await[rest_before..] {
+            let query = r.url.query().unwrap_or("");
+            lines += &format!("{name}\trest\t{}\t{}\t{query}\n", r.method, r.url.path());
+        }
+        if self.ws.is_some() {
+            for command in &self.ws_received()[ws_before..] {
+                let Some(object) = command.as_object() else {
+                    continue;
+                };
+                let ty = object.get("type").and_then(Value::as_str).unwrap_or("");
+                if ty == "auth" || ty.is_empty() {
+                    continue;
+                }
+                let mut keys: Vec<&str> = object
+                    .keys()
+                    .map(String::as_str)
+                    .filter(|k| *k != "id" && *k != "type")
+                    .collect();
+                keys.sort();
+                lines += &format!("{name}\tws\t\t{ty}\t{}\n", keys.join(","));
+            }
+        }
+        append(&log, &lines);
+        outcome
     }
 
     pub async fn requests(&self) -> Vec<Request> {
@@ -176,6 +209,27 @@ impl Env {
 
     pub fn ws_received(&self) -> Vec<Value> {
         self.ws.as_ref().unwrap().received.lock().unwrap().clone()
+    }
+}
+
+fn append(log: &std::ffi::OsStr, lines: &str) {
+    use std::io::Write;
+    if let Some(dir) = std::path::Path::new(log).parent() {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(log)
+        .unwrap()
+        .write_all(lines.as_bytes())
+        .unwrap();
+}
+
+pub fn log_tools(names: &[&str]) {
+    if let Some(log) = std::env::var_os("HASS_ENDPOINT_LOG") {
+        let lines: String = names.iter().map(|n| format!("{n}\t\t\t\t\n")).collect();
+        append(&log, &lines);
     }
 }
 
