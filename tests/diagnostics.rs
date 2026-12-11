@@ -84,6 +84,7 @@ async fn registers_every_tool() {
             "get_logbook_events",
             "get_network_config",
             "get_network_urls",
+            "get_recorder_database_usage",
             "get_recorder_info",
             "get_repair_issue_data",
             "get_sensor_convertible_units",
@@ -97,6 +98,7 @@ async fn registers_every_tool() {
             "list_repairs",
             "list_system_log",
             "list_target_components",
+            "list_timer_list_timers",
             "resolve_target",
             "set_integration_log_level",
             "set_module_log_level",
@@ -484,6 +486,63 @@ async fn get_update_release_notes_sends_the_entity_and_wraps_the_notes() {
         p,
         json!({"entity_id": "update.home_assistant_core_update", "release_notes": "## Changes"})
     );
+}
+
+#[tokio::test]
+async fn get_update_release_notes_forwards_the_language() {
+    let (e, _) = run(
+        "get_update_release_notes",
+        json!({"entity_id": "update.x", "language": "de"}),
+        json!("## Aenderungen"),
+    )
+    .await;
+    assert_eq!(
+        last_command(&e),
+        command(
+            "update/release_notes",
+            json!({"entity_id": "update.x", "language": "de"})
+        )
+    );
+}
+
+#[tokio::test]
+async fn get_recorder_database_usage_returns_the_last_report_unless_refreshed() {
+    let report = json!({"total_bytes": 1024, "entities": [], "statistics": []});
+    let (e, p) = run("get_recorder_database_usage", json!({}), report.clone()).await;
+    assert_eq!(
+        last_command(&e),
+        command("recorder/database_usage", json!({}))
+    );
+    assert_eq!(p, report);
+    let (e, _) = run(
+        "get_recorder_database_usage",
+        json!({"refresh": true}),
+        report,
+    )
+    .await;
+    assert_eq!(
+        last_command(&e),
+        command("recorder/database_usage", json!({"refresh": true}))
+    );
+}
+
+#[tokio::test]
+async fn list_timer_list_timers_sends_the_entity() {
+    let reply = json!({"timers": [{"timer_id": "t1", "name": "Pasta", "status": "active", "remaining": 120}]});
+    let (e, p) = run(
+        "list_timer_list_timers",
+        json!({"entity_id": "timer_list.kitchen"}),
+        reply.clone(),
+    )
+    .await;
+    assert_eq!(
+        last_command(&e),
+        command(
+            "timer_list/item/list",
+            json!({"entity_id": "timer_list.kitchen"})
+        )
+    );
+    assert_eq!(p, reply);
 }
 
 #[tokio::test]

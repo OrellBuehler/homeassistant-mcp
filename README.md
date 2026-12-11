@@ -31,7 +31,7 @@ Point Claude (or any MCP client) at it and the agent can:
   `fire_event`) and the raw API passthrough are **off by default**; a read-only mode removes every
   write tool.
 
-216 tools in 25 toolsets (172 enabled by default), a single native binary that runs through `npx`
+218 tools in 25 toolsets (174 enabled by default), a single native binary that runs through `npx`
 or as a [downloaded file](#prebuilt-binary), and works with Claude Code, Claude Desktop, Cursor,
 and any other MCP client. The tools are
 [checked against every Home Assistant release](#api-drift-detection).
@@ -262,7 +262,7 @@ the raw API passthrough, backups, user management and household lists are opt-in
 | [`integrations`](TOOLS.md#integrations) | on      | 28    | Config entries, config/options flows, manifests, credentials, diagnostics       |
 | [`organization`](TOOLS.md#organization) | on      | 31    | Areas, floors, labels, categories, full registry entries, voice exposure        |
 | [`dashboards`](TOOLS.md#dashboards)     | on      | 12    | Lovelace dashboards and configs, frontend panels, themes, notifications         |
-| [`diagnostics`](TOOLS.md#diagnostics)   | on      | 27    | System log, repairs, log levels, config validation, targets, device automations |
+| [`diagnostics`](TOOLS.md#diagnostics)   | on      | 29    | System log, repairs, log levels, config validation, targets, device automations |
 | [`statistics`](TOOLS.md#statistics)     | on      | 12    | Recorder long-term statistics: query, validate, repair                          |
 | [`backup`](TOOLS.md#backup)             | opt-in  | 12    | Backups: list, create, configure, delete, restore                               |
 | [`auth`](TOOLS.md#auth)                 | opt-in  | 10    | Users and refresh tokens                                                        |
@@ -289,7 +289,7 @@ only need a few groups.
 
 ## Tools
 
-The complete list of all 216 tools, generated from the code, is in **[TOOLS.md](TOOLS.md)** and
+The complete list of all 218 tools, generated from the code, is in **[TOOLS.md](TOOLS.md)** and
 searchable on the [website](https://orellbuehler.github.io/homeassistant-mcp/#tools). The sections
 below describe the original core groups in more detail. REST tools go through the
 [Home Assistant REST API](https://www.home-assistant.io/integrations/api/); WebSocket tools use the

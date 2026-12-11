@@ -129,7 +129,7 @@ fn every_toolset_registers_tools() {
             assert!(names.contains(write), "{} missing {write}", toolset.name);
         }
     }
-    assert_eq!(registered(&[("HASS_TOOLSETS", "all")]).len(), 216);
+    assert_eq!(registered(&[("HASS_TOOLSETS", "all")]).len(), 218);
 }
 
 #[test]
