@@ -191,13 +191,14 @@ pub fn register(r: &mut Registry) {
 
     r.tool(
         "save_energy_prefs",
-        "Overwrite Energy dashboard preferences via energy/save_prefs (requires an admin token). Each provided key (energy_sources, device_consumption, device_consumption_water) replaces that key server-side; omitted keys are left untouched. Prefer get_energy_prefs first and send back a modified object (read-modify-write). For the common cases use add_energy_devices / remove_energy_devices / set_energy_grid_source / set_energy_solar_source instead.",
+        "Overwrite Energy dashboard preferences via energy/save_prefs (requires an admin token). Each provided key (energy_sources, device_consumption, device_consumption_water, device_consumption_gas) replaces that key server-side; omitted keys are left untouched. Prefer get_energy_prefs first and send back a modified object (read-modify-write). For the common cases use add_energy_devices / remove_energy_devices / set_energy_grid_source / set_energy_solar_source instead.",
         shape(vec![(
             "prefs",
             object(vec![
                 ("energy_sources", array(record()).optional()),
                 ("device_consumption", array(record()).optional()),
                 ("device_consumption_water", array(record()).optional()),
+                ("device_consumption_gas", array(record()).optional()),
             ])
             .describe("Partial or full EnergyPreferences object to write"),
         )]),

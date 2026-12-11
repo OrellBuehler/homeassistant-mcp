@@ -190,10 +190,13 @@ pub fn register(r: &mut Registry) {
 
     r.tool(
         "get_automatic_entity_ids",
-        "Show the entity_id Home Assistant would generate for each given entity from its current device, area and entity names (config/entity_registry/get_automatic_entity_ids). Returns an object entity_id -> proposed entity_id (equal to the current one if it is already automatic), or null for an entity that is not in the registry. Use it to find entity_ids that were customized and reset them with rename_entity (new_entity_id). Read-only: nothing is renamed.",
-        shape(vec![("entity_ids", array(string()).min(1).describe("entity_id(s) to check, e.g. ['light.kitchen_light_2']"))]),
+        "Show the entity_id Home Assistant would generate for each given entity from its current device, area and entity names (config/entity_registry/get_automatic_entity_ids). Returns an object entity_id -> proposed entity_id (equal to the current one if it is already automatic), or null for an entity that is not in the registry. Use it to find entity_ids that were customized and reset them with rename_entity (new_entity_id). Optional overrides (Home Assistant 2026.12+) evaluate unsaved changes: { entity_id: { area_id?, name? } } uses that area or name instead of the stored one. Read-only: nothing is renamed.",
+        shape(vec![
+            ("entity_ids", array(string()).min(1).describe("entity_id(s) to check, e.g. ['light.kitchen_light_2']")),
+            ("overrides", record().optional().describe("Unsaved changes per entity_id, e.g. { 'light.kitchen': { area_id: 'kitchen', name: 'Ceiling' } } (Home Assistant 2026.12+)")),
+        ]),
         |ctx, args| async move {
-    ctx.ws.command_defined("config/entity_registry/get_automatic_entity_ids", Value::Object(defined(&args, &["entity_ids"]))).await
+    ctx.ws.command_defined("config/entity_registry/get_automatic_entity_ids", Value::Object(defined(&args, &["entity_ids", "overrides"]))).await
         },
     );
 

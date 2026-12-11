@@ -117,6 +117,19 @@ async fn save_energy_prefs_passes_the_object_straight_to_energy_save_prefs() {
 }
 
 #[tokio::test]
+async fn save_energy_prefs_passes_device_consumption_gas() {
+    let e = env_routed(register, vec![("energy/save_prefs", result(json!({})))]).await;
+    let prefs = json!({"device_consumption_gas": [{"stat_consumption": "sensor.gas_boiler"}]});
+    e.call("save_energy_prefs", json!({"prefs": prefs})).await;
+    assert_eq!(
+        e.sent(),
+        vec![
+            json!({"type": "energy/save_prefs", "device_consumption_gas": [{"stat_consumption": "sensor.gas_boiler"}]})
+        ]
+    );
+}
+
+#[tokio::test]
 async fn add_energy_devices_appends_new_entries_dedupes_and_sends_only_device_consumption() {
     let e = env_routed(
         register,

@@ -43,6 +43,9 @@ rest /api/mystrom*
 rest /api/netio/*
 rest /api/meraki*
 rest /api/shelly/*
+rest /api/reolink/*
+rest /api/indi_allsky/*
+rest /api/nibe_heatpump/*
 rest /api/spaceapi*
 rest /api/foursquare*
 rest /api/motioneye*

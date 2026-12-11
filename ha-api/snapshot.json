@@ -1,5 +1,5 @@
 {
- "version": "2026.11.3",
+ "version": "2026.12.2",
  "ws": [
   {
    "type": "ai_task/preferences/get",
@@ -385,14 +385,15 @@
    "component": "energy",
    "params": [
     "capacity?",
+    "entity_capacity?",
     "name?",
     "power_config?",
-    "stat_energy_from",
-    "stat_energy_to",
+    "stat_energy_from?",
+    "stat_energy_to?",
     "stat_rate?",
     "stat_soc?"
    ],
-   "hash": "c380fdda21"
+   "hash": "784ea2a03a"
   },
   {
    "type": "blueprint/delete",
@@ -923,22 +924,8 @@
   {
    "type": "config/core/update",
    "component": "config",
-   "params": [
-    "country?",
-    "currency?",
-    "elevation?",
-    "external_url?",
-    "internal_url?",
-    "language?",
-    "latitude?",
-    "location_name?",
-    "longitude?",
-    "radius?",
-    "time_zone?",
-    "unit_system?",
-    "update_units?"
-   ],
-   "hash": "767112b4f5"
+   "params": [],
+   "hash": "f68022cf65"
   },
   {
    "type": "config/device_registry/list",
@@ -1001,9 +988,10 @@
    "type": "config/entity_registry/get_automatic_entity_ids",
    "component": "config",
    "params": [
-    "entity_ids"
+    "entity_ids",
+    "overrides?"
    ],
-   "hash": "186862f1da"
+   "hash": "7e2dcaf440"
   },
   {
    "type": "config/entity_registry/get_entries",
@@ -1022,8 +1010,10 @@
   {
    "type": "config/entity_registry/list_for_display",
    "component": "config",
-   "params": [],
-   "hash": "678836da1b"
+   "params": [
+    "entity_ids?"
+   ],
+   "hash": "8b916d8401"
   },
   {
    "type": "config/entity_registry/remove",
@@ -1535,10 +1525,11 @@
    "component": "energy",
    "params": [
     "device_consumption?",
+    "device_consumption_gas?",
     "device_consumption_water?",
     "energy_sources?"
    ],
-   "hash": "bda0900235"
+   "hash": "121bfadede"
   },
   {
    "type": "energy/solar_forecast",
@@ -1725,7 +1716,7 @@
     "stat_energy_from",
     "stat_rate?"
    ],
-   "hash": "83f7a83514"
+   "hash": "0b01f33e8c"
   },
   {
    "type": "generic_camera/start_preview",
@@ -1792,7 +1783,6 @@
    "type": "grid",
    "component": "energy",
    "params": [
-    "cost_adjustment_day",
     "entity_energy_price?",
     "entity_energy_price_export?",
     "name?",
@@ -1805,7 +1795,7 @@
     "stat_energy_to?",
     "stat_rate?"
    ],
-   "hash": "a749d16a5b"
+   "hash": "c587609dc9"
   },
   {
    "type": "group/start_preview",
@@ -1953,7 +1943,7 @@
    "type": "http/config/configure",
    "component": "http",
    "params": [],
-   "hash": "91a8d93a40"
+   "hash": "8495718f6c"
   },
   {
    "type": "http/config/promote",
@@ -2387,6 +2377,16 @@
    "hash": "25da18df5e"
   },
   {
+   "type": "knx/get_entity_suggestions",
+   "component": "knx",
+   "params": [
+    "group_id?",
+    "include_configured?",
+    "platform?"
+   ],
+   "hash": "a938f1977f"
+  },
+  {
    "type": "knx/get_expose_config",
    "component": "knx",
    "params": [
@@ -2463,6 +2463,14 @@
     "telegram_types?"
    ],
    "hash": "dbe0ba519e"
+  },
+  {
+   "type": "knx/set_knx_project",
+   "component": "knx",
+   "params": [
+    "project"
+   ],
+   "hash": "d9ad730c41"
   },
   {
    "type": "knx/subscribe_telegrams",
@@ -3262,6 +3270,14 @@
    "hash": "cd9f941055"
   },
   {
+   "type": "recorder/database_usage",
+   "component": "recorder",
+   "params": [
+    "refresh?"
+   ],
+   "hash": "f4d0677e3e"
+  },
+  {
    "type": "recorder/entity_options/get",
    "component": "recorder",
    "params": [
@@ -3557,6 +3573,12 @@
    "hash": "40ca6dfd22"
   },
   {
+   "type": "subscribe_bootstrap_progress",
+   "component": "websocket_api",
+   "params": [],
+   "hash": "c2cf59ef41"
+  },
+  {
    "type": "subscribe_condition",
    "component": "websocket_api",
    "params": [
@@ -3802,6 +3824,22 @@
    "hash": "collection"
   },
   {
+   "type": "timer_list/item/list",
+   "component": "timer_list",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "084e267de7"
+  },
+  {
+   "type": "timer_list/item/subscribe",
+   "component": "timer_list",
+   "params": [
+    "entity_id"
+   ],
+   "hash": "6d8da2a51a"
+  },
+  {
    "type": "todo/item/list",
    "component": "todo",
    "params": [
@@ -3963,9 +4001,10 @@
    "type": "update/release_notes",
    "component": "update",
    "params": [
-    "entity_id"
+    "entity_id",
+    "language?"
    ],
-   "hash": "382a5a24c6"
+   "hash": "60f57291cd"
   },
   {
    "type": "usage_prediction/common_control",
@@ -4032,7 +4071,7 @@
     "stat_energy_from",
     "stat_rate?"
    ],
-   "hash": "e5b59e2b21"
+   "hash": "2970b7398e"
   },
   {
    "type": "weather/convertible_units",
@@ -4631,6 +4670,13 @@
    ]
   },
   {
+   "path": "/.well-known/oauth-protected-resource/{resource_path:.+}",
+   "component": "auth",
+   "methods": [
+    "get"
+   ]
+  },
+  {
    "path": "/api",
    "component": "emulated_hue",
    "methods": [
@@ -5003,7 +5049,7 @@
    ]
   },
   {
-   "path": "/api/google_assistant_sdk/audio/{filename}",
+   "path": "/api/google_assistant_sdk/audio/{{filename}}",
    "component": "google_assistant_sdk",
    "methods": [
     "get"
@@ -5102,6 +5148,13 @@
    "path": "/api/image_proxy_stream/{entity_id}",
    "component": "image",
    "methods": []
+  },
+  {
+   "path": "/api/indi_allsky/media/{entry_id}/{path}",
+   "component": "indi_allsky",
+   "methods": [
+    "get"
+   ]
   },
   {
    "path": "/api/intent/handle",
@@ -5254,6 +5307,13 @@
    ]
   },
   {
+   "path": "/api/nibe_heatpump/{entry_id}/log_set",
+   "component": "nibe_heatpump",
+   "methods": [
+    "get"
+   ]
+  },
+  {
    "path": "/api/notify.html5",
    "component": "html5",
    "methods": [
@@ -5381,6 +5441,20 @@
    ]
   },
   {
+   "path": "/api/reolink/hls/{config_entry_id}/{token}/{filename}",
+   "component": "reolink",
+   "methods": [
+    "get"
+   ]
+  },
+  {
+   "path": "/api/reolink/thumbnail/{config_entry_id}/{channel}/{stream}/{time_id}",
+   "component": "reolink",
+   "methods": [
+    "get"
+   ]
+  },
+  {
    "path": "/api/repairs/issues/fix",
    "component": "repairs",
    "methods": [
@@ -5407,6 +5481,13 @@
    "component": "api",
    "methods": [
     "post"
+   ]
+  },
+  {
+   "path": "/api/shelly/storage/{config_entry_id}/{path:.+}",
+   "component": "shelly",
+   "methods": [
+    "get"
    ]
   },
   {

@@ -605,10 +605,16 @@ pub fn register(r: &mut Registry) {
     r.tool(
         "get_update_release_notes",
         "Get the full release notes of an update entity via the WebSocket API (update/release_notes) — e.g. to read what changes before updating a core, add-on or HACS item. Only update.* entities that advertise release-notes support and are available; otherwise Home Assistant returns an error. Returns { entity_id, release_notes } (usually Markdown). Requires an admin token.",
-        shape(vec![(
-            "entity_id",
-            string().describe("An update.* entity id, e.g. 'update.home_assistant_core_update'"),
-        )]),
+        shape(vec![
+            (
+                "entity_id",
+                string().describe("An update.* entity id, e.g. 'update.home_assistant_core_update'"),
+            ),
+            (
+                "language",
+                string().optional().describe("Language of the translated release notes, e.g. 'de' (Home Assistant 2026.12+; defaults to the configured language)"),
+            ),
+        ]),
         |ctx, args| async move {
             let entity_id = args.req("entity_id");
             if domain_of(entity_id) != "update" {
@@ -618,7 +624,7 @@ pub fn register(r: &mut Registry) {
             }
             let notes = ctx
                 .ws
-                .command("update/release_notes", json!({"entity_id": entity_id}))
+                .command("update/release_notes", Value::Object(defined(&args, &["entity_id", "language"])))
                 .await?;
             Ok(json!({"entity_id": entity_id, "release_notes": notes}))
         },
@@ -636,6 +642,34 @@ pub fn register(r: &mut Registry) {
         "Get the status of the recorder (the database behind history and statistics) via the WebSocket API (recorder/info): recording, thread_running, backlog and max_backlog (events queued for the database), migration_in_progress, migration_is_live and db_in_default_location. A growing backlog or recording=false explains missing history.",
         shape(vec![]),
         |ctx, _args| async move { ctx.ws.command_defined("recorder/info", Value::Null).await },
+    );
+
+    r.tool(
+        "get_recorder_database_usage",
+        "Get how much space the recorder database uses via the WebSocket API (recorder/database_usage, Home Assistant 2026.12+, requires an admin token): { generated_at, duration, total_bytes, free_bytes, wal_bytes, tables, entities, statistics } with the estimated size per table, per entity (states) and per statistic. Returns the last report; with refresh=true the database is analyzed first, which can take a while on a large database. Use it to find the entities that bloat the database.",
+        shape(vec![(
+            "refresh",
+            boolean().optional().describe("Analyze the database now instead of returning the last report (default false)"),
+        )]),
+        |ctx, args| async move {
+            ctx.ws
+                .command_defined("recorder/database_usage", Value::Object(defined(&args, &["refresh"])))
+                .await
+        },
+    );
+
+    r.tool(
+        "list_timer_list_timers",
+        "List the timers of a timer list entity via the WebSocket API (timer_list/item/list, Home Assistant 2026.12+) — e.g. the timers of a voice assistant. Returns { timers: [{ timer_id, name, status, created_duration, total_duration, created_at, finishes_at, paused_remaining, ended_at, remaining }] } with durations in seconds. Read-only.",
+        shape(vec![(
+            "entity_id",
+            string().describe("A timer_list.* entity id"),
+        )]),
+        |ctx, args| async move {
+            ctx.ws
+                .command_defined("timer_list/item/list", Value::Object(defined(&args, &["entity_id"])))
+                .await
+        },
     );
 
     r.tool(

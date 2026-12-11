@@ -547,6 +547,24 @@ async fn get_automatic_entity_ids_returns_the_proposed_ids() {
 }
 
 #[tokio::test]
+async fn get_automatic_entity_ids_forwards_overrides() {
+    let overrides = json!({"light.kitchen_2": {"area_id": "kitchen", "name": null}});
+    let (e, _) = run(
+        "get_automatic_entity_ids",
+        json!({"entity_ids": ["light.kitchen_2"], "overrides": overrides}),
+        json!({"light.kitchen_2": "light.kitchen"}),
+    )
+    .await;
+    assert_eq!(
+        sent(&e),
+        command(
+            "config/entity_registry/get_automatic_entity_ids",
+            json!({"entity_ids": ["light.kitchen_2"], "overrides": overrides})
+        )
+    );
+}
+
+#[tokio::test]
 async fn entity_registry_settings_are_read_and_reset() {
     let (_, out) = run(
         "get_entity_registry_settings",
