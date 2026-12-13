@@ -12,6 +12,11 @@ on:
       - "package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version shown on the site, X.Y.Z (default is the latest release)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -32,6 +37,22 @@ jobs:
           node-version: 22
       - run: rustup toolchain install stable --profile minimal --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Stamp the release version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version=$INPUT_VERSION
+          if [ -z "$version" ]; then
+            version=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+            version=${version#v}
+          fi
+          if [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            scripts/set-version.sh "$version"
+          else
+            echo "no release version found, keeping the committed one" >&2
+          fi
       - run: node scripts/tool-docs.mjs site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

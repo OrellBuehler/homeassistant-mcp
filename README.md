@@ -513,31 +513,26 @@ cargo test --test entities list_entities
   `scripts/check-npm-package.sh`.
 - **HA API drift** (`.github/workflows/ha-api-drift.yml`): see [below](#api-drift-detection).
 - **Pages** (`.github/workflows/pages.yml`) generates the tool data from the binary and deploys
-  `site/` to GitHub Pages on pushes to `main`.
-- **Publish** (`.github/workflows/publish.yml`) runs when a GitHub Release is published. It builds
+  `site/` to GitHub Pages on pushes to `main` and after every release, showing the latest release
+  version.
+- **Publish** (`.github/workflows/publish.yml`) is the release workflow, see below. It builds
   the five targets (Linux x64 and arm64 as static musl, macOS x64 and arm64, Windows x64), runs the
   tests and `scripts/check-npm-package.sh`, and publishes to npm using
   [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): **no `NPM_TOKEN` secret
-  required**, with provenance generated automatically. It skips publishing if that version is
-  already on npm. For releases it then attaches `homeassistant-mcp-<platform>[.exe]` and
-  `SHA256SUMS` to the GitHub Release.
+  required**, with provenance generated automatically. Publishing is retried on Sigstore flakes. It
+  then creates the tag and GitHub release with `homeassistant-mcp-<platform>[.exe]` and
+  `SHA256SUMS`, refreshes the Pages site and smoke-tests the published package on Linux, macOS and
+  Windows.
 
 One-time setup on npmjs.com: open the package's **Settings → Trusted Publisher** and add a GitHub
 Actions publisher for repository `OrellBuehler/homeassistant-mcp` with workflow `publish.yml`. If the
 package doesn't exist on npm yet, do one manual `npm publish --access public` (after `npm login`) to
 create it, then add the trusted publisher for all future releases.
 
-Cut a release. `Cargo.toml` and `package.json` must carry the same version
-(`scripts/check-npm-package.sh` checks it):
-
-```bash
-# bump `version` in Cargo.toml and package.json, then
-cargo update -w
-git commit -am "release 1.2.0"
-git tag v1.2.0
-git push --follow-tags
-gh release create v1.2.0 --generate-notes
-```
+Cut a release: run Actions > Publish > Run workflow with the version (or
+`gh workflow run publish.yml -f version=X.Y.Z`); `dry_run` stops before publishing. Drafting a release
+in the GitHub UI also publishes. The version committed in `Cargo.toml` and `package.json` is a `0.0.0`
+placeholder, stamped at build time by `scripts/set-version.sh`.
 
 ## API drift detection
 

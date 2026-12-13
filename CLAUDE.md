@@ -132,12 +132,26 @@ stdio with `rmcp`. Each tool calls either the REST `ctx.client` or the WebSocket
 
 - `build.yml` (reusable) builds the five targets: linux x64 and arm64 as static musl (native runners,
   `musl-tools`, `CC_<target>=musl-gcc`), macOS x64 and arm64, windows x64 (MSVC).
-- `publish.yml` (on a published release or manually) rebuilds, lays the binaries out under
-  `binaries/<platform>-<arch>/`, runs `cargo test` and `scripts/check-npm-package.sh` and publishes to
-  npm with trusted publishing; for releases it then attaches `homeassistant-mcp-<platform>[.exe]` and
-  `SHA256SUMS` to the GitHub Release. `Cargo.toml` and `package.json` must carry the same version.
+- The committed version is the placeholder `0.0.0` in `Cargo.toml`, `Cargo.lock` and `package.json`;
+  never bump it. A release stamps the real version at build time with `scripts/set-version.sh X.Y.Z`
+  (`scripts/check-npm-package.sh` checks both files agree). `pages.yml` stamps the latest release
+  version before generating `site/tools.json`, so the site footer shows it.
 - Actions are pinned to commit SHAs in every workflow; dependabot (cargo and github-actions) keeps
   them current.
+
+## Releasing
+
+Actions > Publish > Run workflow > version (or `gh workflow run publish.yml -f version=X.Y.Z`),
+from `main`. It builds all targets through `build.yml` with that version, lays the binaries out under
+`binaries/<platform>-<arch>/`, tests, publishes to npm with trusted publishing (retried on Sigstore
+flakes), then creates the tag `vX.Y.Z` and the GitHub release with
+`homeassistant-mcp-<platform>[.exe]` and `SHA256SUMS`, and starts `pages.yml` for that version (a
+release made with the workflow token does not trigger other workflows, and the `github-pages`
+environment only deploys from `main`). After publishing it installs the package with `npx` on Linux,
+macOS and Windows and checks `initialize` and `tools/list` (`scripts/smoke-test.mjs`). Tick `dry_run`
+to build, test, `npm publish --dry-run` and smoke-test the packed tarball without publishing.
+Drafting a release in the GitHub UI also publishes (version = tag without the `v`). Dependabot patch
+and minor PRs merge themselves once CI passes (`dependabot-automerge.yml`).
 
 ## Conventions
 
