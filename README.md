@@ -7,6 +7,8 @@
 [![HA API drift](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml/badge.svg)](https://github.com/OrellBuehler/homeassistant-mcp/actions/workflows/ha-api-drift.yml)
 
 **[Website](https://orellbuehler.github.io/homeassistant-mcp/)** ·
+**[Install with npx or cargo](#install)** ·
+**[Why Rust](#why-rust)** ·
 **[Tool reference](TOOLS.md)** ·
 **[Compared with the built-in MCP server](#compared-with-home-assistants-built-in-mcp-server)**
 
@@ -31,10 +33,10 @@ Point Claude (or any MCP client) at it and the agent can:
   `fire_event`) and the raw API passthrough are **off by default**; a read-only mode removes every
   write tool.
 
-218 tools in 25 toolsets (174 enabled by default), a single native binary that runs through `npx`
-or as a [downloaded file](#prebuilt-binary), and works with Claude Code, Claude Desktop, Cursor,
-and any other MCP client. The tools are
-[checked against every Home Assistant release](#api-drift-detection).
+218 tools in 25 toolsets (174 enabled by default), a single native Rust binary that you run
+through [`npx`](#npx), install with [`cargo install`](#cargo-install) or use as a
+[downloaded file](#prebuilt-binary), and works with Claude Code, Claude Desktop, Cursor, and any
+other MCP client. The tools are [checked against every Home Assistant release](#api-drift-detection).
 
 ## Example prompts
 
@@ -83,9 +85,38 @@ Compared against the built-in tool sets as of Home Assistant 2026.11.3. Use the 
 assistant that operates the home, scoped to the entities you expose to voice assistants. Use this
 one for an agent that maintains it — most of that work has no action to call, only an admin API.
 
+## Why Rust
+
+An MCP client starts its own copy of the server for every session, so what one copy costs adds up.
+Version 1.1.0 replaced the TypeScript implementation with a native Rust binary to cut that cost: no
+Node.js runtime to start and keep in memory, less overhead per process, and one file to install.
+Tool names, schemas and outputs did not change.
+
+|                                          | Node.js, 1.0.1  | Rust, 1.2.0        |
+| ---------------------------------------- | --------------- | ------------------ |
+| Start until `initialize` is answered     | 264 ms          | 4 ms               |
+| Resident memory (RSS) after `tools/list` | 85 MB           | 8 MB               |
+| Size on disk                             | 27 MB installed | 3.8 MB, one binary |
+
+Median of 5 runs on one machine (Ryzen 7 5800X3D, Linux x64, Node 22.17). Both versions were started
+directly, without `npx`, and the Rust figures are for the code of 1.2.0. They describe the server
+process, not how long a tool call takes, which depends on Home Assistant.
+
+The savings apply when the MCP client runs the binary itself, as with [`cargo install`](#cargo-install)
+or a [downloaded file](#prebuilt-binary). [`npx`](#npx) is the convenient way in (no Rust toolchain,
+nothing to install beyond Node.js 18 or newer, and `@latest` picks up new releases), but npm and a
+small Node launcher keep running next to the server for the whole session. Measured with 1.2.0 and
+the package already cached, that is about 175 MB resident in total (npm about 125 MB, launcher about
+45 MB) and 1 to 2 s to start.
+
 ## Install
 
 The server is a single native binary; every option below installs the same one.
+
+- **[npx](#npx)** is the convenient option: nothing to install beyond Node.js 18 or newer.
+- **[cargo install](#cargo-install)** is the lean one: the MCP client runs the binary directly, with
+  no Node process next to it. It needs a Rust toolchain.
+- A **[prebuilt binary](#prebuilt-binary)** also runs without Node and needs no toolchain.
 
 ### npx
 
@@ -104,8 +135,52 @@ claude mcp add homeassistant \
 
 See [Usage with Claude Code](#usage-with-claude-code) for the equivalent JSON config. For any other
 MCP client, run the package directly: `npx -y @orellbuehler/homeassistant-mcp` with `HASS_URL` and
-`HASS_TOKEN` set in the environment. Pin a version (`@orellbuehler/homeassistant-mcp@1.1.0`) if a
-new release should only be picked up when you choose to update.
+`HASS_TOKEN` set in the environment. Use `@latest` (`npx -y @orellbuehler/homeassistant-mcp@latest`)
+to pick up new releases, or pin a version (`@orellbuehler/homeassistant-mcp@1.2.0`) to update only
+when you choose to.
+
+While the server runs, `npx` also keeps npm and the Node launcher running next to it (see
+[Why Rust](#why-rust)). For the leanest setup use `cargo install` or a downloaded binary instead.
+
+### cargo install
+
+Needs Rust 1.85 or newer. The crate is not on crates.io, so cargo builds it from GitHub:
+
+```bash
+cargo install --git https://github.com/OrellBuehler/homeassistant-mcp
+```
+
+This compiles the server and puts `homeassistant-mcp` in `~/.cargo/bin`. Register it with its
+absolute path, because an MCP client may not have that directory on its `PATH`. The `--env` flags
+must come before the `--` separator:
+
+```bash
+claude mcp add homeassistant \
+  --env HASS_URL=http://homeassistant.local:8123 \
+  --env HASS_TOKEN=your-long-lived-access-token \
+  -- ~/.cargo/bin/homeassistant-mcp
+```
+
+Your shell expands `~` in that command. In a JSON config write the full path (on Windows
+`C:\Users\you\.cargo\bin\homeassistant-mcp.exe`) and leave out `args`:
+
+```json
+{
+  "mcpServers": {
+    "homeassistant": {
+      "command": "/home/you/.cargo/bin/homeassistant-mcp",
+      "env": {
+        "HASS_URL": "http://homeassistant.local:8123",
+        "HASS_TOKEN": "your-long-lived-access-token"
+      }
+    }
+  }
+}
+```
+
+Add `--tag v1.2.0` to install a specific release. To update, run the same command again, with
+`--force` if cargo reports the package as already installed. A build from git reports version
+`0.0.0`; the real version is stamped when a release is built.
 
 ### Prebuilt binary
 
@@ -133,8 +208,8 @@ On Windows, compare `(Get-FileHash .\homeassistant-mcp-win32-x64.exe).Hash` with
 `SHA256SUMS`. On macOS a browser download may carry a quarantine flag; remove it with
 `xattr -d com.apple.quarantine homeassistant-mcp-darwin-arm64`.
 
-Register the path of the binary instead of `npx`. The `--env` flags must come before the `--`
-separator:
+Register the path of the file instead of `npx`, as under [cargo install](#cargo-install) (use the
+JSON shape from there for other clients). The `--env` flags must come before the `--` separator:
 
 ```bash
 claude mcp add homeassistant \
@@ -143,32 +218,8 @@ claude mcp add homeassistant \
   -- /path/to/homeassistant-mcp-linux-x64
 ```
 
-```json
-{
-  "mcpServers": {
-    "homeassistant": {
-      "command": "/path/to/homeassistant-mcp-linux-x64",
-      "env": {
-        "HASS_URL": "http://homeassistant.local:8123",
-        "HASS_TOKEN": "your-long-lived-access-token"
-      }
-    }
-  }
-}
-```
-
-Pointing `command` at the binary avoids the Node launcher process that `npx` keeps running next to
-it.
-
-### From source
-
-Needs Rust 1.85 or newer:
-
-```bash
-cargo install --git https://github.com/OrellBuehler/homeassistant-mcp
-```
-
-This puts `homeassistant-mcp` in `~/.cargo/bin`; use that path as the `command` of your MCP client.
+Like the `cargo install` binary, it runs without the Node launcher process that `npx` keeps running
+next to the server.
 
 ## Upgrading from the TypeScript releases
 
@@ -234,8 +285,8 @@ Add the server to `~/.claude/settings.json` (or a project `.mcp.json`):
 }
 ```
 
-To run a downloaded or `cargo install`ed binary instead, set `"command"` to its path and drop
-`"args"` (see [Prebuilt binary](#prebuilt-binary)). Restart Claude Code and the tools are
+To run a `cargo install`ed or downloaded binary instead, set `"command"` to its full path and drop
+`"args"` (see [cargo install](#cargo-install) for the JSON). Restart Claude Code and the tools are
 available immediately. Verify with `claude mcp list` (should show `homeassistant ✓ connected`) or
 `/mcp` inside a session.
 
