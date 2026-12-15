@@ -179,7 +179,7 @@ Your shell expands `~` in that command. In a JSON config write the full path (on
 ```
 
 Add `--tag v1.2.0` to install a specific release. To update, run the same command again, with
-`--force` if cargo reports the package as already installed. A build from git reports version
+`--force` if cargo reports the package as already installed. A build from git can report version
 `0.0.0`; the real version is stamped when a release is built.
 
 ### Prebuilt binary
@@ -268,7 +268,7 @@ user with the access you want and generate the token as that user.
 
 ## Usage with Claude Code
 
-Add the server to `~/.claude/settings.json` (or a project `.mcp.json`):
+Add the server to a project `.mcp.json`, or under `mcpServers` in `~/.claude.json`:
 
 ```json
 {
