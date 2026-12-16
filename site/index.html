@@ -395,6 +395,21 @@
       .copy:hover {
         color: var(--text);
       }
+      .route h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .route > p {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .route .code + .code {
+        margin-top: 14px;
+      }
 
       .prompts {
         display: grid;
@@ -471,6 +486,22 @@
         color: var(--muted);
         font-size: 13px;
         margin-top: 2px;
+      }
+      table.compact {
+        min-width: 0;
+      }
+      @media (max-width: 560px) {
+        table.compact th,
+        table.compact td {
+          padding: 11px 12px;
+          font-size: 14px;
+        }
+      }
+      .note {
+        color: var(--muted);
+        font-size: 14px;
+        max-width: 78ch;
+        margin: 16px 0 0;
       }
       .mark {
         display: inline-flex;
@@ -711,6 +742,8 @@
       }
       dl.env code,
       .sub code,
+      .route > p code,
+      .note code,
       .verdict code,
       .steps code,
       td code {
@@ -872,27 +905,35 @@
           <p class="kicker">Install</p>
           <h2>Two environment variables and you are connected.</h2>
           <p class="sub">
-            It runs locally over stdio through <code>npx</code> (Node.js 18+) or as a
-            <a href="#downloads">downloaded binary</a>. You need a Home Assistant long-lived access
-            token (Profile → Security). No HTTPS endpoint, no port forwarding, no add-on.
+            It runs locally over stdio. Start it with <code>npx</code>, install it with
+            <code>cargo</code>, or <a href="#downloads">download a binary</a>. You need a Home
+            Assistant long-lived access token (Profile → Security). No HTTPS endpoint, no port
+            forwarding, no add-on.
           </p>
           <div class="install">
-            <div class="code">
-              <header>
-                <span>Claude Code</span
-                ><button class="copy" data-copy="cc" type="button">copy</button>
-              </header>
-              <pre id="cc"><span class="k">claude</span> mcp add homeassistant \
+            <div class="route">
+              <h3>npx <span class="tag">convenient</span></h3>
+              <p>
+                Needs Node.js 18 or newer and nothing else. Add <code>@latest</code> to the package
+                name to pick up new releases, or a version number to stay on one. npm and a small
+                Node launcher keep running next to the server (<a href="#why-rust">numbers</a>).
+              </p>
+              <div class="code">
+                <header>
+                  <span>Claude Code</span
+                  ><button class="copy" data-copy="cc" type="button">copy</button>
+                </header>
+                <pre id="cc"><span class="k">claude</span> mcp add homeassistant \
   --env HASS_URL=<span class="s">http://homeassistant.local:8123</span> \
   --env HASS_TOKEN=<span class="s">your-long-lived-access-token</span> \
   -- npx -y @orellbuehler/homeassistant-mcp</pre>
-            </div>
-            <div class="code">
-              <header>
-                <span>any MCP client (.mcp.json)</span
-                ><button class="copy" data-copy="json" type="button">copy</button>
-              </header>
-              <pre id="json">{
+              </div>
+              <div class="code">
+                <header>
+                  <span>any MCP client (.mcp.json)</span
+                  ><button class="copy" data-copy="json" type="button">copy</button>
+                </header>
+                <pre id="json">{
   <span class="k">"mcpServers"</span>: {
     <span class="k">"homeassistant"</span>: {
       <span class="k">"command"</span>: <span class="s">"npx"</span>,
@@ -904,6 +945,49 @@
     }
   }
 }</pre>
+              </div>
+            </div>
+            <div class="route">
+              <h3>cargo <span class="tag">lean</span></h3>
+              <p>
+                Needs Rust 1.85 or newer. The crate is not on crates.io, so cargo builds it from
+                GitHub and puts it in <code>~/.cargo/bin</code>. Register it by absolute path, as a
+                client may not have that directory on its <code>PATH</code>. To update, run the
+                install again (with <code>--force</code> if cargo says it is already installed);
+                <code>--tag v1.2.0</code> pins a release.
+              </p>
+              <div class="code">
+                <header>
+                  <span>Claude Code</span
+                  ><button class="copy" data-copy="cc-cargo" type="button">copy</button>
+                </header>
+                <pre id="cc-cargo"><span class="c"># build and install</span>
+<span class="k">cargo</span> install \
+  --git <span class="s">https://github.com/OrellBuehler/homeassistant-mcp</span>
+
+<span class="c"># register it</span>
+<span class="k">claude</span> mcp add homeassistant \
+  --env HASS_URL=<span class="s">http://homeassistant.local:8123</span> \
+  --env HASS_TOKEN=<span class="s">your-long-lived-access-token</span> \
+  -- ~/.cargo/bin/homeassistant-mcp</pre>
+              </div>
+              <div class="code">
+                <header>
+                  <span>any MCP client (.mcp.json)</span
+                  ><button class="copy" data-copy="json-cargo" type="button">copy</button>
+                </header>
+                <pre id="json-cargo">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"homeassistant"</span>: {
+      <span class="k">"command"</span>: <span class="s">"/home/you/.cargo/bin/homeassistant-mcp"</span>,
+      <span class="k">"env"</span>: {
+        <span class="k">"HASS_URL"</span>: <span class="s">"http://homeassistant.local:8123"</span>,
+        <span class="k">"HASS_TOKEN"</span>: <span class="s">"your-long-lived-access-token"</span>
+      }
+    }
+  }
+}</pre>
+              </div>
             </div>
           </div>
         </div>
@@ -919,7 +1003,8 @@
               href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest/download/SHA256SUMS"
               ><code>SHA256SUMS</code></a
             >, make it executable (<code>chmod +x</code>) and register its path as the
-            <code>command</code> of your MCP client instead of <code>npx</code>.
+            <code>command</code> of your MCP client instead of <code>npx</code>, the same way as the
+            <code>cargo</code> binary above.
           </p>
           <div class="table-scroll">
             <table>
@@ -988,9 +1073,78 @@
             All files are attached to the
             <a href="https://github.com/OrellBuehler/homeassistant-mcp/releases/latest"
               >latest release</a
-            >. You can also build from source with
-            <code>cargo install --git https://github.com/OrellBuehler/homeassistant-mcp</code>.
+            >. To build it yourself instead, see <a href="#install">cargo</a> above.
           </p>
+        </div>
+      </section>
+
+      <section id="why-rust">
+        <div class="wrap">
+          <p class="kicker">Why Rust</p>
+          <h2>Rust, so each copy of the server stays small.</h2>
+          <p class="sub">
+            An MCP client starts its own copy of the server for every session, so what one copy
+            costs adds up. Version 1.1.0 replaced the TypeScript implementation with a native Rust
+            binary to cut that cost: no Node.js runtime to start and keep in memory, less overhead
+            per process. Tool names, schemas and outputs did not change.
+          </p>
+          <div class="table-scroll">
+            <table class="compact">
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col">Node.js, 1.0.1</th>
+                  <th scope="col" class="ours">Rust, 1.2.0</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Start until <code>initialize</code> is answered</td>
+                  <td>264 ms</td>
+                  <td>4 ms</td>
+                </tr>
+                <tr>
+                  <td>Resident memory after <code>tools/list</code></td>
+                  <td>85 MB</td>
+                  <td>8 MB</td>
+                </tr>
+                <tr>
+                  <td>Size on disk</td>
+                  <td>27 MB installed</td>
+                  <td>3.8 MB, one binary</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Median of 5 runs on one machine (Ryzen 7 5800X3D, Linux x64, Node 22.17). Start is the
+            time from process start to the answer to the MCP <code>initialize</code> request; memory
+            is resident set size (RSS) after <code>tools/list</code>. Both versions were started
+            directly, without <code>npx</code>, and the Rust figures are for the code of 1.2.0. They
+            describe the server process, not how long a tool call takes, which depends on Home
+            Assistant.
+          </p>
+          <div class="verdict">
+            <div>
+              <h3>With npx</h3>
+              <p>
+                The convenient option: no Rust toolchain, nothing to install beyond Node.js 18 or
+                newer, and <code>@latest</code> picks up new releases. The price is that npm and a
+                small Node launcher keep running next to the server for the whole session. Measured
+                with 1.2.0 and the package already cached: about 175 MB resident in total (npm about
+                125 MB, launcher about 45 MB) and 1 to 2 s to start.
+              </p>
+            </div>
+            <div>
+              <h3>With cargo or a download</h3>
+              <p>
+                The lean option, and the one the table describes: the client runs the binary
+                directly, so there is no Node process. <code>cargo install</code> needs a Rust
+                toolchain; a prebuilt file from the releases page needs nothing and comes with
+                <code>SHA256SUMS</code>.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1134,7 +1288,8 @@
                   </td>
                   <td>
                     Local stdio, native binary<small
-                      >via <code>npx</code> or a download, long-lived access token</small
+                      >via <code>npx</code>, <code>cargo</code> or a download, long-lived access
+                      token</small
                     >
                   </td>
                 </tr>
